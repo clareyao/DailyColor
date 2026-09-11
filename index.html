@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Daily Color｜每日命定穿搭色</title>
+<meta name="theme-color" content="#FAF8F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Daily Color">
+<meta name="description" content="Your Daily Palette, Your Personal Energy. 四季顯白 × 每日五行氣場穿搭指南">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232D2926'/%3E%3Ccircle cx='38' cy='42' r='20' fill='%23E34132'/%3E%3Ccircle cx='62' cy='42' r='20' fill='%23FFAC00' fill-opacity='0.9'/%3E%3Ccircle cx='50' cy='64' r='20' fill='%2311589F' fill-opacity='0.85'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232D2926'/%3E%3Ccircle cx='38' cy='42' r='20' fill='%23E34132'/%3E%3Ccircle cx='62' cy='42' r='20' fill='%23FFAC00' fill-opacity='0.9'/%3E%3Ccircle cx='50' cy='64' r='20' fill='%2311589F' fill-opacity='0.85'/%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Daily%20Color%22%2C%22short_name%22%3A%22DailyColor%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FAF8F5%22%2C%22theme_color%22%3A%22%23FAF8F5%22%7D">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  if (window.tailwind) tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          cream: '#FAF8F5',
+          paper: '#F3EFE8',
+          charcoal: '#2D2926',
+          line: '#E4DFD5',
+        },
+        fontFamily: {
+          serif: ['"Noto Serif TC"', 'serif'],
+          sans: ['"Noto Sans TC"', 'sans-serif'],
+          display: ['"Cormorant Garamond"', '"Noto Serif TC"', 'serif'],
+        },
+        boxShadow: {
+          soft: '0 8px 30px -12px rgba(45,41,38,0.18)',
+          card: '0 2px 14px -4px rgba(45,41,38,0.12)',
+        }
+      }
+    }
+  }
+</script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="data/looks.js"></script>
+
+<style>
+  html, body { background:#FAF8F5; }
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    color: #2D2926;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  .font-mast { font-family: 'Cormorant Garamond', 'Noto Serif TC', serif; }
+  ::-webkit-scrollbar { display:none; }
+  * { scrollbar-width: none; }
+
+  #app-shell {
+    max-width: 430px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #FAF8F5;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,0,0,0.06);
+  }
+
+  .screen-enter { animation: fadeUp .42s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform:translateY(0);} }
+  .pop-in { animation: popIn .35s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes popIn { from { opacity:0; transform: scale(.92);} to {opacity:1; transform:scale(1);} }
+
+  .tap-scale { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+  .tap-scale:active { transform: scale(0.96); }
+
+  .quiz-option { transition: all .18s ease; }
+  .quiz-option:active { transform: scale(0.98); }
+  .quiz-option.selected { border-color:#2D2926; background:#2D2926; color:#FAF8F5; }
+
+  .nav-item.active .nav-dot { opacity:1; }
+  .nav-item .nav-dot { opacity:0; }
+
+  /* Outfit illustrations: always show the full figure, never crop. Works for any
+     future image regardless of its exact aspect ratio (letterboxes on white if needed). */
+  .look-frame { background:#FFFFFF; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .look-frame img { width:100%; height:100%; object-fit:contain; display:block; }
+
+  .swatch { transition: transform .15s ease; }
+  .swatch:active { transform: scale(0.92); }
+
+  .modal-backdrop { background: rgba(45,41,38,0.55); backdrop-filter: blur(2px); }
+  .sheet-enter { animation: sheetUp .32s cubic-bezier(.22,.61,.36,1) both; }
+  @keyframes sheetUp { from { transform: translateY(24px); opacity:0;} to { transform: translateY(0); opacity:1;} }
+
+  .progress-track { background:#E4DFD5; }
+  .divider-dash { background-image: repeating-linear-gradient(to right, #C9C2B4 0, #C9C2B4 4px, transparent 4px, transparent 9px); height:1px; }
+
+  .chip { transition: all .15s ease; }
+  .chip.active { background:#2D2926; color:#FAF8F5; }
+
+  #share-card-render {
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+  }
+</style>
+</head>
+<body class="bg-cream">
+
+<div id="app-shell">
+  <div id="app"></div>
+  <div id="modal-root"></div>
+</div>
+
+<script>
+/* ============================================================
+   DAILY COLOR — data layer
+   ============================================================ */
+
+const COLOR_DATABASE = [
+  {"id":"c01","name":"亮紅","pantone":"櫻桃番茄紅","hex":"#E34132","element":"火","seasons":["spring","winter"],"tone":"warm_bright"},
+  {"id":"c02","name":"磚紅","pantone":"夏日無花果","hex":"#BE4B3B","element":"火","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c03","name":"暗紅","pantone":"辣椒紅","hex":"#9B2335","element":"火","seasons":["winter","autumn"],"tone":"cool_deep"},
+  {"id":"c04","name":"酒紅","pantone":"自行車紅","hex":"#7D303D","element":"火","seasons":["winter","autumn"],"tone":"cool_deep"},
+  {"id":"c05","name":"孔雀紅","pantone":"粉紅孔雀","hex":"#C62168","element":"火","seasons":["winter"],"tone":"cool_bright"},
+  {"id":"c06","name":"玫紅","pantone":"情迷玫瑰紅","hex":"#CD657F","element":"火","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c07","name":"乾燥玫瑰","pantone":"乾燥玫瑰","hex":"#EEB0AE","element":"火","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c08","name":"蜜桃粉","pantone":"蜜桃粉","hex":"#F99584","element":"火","seasons":["spring"],"tone":"warm_light"},
+  {"id":"c09","name":"藕粉","pantone":"奶油甜桃","hex":"#F5D6C6","element":"土","seasons":["spring","summer"],"tone":"warm_soft"},
+  {"id":"c10","name":"櫻草粉","pantone":"櫻草粉","hex":"#EFDADD","element":"金","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c11","name":"薰衣草紫","pantone":"甜丁香紫","hex":"#E8B5CE","element":"火","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c12","name":"番紅花紫","pantone":"番紅花紫","hex":"#B76BA3","element":"火","seasons":["summer","spring"],"tone":"cool_bright"},
+  {"id":"c13","name":"紫外光","pantone":"皇家紫丁香","hex":"#774D8E","element":"水","seasons":["winter"],"tone":"cool_deep"},
+  {"id":"c14","name":"柔粉紫","pantone":"番紅花","hex":"#B99BC5","element":"火","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c15","name":"葡萄醬","pantone":"葡萄醬","hex":"#6B5876","element":"水","seasons":["summer","autumn"],"tone":"cool_deep"},
+  {"id":"c16","name":"藏青","pantone":"暮藍","hex":"#2A293E","element":"水","seasons":["winter","autumn"],"tone":"cool_deep"},
+  {"id":"c17","name":"深藍","pantone":"銀河藍","hex":"#2A4B7C","element":"水","seasons":["winter"],"tone":"cool_deep"},
+  {"id":"c18","name":"公主藍","pantone":"公主藍","hex":"#11589F","element":"水","seasons":["winter","spring"],"tone":"cool_bright"},
+  {"id":"c19","name":"青石藍","pantone":"青石藍","hex":"#577284","element":"水","seasons":["summer","autumn"],"tone":"cool_soft"},
+  {"id":"c20","name":"藍綠","pantone":"馬賽克藍","hex":"#00758F","element":"木","seasons":["spring","winter"],"tone":"cool_bright"},
+  {"id":"c21","name":"牛仔藍","pantone":"傳統藍","hex":"#669EC2","element":"水","seasons":["summer","spring"],"tone":"cool_soft"},
+  {"id":"c22","name":"水藍","pantone":"藍綠唐納雀","hex":"#91DCE8","element":"水","seasons":["spring"],"tone":"cool_light"},
+  {"id":"c23","name":"酪梨綠","pantone":"尼羅河綠","hex":"#A7C796","element":"木","seasons":["spring"],"tone":"warm_light"},
+  {"id":"c24","name":"世外桃源綠","pantone":"世外桃源綠","hex":"#00A68C","element":"木","seasons":["spring","winter"],"tone":"cool_bright"},
+  {"id":"c25","name":"碧綠","pantone":"暗雲杉綠","hex":"#005960","element":"木","seasons":["winter","autumn"],"tone":"cool_deep"},
+  {"id":"c26","name":"祖母綠","pantone":"群青綠","hex":"#006B54","element":"木","seasons":["winter"],"tone":"cool_deep"},
+  {"id":"c27","name":"墨綠","pantone":"伊甸園綠","hex":"#2C533C","element":"木","seasons":["autumn","winter"],"tone":"cool_deep"},
+  {"id":"c28","name":"軍綠","pantone":"玻璃盆栽苔綠","hex":"#616247","element":"木","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c29","name":"草綠","pantone":"辣椒莖綠","hex":"#8D9440","element":"木","seasons":["autumn","spring"],"tone":"warm_soft"},
+  {"id":"c30","name":"青蘋果綠","pantone":"青檸調酒黃","hex":"#BFD833","element":"木","seasons":["spring"],"tone":"warm_bright"},
+  {"id":"c31","name":"芥末黃","pantone":"古舊苔綠","hex":"#BDA11E","element":"土","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c32","name":"芒果黃","pantone":"芒果雞尾酒","hex":"#D69C2F","element":"土","seasons":["autumn","spring"],"tone":"warm_bright"},
+  {"id":"c33","name":"明亮黃","pantone":"明亮黃","hex":"#F5DF4D","element":"土","seasons":["spring","winter"],"tone":"warm_bright"},
+  {"id":"c34","name":"淺黃","pantone":"鳶尾黃","hex":"#F5EF96","element":"土","seasons":["spring"],"tone":"warm_light"},
+  {"id":"c35","name":"鵝黃","pantone":"山楊金","hex":"#FFD858","element":"土","seasons":["spring"],"tone":"warm_light"},
+  {"id":"c36","name":"香吉士橙","pantone":"番紅花黃","hex":"#FFAC00","element":"火","seasons":["spring","autumn"],"tone":"warm_bright"},
+  {"id":"c37","name":"亮橘","pantone":"薑黃","hex":"#FE840E","element":"火","seasons":["spring","autumn"],"tone":"warm_bright"},
+  {"id":"c38","name":"枯葉橘","pantone":"枯葉橘","hex":"#E5761F","element":"火","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c39","name":"駝色","pantone":"榛子褐","hex":"#AE734E","element":"土","seasons":["autumn"],"tone":"warm_soft"},
+  {"id":"c40","name":"棕色","pantone":"陶土棕","hex":"#9E4624","element":"土","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c41","name":"深褐","pantone":"燒磚啡","hex":"#6A2E2A","element":"土","seasons":["autumn","winter"],"tone":"warm_deep"},
+  {"id":"c42","name":"咖啡","pantone":"太妃糖","hex":"#755139","element":"土","seasons":["autumn"],"tone":"warm_deep"},
+  {"id":"c43","name":"卡其","pantone":"黃豆","hex":"#D2C29D","element":"土","seasons":["autumn","spring"],"tone":"warm_soft"},
+  {"id":"c44","name":"米杏","pantone":"杏仁油白","hex":"#F2E8C2","element":"金","seasons":["spring","autumn"],"tone":"warm_light"},
+  {"id":"c45","name":"淺灰","pantone":"豆腐白","hex":"#EAE6DA","element":"金","seasons":["summer","spring"],"tone":"cool_light"},
+  {"id":"c46","name":"灰藍","pantone":"杏鮑菇灰","hex":"#C4C6C8","element":"金","seasons":["summer"],"tone":"cool_soft"},
+  {"id":"c47","name":"鐵灰","pantone":"鯊魚灰","hex":"#92949B","element":"金","seasons":["winter","summer"],"tone":"cool_deep"},
+  {"id":"c48","name":"石板灰","pantone":"花崗岩褐","hex":"#615550","element":"土","seasons":["autumn","winter"],"tone":"cool_deep"}
+];
+
+const ELEMENT_META = {
+  '木': { color:'#4C7A5E', icon:'trees',    label:'木', pinyin:'Wood'  },
+  '火': { color:'#C0392B', icon:'flame',    label:'火', pinyin:'Fire'  },
+  '土': { color:'#B7862C', icon:'mountain', label:'土', pinyin:'Earth' },
+  '金': { color:'#8C8C8C', icon:'gem',      label:'金', pinyin:'Metal' },
+  '水': { color:'#2E5A88', icon:'droplets', label:'水', pinyin:'Water' },
+};
+
+// BRAND_PALETTE and LOOK_CARDS now live in data/looks.js (loaded via <script src="data/looks.js"> above)
+
+
+function nearestColorInfo(brandKey){
+  const b = BRAND_PALETTE[brandKey];
+  if (!b) return null;
+  return COLOR_DATABASE.find(c => c.id === b.near) || null;
+}
+
+function hexDistance(hexA, hexB){
+  const a = hexA.replace('#',''), b = hexB.replace('#','');
+  const ar=parseInt(a.substr(0,2),16), ag=parseInt(a.substr(2,2),16), ab=parseInt(a.substr(4,2),16);
+  const br=parseInt(b.substr(0,2),16), bg=parseInt(b.substr(2,2),16), bb=parseInt(b.substr(4,2),16);
+  return Math.sqrt((ar-br)**2+(ag-bg)**2+(ab-bb)**2);
+}
+
+function elementMatchCount(look, recEl){
+  return look.colors.filter(k => {
+    const near = nearestColorInfo(k);
+    return near && near.element === recEl;
+  }).length;
+}
+
+// Find the look card that best matches today's recommended element + color, and — when we
+// know the local weather — the current temperature band. Element harmony always wins first
+// (that's the point of the app); weather narrows it further so we don't suggest a wool coat
+// on a 32°C day; hex closeness is the final tie-breaker.
+function findBestLook(recEl, mainColor, warmth){
+  let best = null, bestScore = -Infinity;
+  LOOK_CARDS.forEach(look => {
+    const elMatches = elementMatchCount(look, recEl);
+    const warmthOk = !warmth || !look.warmth || look.warmth.includes(warmth);
+    const minDist = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
+    const score = elMatches * 1000 + (warmthOk ? 100 : 0) - minDist;
+    if (score > bestScore) { bestScore = score; best = look; }
+  });
+  return {
+    look: best,
+    strong: best ? elementMatchCount(best, recEl) > 0 : false,
+    weatherMatched: best ? (!warmth || !best.warmth || best.warmth.includes(warmth)) : false,
+  };
+}
+
+const GAN_ELEMENT = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
+const GENERATES  = { '木':'火','火':'土','土':'金','金':'水','水':'木' }; // A generates B
+const OVERCOMES   = { '木':'土','土':'水','水':'火','火':'金','金':'木' }; // A overcomes B
+const REVERSE_OVERCOMES = { '土':'木','水':'土','火':'水','金':'火','木':'金' }; // B is overcome by...
+
+const SEASON_META = {
+  spring: { label:'春季型', sub:'Spring · 明亮溫暖', desc:'膚色透亮帶黃調，適合清新明亮、如初春花園般的暖色系。', emoji:'🌸' },
+  summer: { label:'夏季型', sub:'Summer · 柔霧冷調', desc:'膚色細緻帶粉調，適合柔和低對比、霧面質感的冷色系。', emoji:'💧' },
+  autumn: { label:'秋季型', sub:'Autumn · 醇厚溫暖', desc:'膚色帶金黃底蘊，適合濃郁沈穩、大地感十足的暖色系。', emoji:'🍂' },
+  winter: { label:'冬季型', sub:'Winter · 鮮明冷調', desc:'膚色對比清晰帶藍調，適合高飽和、俐落鮮明的冷色系。', emoji:'❄️' },
+};
+
+// Temperature bands used to pick a weather-appropriate outfit image.
+const WARMTH_META = {
+  cold: { label:'寒冷', icon:'snowflake', max:14 },
+  cool: { label:'涼爽', icon:'cloud',     max:21 },
+  mild: { label:'舒適', icon:'sun',       max:27 },
+  hot:  { label:'炎熱', icon:'sun-medium', max:Infinity },
+};
+function warmthFromTemp(tempC){
+  if (tempC < WARMTH_META.cold.max) return 'cold';
+  if (tempC < WARMTH_META.cool.max) return 'cool';
+  if (tempC < WARMTH_META.mild.max) return 'mild';
+  return 'hot';
+}
+// Fallback when we can't get real weather: guess from the calendar month
+// (assumes Taiwan / northern hemisphere, matching this app's audience).
+function warmthFromMonth(month){ // 0-11
+  if ([11,0,1].includes(month)) return 'cold';
+  if ([2,3,10].includes(month)) return 'cool';
+  if ([4,5,9].includes(month)) return 'mild';
+  return 'hot'; // 6,7,8 — summer
+}
+
+const TONE_LABEL = {
+  warm_bright:'暖·明亮', warm_light:'暖·輕盈', warm_soft:'暖·柔和', warm_deep:'暖·濃郁',
+  cool_bright:'冷·明亮', cool_light:'冷·輕盈', cool_soft:'冷·柔和', cool_deep:'冷·濃郁',
+};
+
+const TONE_TO_SEASON = {
+  warm_bright:'spring', warm_light:'spring',
+  cool_light:'summer',  cool_soft:'summer',
+  warm_soft:'autumn',   warm_deep:'autumn',
+  cool_bright:'winter', cool_deep:'winter',
+};
+
+const SEASON_DEFAULT_TONE = { spring:'warm_light', summer:'cool_soft', autumn:'warm_deep', winter:'cool_bright' };
+
+const QUIZ = [
+  { axis:'temp', text:'手腕內側的血管顏色，看起來偏向？', options:[
+    { label:'偏綠色 / 橄欖色', value:'warm' }, { label:'偏藍色 / 紫色', value:'cool' } ] },
+  { axis:'temp', text:'曬過太陽之後，你的皮膚通常會？', options:[
+    { label:'容易曬成古銅色，較少曬紅', value:'warm' }, { label:'容易曬紅曬傷，較難曬黑', value:'cool' } ] },
+  { axis:'temp', text:'戴上這兩種飾品，哪一種讓你氣色更好？', options:[
+    { label:'金色 / 玫瑰金', value:'warm' }, { label:'銀色 / 白金', value:'cool' } ] },
+  { axis:'value', text:'你的髮色與瞳孔顏色屬於？', options:[
+    { label:'淺棕或亮黑，對比柔和', value:'light' }, { label:'深黑或深棕，對比強烈', value:'deep' } ] },
+  { axis:'value', text:'素顏時，你給人的第一印象比較像？', options:[
+    { label:'清淡柔和的水彩畫', value:'light' }, { label:'立體深邃的油畫', value:'deep' } ] },
+  { axis:'value', text:'你覺得自己五官的立體度？', options:[
+    { label:'較為平面、線條柔和', value:'light' }, { label:'較為立體、輪廓分明', value:'deep' } ] },
+  { axis:'chroma', text:'你穿起來最有精神、最顯氣色的色調？', options:[
+    { label:'高飽和的鮮豔糖果色', value:'clear' }, { label:'低飽和的霧面莫蘭迪色', value:'muted' } ] },
+  { axis:'chroma', text:'朋友常說你給人的氣質是？', options:[
+    { label:'明亮有神、辨識度高', value:'clear' }, { label:'溫柔內斂、耐看有質感', value:'muted' } ] },
+  { axis:'chroma', text:'挑衣服時，你通常偏好？', options:[
+    { label:'純色鮮明款', value:'clear' }, { label:'帶灰調的低調款', value:'muted' } ] },
+];
+
+const RELATION_THEME = {
+  same: {
+    title:'比肩旺日 · 自信展現',
+    desc:'今天與你本命同氣連枝，氣場加倍穩定。適合展現真實自我、談判與自我表達，穿上你的本命色更顯存在感。',
+    mood:'穩定・自信・存在感UP', icon:'user-check',
+  },
+  todayGeneratesMe: {
+    title:'印星護體 · 貴人加持',
+    desc:'今日的能量正在滋養你，像是有長輩貴人默默庇護。適合處理需要學習、支持與合作的事務，穿上代表色接住這股好運。',
+    mood:'安心・受助・學習運佳', icon:'shield-check',
+  },
+  iGenerateToday: {
+    title:'食傷生輝 · 才華洋溢',
+    desc:'今日是你全力輸出創意與魅力的日子，很適合展現才華、社交發表或自我表達。穿上代表色能放大你的個人魅力值。',
+    mood:'表現力・創意・社交運旺', icon:'sparkles',
+  },
+  todayOvercomesMe: {
+    title:'官殺攻身 · 謹慎應對日',
+    desc:'今日能量對你稍有挑戰，行事宜保守穩健。建議穿上能滋養本命的守護色來化解壓力，避開與你正面衝突的顏色。',
+    mood:'謹慎・沉穩・以柔克剛', icon:'shield-alert',
+  },
+  iOvercomeToday: {
+    title:'財星入命 · 財運亨通',
+    desc:'今日五行正是你能掌控的能量，象徵財富與資源的到來。穿上代表色有助於把握機會、談成合作、財運亨通。',
+    mood:'開運・機會・財運旺', icon:'gem',
+  },
+};
+
+const DAILY_QUOTES = [
+  '顏色是穿在身上的心情，也是說給世界聽的悄悄話。',
+  '找到屬於今天的色彩，就是找到今天最順的氣場。',
+  '不是所有顏色都適合今天，但今天一定有屬於你的顏色。',
+  '穿對顏色，比穿對衣服更重要。',
+  '色彩會過期，能量不會——今天，把它穿在身上。',
+  '一抹對的顏色，足以撐起一整天的氣勢。',
+  '真正的風格，是知道今天該亮還是該收。',
+  '你今天的氣場，藏在衣櫃裡那個顏色。',
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+const state = {
+  screen: 'onboarding',
+  onboardingStep: 0,
+  quizIndex: 0,
+  quizAnswers: {},
+  profile: null,
+  paletteFilter: { season:'all', element:'all' },
+  detailColor: null,
+  detailLook: null,
+  showShareSheet: false,
+  formDraft: { name:'', birthdate:'', hourKnown:false, hour:12 },
+  weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
+};
+
+/* ============================================================
+   WEATHER — real local temperature (when available) picks a
+   weather-appropriate outfit image; falls back to the calendar
+   month if location/network isn't available.
+   ============================================================ */
+
+function applyMonthFallback(){
+  state.weather.status = 'fallback';
+  state.weather.warmth = warmthFromMonth(new Date().getMonth());
+  state.weather.tempC = null;
+  state.weather.locationLabel = null;
+}
+
+function initWeather(){
+  if (state.weather.status !== 'idle') return; // only fetch once per session
+  if (!('geolocation' in navigator)) { applyMonthFallback(); mount(); return; }
+
+  state.weather.status = 'loading';
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      try {
+        const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m&timezone=auto`);
+        const weatherJson = await weatherRes.json();
+        const tempC = weatherJson?.current?.temperature_2m;
+        if (typeof tempC !== 'number') throw new Error('no temperature in response');
+
+        let locationLabel = null;
+        try {
+          const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=zh`);
+          const geoJson = await geoRes.json();
+          locationLabel = geoJson?.city || geoJson?.locality || geoJson?.principalSubdivision || null;
+        } catch (e) { /* location name is a nice-to-have; temperature still works without it */ }
+
+        state.weather = { status:'live', tempC: Math.round(tempC), locationLabel, warmth: warmthFromTemp(tempC), source:'gps' };
+      } catch (e) {
+        console.warn('weather fetch failed', e);
+        applyMonthFallback();
+      }
+      mount();
+    },
+    (err) => { console.warn('geolocation denied/failed', err); applyMonthFallback(); mount(); },
+    { timeout: 8000, maximumAge: 30 * 60 * 1000 }
+  );
+}
+
+/* ============================================================
+   BAZI / ELEMENT LOGIC
+   ============================================================ */
+
+function safeGetLunar(date){
+  try {
+    if (typeof Solar !== 'undefined') return Solar.fromDate(date).getLunar();
+    if (typeof Lunar !== 'undefined') return Lunar.fromDate(date);
+  } catch(e){ console.warn('lunar lib error', e); }
+  return null;
+}
+
+function getDayGan(date){
+  const lunar = safeGetLunar(date);
+  if (!lunar) return fallbackDayGan(date);
+  try {
+    const ec = lunar.getEightChar();
+    if (typeof ec.getDayGan === 'function') return ec.getDayGan();
+    const dayStr = ec.getDay ? ec.getDay() : '';
+    if (dayStr) return dayStr.charAt(0);
+  } catch(e){ console.warn('eightchar error', e); }
+  return fallbackDayGan(date);
+}
+
+// Deterministic fallback (60-day ganzhi cycle) in case CDN fails to load.
+function fallbackDayGan(date){
+  const GAN = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  const base = Date.UTC(1900,0,31); // 1900-01-31 = 甲子日 (index 0)
+  const diff = Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) - base) / 86400000);
+  const idx = ((diff % 10) + 10) % 10;
+  return GAN[idx];
+}
+
+function getFullBaziInfo(date, hour){
+  const lunar = safeGetLunar(date);
+  const info = { yearGZ:'—', monthGZ:'—', dayGZ:'—', timeGZ:'—', lunarStr:'—', zodiac:'—' };
+  if (!lunar) return info;
+  try {
+    const ec = lunar.getEightChar();
+    info.yearGZ = (ec.getYearGan?.() || '') + (ec.getYearZhi?.() || '');
+    info.monthGZ = (ec.getMonthGan?.() || '') + (ec.getMonthZhi?.() || '');
+    info.dayGZ = (ec.getDayGan?.() || '') + (ec.getDayZhi?.() || '');
+    if (typeof hour === 'number') {
+      info.timeGZ = (ec.getTimeGan?.() || '') + (ec.getTimeZhi?.() || '');
+    }
+    const y = lunar.getYearInGanZhi ? lunar.getYearInGanZhi() : '';
+    const m = lunar.getMonthInChinese ? lunar.getMonthInChinese() : '';
+    const d = lunar.getDayInChinese ? lunar.getDayInChinese() : '';
+    info.lunarStr = `${y}年 ${m}月${d}`;
+    info.zodiac = lunar.getYearShengXiao ? lunar.getYearShengXiao() : '—';
+  } catch(e){ console.warn(e); }
+  return info;
+}
+
+function getElementRelation(dayMasterEl, todayEl){
+  if (todayEl === dayMasterEl) return 'same';
+  if (GENERATES[todayEl] === dayMasterEl) return 'todayGeneratesMe';
+  if (GENERATES[dayMasterEl] === todayEl) return 'iGenerateToday';
+  if (OVERCOMES[todayEl] === dayMasterEl) return 'todayOvercomesMe';
+  if (OVERCOMES[dayMasterEl] === todayEl) return 'iOvercomeToday';
+  return 'same';
+}
+
+function getRecommendedElement(relation, dayMasterEl, todayEl){
+  switch(relation){
+    case 'same': return dayMasterEl;
+    case 'todayGeneratesMe': return todayEl;
+    case 'iGenerateToday': return todayEl;
+    case 'todayOvercomesMe': return GENERATES['木']===dayMasterEl ? dayMasterEl : reverseGenerates(dayMasterEl);
+    case 'iOvercomeToday': return todayEl;
+    default: return dayMasterEl;
+  }
+}
+function reverseGenerates(el){
+  for (const k in GENERATES) if (GENERATES[k] === el) return k;
+  return el;
+}
+
+function scoreColor(color, element, tone, season){
+  if (color.element !== element) return -999;
+  let score = 0;
+  if (color.tone === tone) score += 3;
+  else if (color.tone.split('_')[0] === tone.split('_')[0]) score += 1; // same warm/cool
+  if (color.seasons.includes(season)) score += 2;
+  return score;
+}
+
+function pickTopColors(element, tone, season, count, excludeIds){
+  excludeIds = excludeIds || [];
+  return COLOR_DATABASE
+    .filter(c => c.element === element && !excludeIds.includes(c.id))
+    .map(c => ({ c, s: scoreColor(c, element, tone, season) }))
+    .sort((a,b) => b.s - a.s)
+    .slice(0, count)
+    .map(x => x.c);
+}
+
+function computeDailyRecommendation(profile, dateObj){
+  const dayMasterEl = profile.dayMasterElement;
+  const todayGan = getDayGan(dateObj);
+  const todayEl = GAN_ELEMENT[todayGan] || '木';
+  const relation = getElementRelation(dayMasterEl, todayEl);
+  const recEl = getRecommendedElement(relation, dayMasterEl, todayEl);
+  const avoidEl = REVERSE_OVERCOMES[recEl] || REVERSE_OVERCOMES[dayMasterEl];
+
+  const mainPick = pickTopColors(recEl, profile.tone, profile.season, 1, []);
+  const main = mainPick[0] || COLOR_DATABASE.find(c => c.element === recEl);
+  const secondary = pickTopColors(recEl, profile.tone, profile.season, 3, main ? [main.id] : []).slice(0,2);
+  const avoidPick = pickTopColors(avoidEl, profile.tone, profile.season, 1, []);
+  const avoid = avoidPick[0] || COLOR_DATABASE.find(c => c.element === avoidEl);
+
+  const dayIndex = Math.floor(dateObj.getTime()/86400000);
+  const quote = DAILY_QUOTES[((dayIndex % DAILY_QUOTES.length)+DAILY_QUOTES.length)%DAILY_QUOTES.length];
+
+  return {
+    todayGan, todayEl, relation, recEl, avoidEl,
+    main, secondary, avoid, quote,
+    theme: RELATION_THEME[relation],
+  };
+}
+
+/* ============================================================
+   RENDER HELPERS
+   ============================================================ */
+
+function el(html){ const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function fmtDate(d){
+  const w = ['日','一','二','三','四','五','六'][d.getDay()];
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} 星期${w}`;
+}
+function elementBadge(elCh, size){
+  size = size || 'md';
+  const meta = ELEMENT_META[elCh];
+  const dims = size === 'sm' ? 'w-6 h-6' : size === 'lg' ? 'w-11 h-11' : 'w-8 h-8';
+  const iconSize = size === 'sm' ? 12 : size === 'lg' ? 20 : 15;
+  return `<span class="inline-flex items-center justify-center rounded-full ${dims}" style="background:${meta.color}1A; color:${meta.color}">
+    <i data-lucide="${meta.icon}" style="width:${iconSize}px;height:${iconSize}px"></i>
+  </span>`;
+}
+
+function refreshIcons(){ if (window.lucide) lucide.createIcons(); }
+
+function mount(){
+  const app = document.getElementById('app');
+  app.innerHTML = renderScreen();
+  refreshIcons();
+  bindEvents();
+  renderModal();
+}
+
+function renderScreen(){
+  if (state.screen === 'onboarding') return renderOnboarding();
+  return `
+    <div class="screen-enter pb-24">
+      ${ state.screen === 'home' ? renderHome() : '' }
+      ${ state.screen === 'palette' ? renderPalette() : '' }
+      ${ state.screen === 'look' ? renderLookbook() : '' }
+      ${ state.screen === 'profile' ? renderProfile() : '' }
+    </div>
+    ${renderBottomNav()}
+  `;
+}
+
+/* ============================================================
+   ONBOARDING
+   ============================================================ */
+
+function renderOnboarding(){
+  const step = state.onboardingStep;
+  if (step === 0) return renderOB_Welcome();
+  if (step === 1) return renderOB_Form();
+  if (step === 2) return renderOB_Path();
+  if (step === 3) return renderOB_SeasonPick();
+  if (step >= 4 && step <= 12) return renderOB_Quiz(step - 4);
+  if (step === 13) return renderOB_Result();
+  return renderOB_Welcome();
+}
+
+function renderOB_Welcome(){
+  return `
+  <div class="screen-enter min-h-screen flex flex-col justify-between px-8 py-14">
+    <div></div>
+    <div class="text-center">
+      <div class="flex justify-center gap-1.5 mb-7">
+        <span class="w-9 h-9 rounded-full" style="background:#E34132"></span>
+        <span class="w-9 h-9 rounded-full -ml-3" style="background:#FFAC00"></span>
+        <span class="w-9 h-9 rounded-full -ml-3" style="background:#11589F"></span>
+      </div>
+      <p class="tracking-[0.35em] text-[11px] text-charcoal/50 mb-2">D A I L Y &nbsp; C O L O R</p>
+      <h1 class="font-mast text-6xl leading-none mb-4" style="font-weight:600">每日命定<br/>穿搭色</h1>
+      <p class="text-[13px] text-charcoal/60 leading-relaxed">Your Daily Palette,<br/>Your Personal Energy.</p>
+      <div class="w-10 h-px bg-charcoal/20 mx-auto my-6"></div>
+      <p class="text-[13px] text-charcoal/55 leading-relaxed">四季顯白 × 每日五行氣場<br/>穿搭指南</p>
+    </div>
+    <div>
+      <button id="btn-start" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
+        開始測算我的命定色
+      </button>
+      <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>
+    </div>
+  </div>`;
+}
+
+function renderOB_Form(){
+  const d = state.formDraft;
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    ${obHeader(1, 4, '關於你')}
+    <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">先認識你一下</h2>
+    <p class="text-[13px] text-charcoal/50 mb-8">你的生日將用來計算專屬命盤五行</p>
+
+    <label class="block text-[12px] tracking-wide text-charcoal/60 mb-2">怎麼稱呼你</label>
+    <input id="input-name" type="text" placeholder="例如：Ivy" value="${d.name}"
+      class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] mb-6 focus:outline-none focus:border-charcoal/40" />
+
+    <label class="block text-[12px] tracking-wide text-charcoal/60 mb-2">出生日期（國曆）</label>
+    <div class="relative mb-6">
+      <input id="input-birthdate" type="date" value="${d.birthdate}"
+        class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] focus:outline-none focus:border-charcoal/40" />
+    </div>
+
+    <button id="toggle-hour" class="flex items-center gap-2 text-[12px] text-charcoal/55 mb-4">
+      <i data-lucide="${d.hourKnown ? 'chevron-down' : 'chevron-right'}" style="width:14px;height:14px"></i>
+      進階：加入出生時辰（選填，可解鎖時柱）
+    </button>
+    ${d.hourKnown ? `
+    <select id="input-hour" class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] mb-6 focus:outline-none">
+      ${hourOptions(d.hour)}
+    </select>` : ''}
+
+    <div class="flex-1"></div>
+    <button id="btn-form-next" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
+      下一步
+    </button>
+  </div>`;
+}
+
+function hourOptions(selected){
+  const shichen = [
+    [0,'子時 23:00–01:00'],[2,'丑時 01:00–03:00'],[4,'寅時 03:00–05:00'],[6,'卯時 05:00–07:00'],
+    [8,'辰時 07:00–09:00'],[10,'巳時 09:00–11:00'],[12,'午時 11:00–13:00'],[14,'未時 13:00–15:00'],
+    [16,'申時 15:00–17:00'],[18,'酉時 17:00–19:00'],[20,'戌時 19:00–21:00'],[22,'亥時 21:00–23:00'],
+  ];
+  return shichen.map(([h,label]) => `<option value="${h}" ${h===selected?'selected':''}>${label}</option>`).join('');
+}
+
+function renderOB_Path(){
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    ${obHeader(2, 4, '色彩診斷')}
+    <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">你了解自己的<br/>季節色彩型嗎？</h2>
+    <p class="text-[13px] text-charcoal/50 mb-8">選一種方式，找出最適合你的色彩基調</p>
+
+    <button data-path="quiz" class="tap-scale path-card text-left border border-line rounded-2xl p-5 mb-4 bg-paper">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="w-9 h-9 rounded-full bg-charcoal text-cream flex items-center justify-center"><i data-lucide="sparkles" style="width:16px;height:16px"></i></span>
+        <span class="font-serif text-[16px] font-semibold">進行色彩小測驗</span>
+      </div>
+      <p class="text-[13px] text-charcoal/55 leading-relaxed">9 道輕鬆選擇題，30 秒判斷你的冷暖 × 明暗色彩基調（推薦）</p>
+    </button>
+
+    <button data-path="direct" class="tap-scale path-card text-left border border-line rounded-2xl p-5 bg-white/40">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="w-9 h-9 rounded-full bg-white border border-line flex items-center justify-center"><i data-lucide="check-circle" style="width:16px;height:16px"></i></span>
+        <span class="font-serif text-[16px] font-semibold">我已經知道我的季節型</span>
+      </div>
+      <p class="text-[13px] text-charcoal/55 leading-relaxed">直接選擇春夏秋冬，快速完成設定</p>
+    </button>
+  </div>`;
+}
+
+function renderOB_SeasonPick(){
+  const cards = Object.entries(SEASON_META).map(([key,m]) => `
+    <button data-season="${key}" class="tap-scale season-card text-left border border-line rounded-2xl p-4 bg-paper flex items-center gap-4">
+      <span class="text-2xl">${m.emoji}</span>
+      <span>
+        <div class="font-serif text-[15px] font-semibold">${m.label} <span class="text-[11px] text-charcoal/40 font-sans">${m.sub}</span></div>
+        <div class="text-[12px] text-charcoal/55 mt-0.5">${m.desc}</div>
+      </span>
+    </button>
+  `).join('<div class="h-3"></div>');
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    ${obHeader(3, 4, '選擇季節型')}
+    <h2 class="font-serif text-2xl font-semibold mt-6 mb-8">你的季節型是？</h2>
+    <div>${cards}</div>
+  </div>`;
+}
+
+function renderOB_Quiz(qIndex){
+  const q = QUIZ[qIndex];
+  const answered = state.quizAnswers[qIndex];
+  const total = QUIZ.length;
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    ${obHeader(3 + Math.round(((qIndex+1)/total)), 4, `Q${qIndex+1} / ${total}`)}
+    <div class="mt-8 mb-10">
+      <p class="text-[11px] tracking-widest text-charcoal/40 mb-3">QUESTION ${qIndex+1}</p>
+      <h2 class="font-serif text-[22px] font-semibold leading-snug">${q.text}</h2>
+    </div>
+    <div class="space-y-3">
+      ${q.options.map((opt,i) => `
+        <button data-qidx="${qIndex}" data-value="${opt.value}" class="quiz-option w-full text-left border rounded-2xl px-5 py-4 text-[14.5px] ${answered===opt.value ? 'selected' : 'border-line bg-paper'}">
+          ${opt.label}
+        </button>
+      `).join('')}
+    </div>
+    <div class="flex-1"></div>
+    <div class="flex gap-3 mt-6">
+      ${qIndex > 0 ? `<button id="quiz-prev" class="tap-scale flex-none w-14 border border-line rounded-full flex items-center justify-center"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>` : ''}
+      <button id="quiz-next" class="tap-scale flex-1 bg-charcoal text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!answered ? 'disabled' : ''}>
+        ${qIndex === total - 1 ? '查看我的命定色彩型' : '下一題'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function computeQuizResult(){
+  const tally = { temp:{warm:0,cool:0}, value:{light:0,deep:0}, chroma:{clear:0,muted:0} };
+  QUIZ.forEach((q,i) => {
+    const v = state.quizAnswers[i];
+    if (v && tally[q.axis][v] !== undefined) tally[q.axis][v]++;
+  });
+  const temp = tally.temp.warm >= tally.temp.cool ? 'warm' : 'cool';
+  const value = tally.value.light >= tally.value.deep ? 'light' : 'deep';
+  const chroma = tally.chroma.clear >= tally.chroma.muted ? 'clear' : 'muted';
+  let depthBucket;
+  if (value==='light' && chroma==='clear') depthBucket = 'bright';
+  else if (value==='light' && chroma==='muted') depthBucket = 'light';
+  else if (value==='deep' && chroma==='clear') depthBucket = 'deep';
+  else depthBucket = 'soft';
+  const tone = `${temp}_${depthBucket}`;
+  const season = TONE_TO_SEASON[tone];
+  return { tone, season };
+}
+
+function renderOB_Result(){
+  const p = state.profile;
+  const meta = ELEMENT_META[p.dayMasterElement];
+  const seasonMeta = SEASON_META[p.season];
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col items-center text-center">
+    <p class="text-[11px] tracking-[0.3em] text-charcoal/40 mb-3">YOUR RESULT</p>
+    <h2 class="font-serif text-2xl font-semibold mb-8">命定色彩型出爐了</h2>
+
+    <div class="pop-in w-full rounded-[28px] p-7 mb-5" style="background:linear-gradient(155deg, ${meta.color}14, transparent 60%), #FFFFFF; border:1px solid #E4DFD5;">
+      <span class="text-4xl">${seasonMeta.emoji}</span>
+      <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
+      <p class="text-[12px] text-charcoal/50 mb-3">${seasonMeta.sub} · ${TONE_LABEL[p.tone]}</p>
+      <p class="text-[13px] text-charcoal/60 leading-relaxed mb-5">${seasonMeta.desc}</p>
+      <div class="divider-dash w-full my-4"></div>
+      <div class="flex items-center justify-center gap-3">
+        ${elementBadge(p.dayMasterElement, 'lg')}
+        <div class="text-left">
+          <p class="text-[11px] text-charcoal/45">你的本命日主</p>
+          <p class="font-serif text-[17px] font-semibold">${p.dayMasterGan}${p.dayMasterElement}　<span class="text-[12px] font-sans text-charcoal/50">${meta.pinyin}</span></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[12px] text-charcoal/45 mb-8 leading-relaxed">往後每天，我們會根據你的本命五行<br/>與當日天干能量，為你挑出命定穿搭色</p>
+
+    <div class="flex-1"></div>
+    <button id="btn-enter-app" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] shadow-soft">
+      進入 Daily Color
+    </button>
+  </div>`;
+}
+
+function obHeader(step, total, label){
+  const pct = Math.min(100, Math.round((step/total)*100));
+  return `
+  <div class="flex items-center justify-between mb-1">
+    <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
+    <span class="text-[11px] tracking-wide text-charcoal/40">${label}</span>
+    <span class="w-8"></span>
+  </div>
+  <div class="h-[3px] w-full progress-track rounded-full overflow-hidden">
+    <div class="h-full bg-charcoal rounded-full transition-all" style="width:${pct}%"></div>
+  </div>`;
+}
+
+/* ============================================================
+   HOME
+   ============================================================ */
+
+function renderHome(){
+  const p = state.profile;
+  const today = new Date();
+  const rec = computeDailyRecommendation(p, today);
+  const meta = ELEMENT_META[rec.recEl];
+  const dmMeta = ELEMENT_META[p.dayMasterElement];
+  const todayMeta = ELEMENT_META[rec.todayEl];
+  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth);
+
+  if (state.weather.status === 'idle') setTimeout(initWeather, 0);
+
+  return `
+  <div class="px-6 pt-12">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <p class="tracking-[0.3em] text-[10px] text-charcoal/40">DAILY COLOR</p>
+        <p class="text-[13px] text-charcoal/60 mt-0.5">${fmtDate(today)}</p>
+      </div>
+      <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center">
+        <i data-lucide="share-2" style="width:16px;height:16px"></i>
+      </button>
+    </div>
+
+    ${renderWeatherChip()}
+
+    <p class="font-serif text-[19px] font-semibold mb-5">${p.name ? p.name+'，' : ''}今天是屬於<br/>「${rec.main.name}」的一天</p>
+
+    <div id="hero-card" class="rounded-[28px] p-6 mb-5 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
+      <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.25) 100%)"></div>
+      <div class="relative z-10 flex flex-col h-56 justify-between">
+        <div class="flex justify-between items-start">
+          <span class="text-[11px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">今日命定色</span>
+          ${elementBadgeSolid(rec.main.element)}
+        </div>
+        <div>
+          <p class="font-mast text-5xl font-semibold" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
+          <p class="text-[13px] mt-1" style="color:${textOn(rec.main.hex)}; opacity:0.85">${rec.main.pantone} · ${rec.main.hex}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-line bg-paper p-5 mb-5">
+      <div class="flex items-center gap-2 mb-2">
+        <i data-lucide="${rec.theme.icon}" style="width:16px;height:16px"></i>
+        <p class="font-serif text-[15px] font-semibold">${rec.theme.title}</p>
+      </div>
+      <p class="text-[13px] text-charcoal/65 leading-relaxed mb-3">${rec.theme.desc}</p>
+      <div class="flex items-center gap-2 text-[11px] text-charcoal/45">
+        <span class="px-2 py-1 bg-white rounded-full border border-line">日主 ${p.dayMasterGan}${p.dayMasterElement}</span>
+        <i data-lucide="arrow-right" style="width:11px;height:11px"></i>
+        <span class="px-2 py-1 bg-white rounded-full border border-line">今日 ${rec.todayGan}${rec.todayEl}</span>
+        <span class="ml-auto text-charcoal/50">${rec.theme.mood}</span>
+      </div>
+    </div>
+
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-3">今日搭配色 · Also Try</p>
+    <div class="grid grid-cols-2 gap-3 mb-5">
+      ${rec.secondary.map(c => `
+        <button data-color-id="${c.id}" class="tap-scale text-left rounded-2xl overflow-hidden border border-line bg-white">
+          <div class="h-16" style="background:${c.hex}"></div>
+          <div class="px-3 py-2.5">
+            <p class="text-[13px] font-medium">${c.name}</p>
+            <p class="text-[10.5px] text-charcoal/45">${c.hex}</p>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+
+    ${rec.avoid ? `
+    <div class="rounded-2xl border border-line/70 p-4 mb-8 flex items-center gap-3" style="background:#F3EFE8">
+      <div class="w-10 h-10 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.08)"></div>
+      <div class="flex-1">
+        <p class="text-[12px] text-charcoal/50">今日謹慎色</p>
+        <p class="text-[13.5px] font-medium">${rec.avoid.name} <span class="text-charcoal/40 text-[11px]">${rec.avoid.pantone}</span></p>
+      </div>
+      <i data-lucide="alert-circle" style="width:15px;height:15px" class="text-charcoal/35"></i>
+    </div>` : ''}
+
+    ${lookMatch.look ? `
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-3">今日穿搭靈感 · Styled For You</p>
+    <button data-look-id="${lookMatch.look.id}" class="tap-scale w-full rounded-2xl border border-line bg-white overflow-hidden flex mb-3 text-left">
+      <div class="look-frame w-24 aspect-[640/1244] flex-none">
+        <img src="${lookMatch.look.img}" />
+      </div>
+      <div class="p-3.5 flex-1 min-w-0">
+        <p class="text-[13.5px] font-serif font-semibold mb-1">${lookMatch.look.title}</p>
+        <p class="text-[11.5px] text-charcoal/50 leading-relaxed line-clamp-3">${lookMatch.look.desc}</p>
+        <div class="flex items-center gap-1 mt-2 text-[11px] text-charcoal/40">
+          <span>查看完整穿搭</span><i data-lucide="chevron-right" style="width:12px;height:12px"></i>
+        </div>
+      </div>
+    </button>
+    <p class="text-[11px] text-charcoal/35 mb-8">${lookCaption(lookMatch)}</p>
+    ` : ''}
+
+    <p class="font-mast text-[15px] text-center italic text-charcoal/55 leading-relaxed mb-10 px-4">"${rec.quote}"</p>
+  </div>`;
+}
+
+function lookCaption(lookMatch){
+  const w = state.weather;
+  const hasWeather = w.status === 'live' || w.status === 'fallback';
+  const warmthLabel = hasWeather && w.warmth ? WARMTH_META[w.warmth].label : null;
+  if (!lookMatch.strong) {
+    return '目前配色暫無完全吻合的手繪範例，先以氣場最接近的一組給你靈感';
+  }
+  if (hasWeather && warmthLabel) {
+    return lookMatch.weatherMatched
+      ? `依今日五行氣場 + 你所在地天氣（${warmthLabel}）為你挑選的手繪穿搭示範`
+      : `依今日五行氣場挑選，實際氣溫偏${warmthLabel}，穿搭厚薄請自行斟酌`;
+  }
+  return '依今日五行氣場為你挑選的手繪穿搭示範';
+}
+
+function renderWeatherChip(){
+  const w = state.weather;
+  if (w.status === 'idle' || w.status === 'loading') {
+    return `<div class="flex items-center gap-1.5 text-[11px] text-charcoal/40 mb-4">
+      <i data-lucide="loader-2" class="animate-spin" style="width:12px;height:12px"></i> 正在定位你所在地的天氣…
+    </div>`;
+  }
+  if (w.status === 'live') {
+    const wm = WARMTH_META[w.warmth];
+    return `<div class="flex items-center gap-1.5 text-[11px] text-charcoal/50 mb-4">
+      <i data-lucide="map-pin" style="width:12px;height:12px"></i>
+      <span>${w.locationLabel ? w.locationLabel+' · ' : ''}${w.tempC}°C · ${wm.label}</span>
+    </div>`;
+  }
+  // fallback / denied — invite a retry
+  const wm = WARMTH_META[w.warmth];
+  return `<button id="btn-retry-weather" class="tap-scale flex items-center gap-1.5 text-[11px] text-charcoal/40 mb-4">
+    <i data-lucide="refresh-cw" style="width:12px;height:12px"></i>
+    <span>依月份估計氣溫：${wm.label}（點此改用目前位置定位）</span>
+  </button>`;
+}
+
+function elementBadgeSolid(elCh){
+  const meta = ELEMENT_META[elCh];
+  return `<span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${meta.color}">
+    <i data-lucide="${meta.icon}" style="width:12px;height:12px"></i> ${meta.label}行
+  </span>`;
+}
+
+function textOn(hex){
+  const c = hex.replace('#','');
+  const r = parseInt(c.substr(0,2),16), g = parseInt(c.substr(2,2),16), b = parseInt(c.substr(4,2),16);
+  const yiq = (r*299+g*587+b*114)/1000;
+  return yiq >= 150 ? '#2D2926' : '#FAF8F5';
+}
+
+/* ============================================================
+   PALETTE
+   ============================================================ */
+
+function renderPalette(){
+  const f = state.paletteFilter;
+  const seasons = [['all','全部'],['spring','春'],['summer','夏'],['autumn','秋'],['winter','冬']];
+  const elements = [['all','全部'],['木','木'],['火','火'],['土','土'],['金','金'],['水','水']];
+  const list = COLOR_DATABASE.filter(c => (f.season==='all' || c.seasons.includes(f.season)) && (f.element==='all' || c.element===f.element));
+
+  return `
+  <div class="px-6 pt-12">
+    <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">COLOR ARCHIVE</p>
+    <h2 class="font-serif text-[21px] font-semibold mb-5">色彩圖鑑</h2>
+
+    <p class="text-[11px] text-charcoal/40 mb-2">季節</p>
+    <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
+      ${seasons.map(([k,l]) => `<button data-filter="season" data-value="${k}" class="chip ${f.season===k?'active':''} flex-none px-3.5 py-1.5 rounded-full border border-line text-[12.5px] bg-paper">${l}</button>`).join('')}
+    </div>
+    <p class="text-[11px] text-charcoal/40 mb-2">五行</p>
+    <div class="flex gap-2 mb-5 overflow-x-auto pb-1">
+      ${elements.map(([k,l]) => `<button data-filter="element" data-value="${k}" class="chip ${f.element===k?'active':''} flex-none px-3.5 py-1.5 rounded-full border border-line text-[12.5px] bg-paper">${l}</button>`).join('')}
+    </div>
+
+    <p class="text-[11px] text-charcoal/40 mb-3">共 ${list.length} 色</p>
+    <div class="grid grid-cols-4 gap-3 mb-10">
+      ${list.map(c => `
+        <button data-color-id="${c.id}" class="swatch flex flex-col items-center gap-1.5">
+          <span class="w-full aspect-square rounded-2xl block border border-black/5" style="background:${c.hex}"></span>
+          <span class="text-[10.5px] text-charcoal/60 truncate w-full text-center">${c.name}</span>
+        </button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   LOOKBOOK — Ivy's hand-drawn outfit cards
+   ============================================================ */
+
+function renderLookbook(){
+  return `
+  <div class="px-6 pt-12">
+    <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">STYLED LOOKS</p>
+    <h2 class="font-serif text-[21px] font-semibold mb-1">手繪穿搭圖鑑</h2>
+    <p class="text-[12.5px] text-charcoal/45 mb-5">Ivy 手繪的九套穿搭示範，依配色氣場融入每日推薦</p>
+
+    <div class="grid grid-cols-2 gap-3.5 mb-10">
+      ${LOOK_CARDS.map(look => `
+        <button data-look-id="${look.id}" class="tap-scale text-left rounded-2xl overflow-hidden border border-line bg-white">
+          <div class="look-frame w-full aspect-[640/1244]">
+            <img src="${look.img}" />
+          </div>
+          <div class="p-3">
+            <p class="text-[12.5px] font-serif font-semibold leading-snug mb-1.5">${look.title}</p>
+            <div class="flex gap-1">
+              ${look.colors.slice(0,5).map(k => `<span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background:${BRAND_PALETTE[k].hex}"></span>`).join('')}
+            </div>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+function lookColorChips(look){
+  return look.colors.map(k => {
+    const b = BRAND_PALETTE[k];
+    const near = nearestColorInfo(k);
+    return `
+    <div class="flex items-center gap-3 py-2">
+      <span class="w-9 h-9 rounded-full flex-none border border-black/5" style="background:${b.hex}"></span>
+      <div class="flex-1 min-w-0">
+        <p class="text-[13px] font-medium truncate">${b.en}</p>
+        <p class="text-[11px] text-charcoal/45">${b.zh} · ${b.hex}</p>
+      </div>
+      ${near ? elementBadge(near.element,'sm') : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+
+function renderProfile(){
+  const p = state.profile;
+  const bazi = getFullBaziInfo(p.birthDate, p.hourKnown ? p.hour : undefined);
+  const meta = ELEMENT_META[p.dayMasterElement];
+  const seasonMeta = SEASON_META[p.season];
+
+  return `
+  <div class="px-6 pt-12">
+    <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">MY CHART</p>
+    <h2 class="font-serif text-[21px] font-semibold mb-6">我的命盤</h2>
+
+    <div class="rounded-[24px] border border-line p-6 mb-5 text-center" style="background:linear-gradient(155deg, ${meta.color}12, transparent 60%), #FFFFFF">
+      <p class="text-[13px] text-charcoal/50 mb-1">${p.name || '朋友'}</p>
+      <div class="flex items-center justify-center gap-2 mb-2">
+        ${elementBadge(p.dayMasterElement,'lg')}
+        <p class="font-mast text-3xl font-semibold">${p.dayMasterGan}${p.dayMasterElement}　日主</p>
+      </div>
+      <p class="text-[12px] text-charcoal/50">${seasonMeta.emoji} ${seasonMeta.label} · ${TONE_LABEL[p.tone]}</p>
+    </div>
+
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">八字命盤</p>
+    <div class="grid grid-cols-3 gap-2.5 mb-2">
+      ${baziPillar('年柱', bazi.yearGZ)}
+      ${baziPillar('月柱', bazi.monthGZ)}
+      ${baziPillar('日柱', bazi.dayGZ, true)}
+    </div>
+    ${p.hourKnown ? `<div class="grid grid-cols-3 gap-2.5 mb-5">${baziPillar('時柱', bazi.timeGZ)}<div></div><div></div></div>` : `
+      <button id="btn-add-hour" class="text-[11.5px] text-charcoal/45 flex items-center gap-1 mb-5"><i data-lucide="plus-circle" style="width:12px;height:12px"></i> 補填出生時辰以解鎖時柱</button>
+    `}
+
+    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 flex items-center justify-between text-[13px]">
+      <span class="text-charcoal/55">農曆生日</span>
+      <span class="font-medium">${bazi.lunarStr}　${bazi.zodiac}年</span>
+    </div>
+
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">色彩基調說明</p>
+    <div class="rounded-2xl border border-line bg-paper p-4 mb-8 text-[13px] text-charcoal/65 leading-relaxed">
+      ${seasonMeta.desc}
+    </div>
+
+    <div class="flex gap-3 mb-10">
+      <button id="btn-retake-quiz" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">重新測驗色彩型</button>
+      <button id="btn-edit-birthdate" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
+    </div>
+  </div>`;
+}
+
+function baziPillar(label, gz, highlight){
+  return `<div class="rounded-2xl border ${highlight ? 'border-charcoal' : 'border-line'} ${highlight ? 'bg-charcoal text-cream' : 'bg-white'} py-3.5 text-center">
+    <p class="text-[10.5px] ${highlight ? 'text-cream/60' : 'text-charcoal/40'} mb-1">${label}</p>
+    <p class="font-serif text-[17px] font-semibold">${gz && gz.length ? gz : '—'}</p>
+  </div>`;
+}
+
+/* ============================================================
+   BOTTOM NAV
+   ============================================================ */
+
+function renderBottomNav(){
+  const items = [
+    { key:'home', icon:'sparkle', label:'今日' },
+    { key:'palette', icon:'palette', label:'色票' },
+    { key:'look', icon:'shirt', label:'穿搭' },
+    { key:'profile', icon:'user-round', label:'我的' },
+  ];
+  return `
+  <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-cream/95 backdrop-blur border-t border-line">
+    <div class="flex items-stretch justify-around px-4" style="padding-bottom: env(safe-area-inset-bottom, 10px);">
+      ${items.map(it => `
+        <button data-nav="${it.key}" class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
+          <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'':'opacity-40'}"></i>
+          <span class="text-[10px] ${state.screen===it.key?'text-charcoal':'text-charcoal/40'}">${it.label}</span>
+          <span class="nav-dot w-1 h-1 rounded-full bg-charcoal"></span>
+        </button>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   MODAL (color detail + share sheet)
+   ============================================================ */
+
+function renderModal(){
+  const root = document.getElementById('modal-root');
+  if (state.detailLook) {
+    const look = state.detailLook;
+    root.innerHTML = `
+      <div id="look-modal-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
+        <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] pt-3 pb-9 max-h-[88vh] overflow-y-auto">
+          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-4"></div>
+          <div class="look-frame w-full aspect-[640/1244]">
+            <img src="${look.img}" />
+          </div>
+          <div class="px-6 pt-5">
+            <h3 class="font-serif text-xl font-semibold mb-1.5">${look.title}</h3>
+            <p class="text-[13px] text-charcoal/55 leading-relaxed mb-4">${look.desc}</p>
+            <div class="divider-dash w-full mb-1"></div>
+            ${lookColorChips(look)}
+          </div>
+        </div>
+      </div>`;
+    refreshIcons();
+    document.getElementById('look-modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'look-modal-backdrop') { state.detailLook = null; renderModal(); }
+    });
+  } else if (state.detailColor) {
+    const c = state.detailColor;
+    const meta = ELEMENT_META[c.element];
+    root.innerHTML = `
+      <div id="modal-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
+        <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] p-6 pb-9">
+          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-5"></div>
+          <div class="w-full h-28 rounded-2xl mb-4 border border-black/5" style="background:${c.hex}"></div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="font-serif text-2xl font-semibold">${c.name}</h3>
+            ${elementBadge(c.element)}
+          </div>
+          <p class="text-[13px] text-charcoal/50 mb-4">${c.pantone} · ${c.hex}</p>
+          <div class="flex flex-wrap gap-2 mb-2">
+            ${c.seasons.map(s => `<span class="px-2.5 py-1 rounded-full bg-paper border border-line text-[11.5px]">${SEASON_META[s].emoji} ${SEASON_META[s].label}</span>`).join('')}
+            <span class="px-2.5 py-1 rounded-full bg-paper border border-line text-[11.5px]">${TONE_LABEL[c.tone]}</span>
+          </div>
+        </div>
+      </div>`;
+    refreshIcons();
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') { state.detailColor = null; renderModal(); }
+    });
+  } else if (state.showShareSheet) {
+    root.innerHTML = `
+      <div id="share-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
+        <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] p-6 pb-9 text-center">
+          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-6"></div>
+          <i data-lucide="loader-2" class="animate-spin mx-auto mb-3" style="width:22px;height:22px"></i>
+          <p class="text-[13px] text-charcoal/55">正在生成今日穿搭圖卡…</p>
+        </div>
+      </div>`;
+    refreshIcons();
+  } else {
+    root.innerHTML = '';
+  }
+}
+
+/* ============================================================
+   SHARE CARD (html2canvas)
+   ============================================================ */
+
+function shareChipRow(label, c){
+  return `
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;">
+    <span style="width:30px;height:30px;flex:none;border-radius:999px;background:${c.hex};border:1px solid rgba(0,0,0,.06);"></span>
+    <div style="flex:1;min-width:0;">
+      <p style="font-size:11px;color:rgba(45,41,38,.4);margin:0 0 1px;">${label}</p>
+      <p style="font-size:12.5px;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name} <span style="color:rgba(45,41,38,.4);font-weight:400;">${c.hex}</span></p>
+    </div>
+  </div>`;
+}
+
+function buildShareCardNode(rec, profile, dateObj, look){
+  const wrap = document.createElement('div');
+  wrap.id = 'share-card-render';
+  const chips = [
+    shareChipRow('今日命定色', rec.main),
+    ...rec.secondary.map(c => shareChipRow('搭配色', c)),
+    rec.avoid ? shareChipRow('今日謹慎色', rec.avoid) : '',
+  ].join('');
+
+  const imageBlock = look
+    ? `<div style="width:172px;flex:none;background:#FFFFFF;border-radius:16px;overflow:hidden;"><img src="${look.img}" style="width:100%;display:block;" /></div>`
+    : `<div style="width:172px;align-self:stretch;flex:none;border-radius:16px;background:linear-gradient(160deg, ${rec.main.hex}, ${(rec.secondary[0]||rec.main).hex});"></div>`;
+
+  wrap.innerHTML = `
+    <div style="width:430px;background:#FAF8F5;font-family:'Noto Sans TC',sans-serif;color:#2D2926;">
+      <div style="padding:36px 30px 20px;">
+        <p style="letter-spacing:.35em;font-size:11px;color:rgba(45,41,38,.4);margin:0 0 6px;">DAILY COLOR</p>
+        <p style="font-size:13px;color:rgba(45,41,38,.55);margin:0;">${fmtDate(dateObj)}</p>
+      </div>
+      <div style="display:flex;align-items:flex-start;padding:0 30px;gap:16px;">
+        ${imageBlock}
+        <div style="flex:1;min-width:0;padding-top:4px;">
+          <p style="font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;margin:0 0 2px;">${rec.theme.title}</p>
+          <p style="font-size:11.5px;line-height:1.6;color:rgba(45,41,38,.55);margin:0 0 10px;">${rec.theme.desc}</p>
+          <div style="border-top:1px dashed #C9C2B4;">${chips}</div>
+        </div>
+      </div>
+      <div style="padding:22px 30px 40px;">
+        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
+        <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · ${profile.dayMasterGan}${profile.dayMasterElement}日主${look ? ' · '+look.title : ''}</p>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+function handleShare(){
+  if (typeof html2canvas === 'undefined') {
+    alert('穿搭圖卡功能需要網路連線以載入繪圖套件，請確認網路後再試一次');
+    return;
+  }
+  const today = new Date();
+  const rec = computeDailyRecommendation(state.profile, today);
+  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth);
+  state.showShareSheet = true; renderModal();
+  const node = buildShareCardNode(rec, state.profile, today, lookMatch.look);
+  setTimeout(() => {
+    html2canvas(node.firstElementChild, { backgroundColor:'#FAF8F5', scale:2 }).then(canvas => {
+      document.body.removeChild(node);
+      state.showShareSheet = false; renderModal();
+      const link = document.createElement('a');
+      link.download = `daily-color-outfit-${today.toISOString().slice(0,10)}.png`;
+      link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }).catch(err => {
+      console.warn(err);
+      document.body.removeChild(node);
+      state.showShareSheet = false; renderModal();
+      alert('圖卡生成失敗，請稍後再試一次');
+    });
+  }, 60);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+
+function bindEvents(){
+  const app = document.getElementById('app');
+
+  // Onboarding
+  app.querySelector('#btn-start')?.addEventListener('click', () => { state.onboardingStep = 1; mount(); });
+
+  app.querySelector('#ob-back')?.addEventListener('click', () => {
+    if (state.onboardingStep >= 4 && state.onboardingStep <= 12) {
+      const qIndex = state.onboardingStep - 4;
+      if (qIndex > 0) { state.onboardingStep -= 1; } else { state.onboardingStep = 2; }
+    } else if (state.onboardingStep > 0) {
+      state.onboardingStep -= 1;
+    }
+    mount();
+  });
+
+  app.querySelector('#input-name')?.addEventListener('input', (e) => { state.formDraft.name = e.target.value; });
+  app.querySelector('#input-birthdate')?.addEventListener('input', (e) => { state.formDraft.birthdate = e.target.value; mount(); });
+  app.querySelector('#toggle-hour')?.addEventListener('click', () => { state.formDraft.hourKnown = !state.formDraft.hourKnown; mount(); });
+  app.querySelector('#input-hour')?.addEventListener('change', (e) => { state.formDraft.hour = parseInt(e.target.value,10); });
+
+  app.querySelector('#btn-form-next')?.addEventListener('click', () => {
+    if (!state.formDraft.birthdate) return;
+    state.onboardingStep = 2; mount();
+  });
+
+  app.querySelectorAll('.path-card')?.forEach(btn => btn.addEventListener('click', () => {
+    const path = btn.getAttribute('data-path');
+    if (path === 'quiz') { state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; }
+    else { state.onboardingStep = 3; }
+    mount();
+  }));
+
+  app.querySelectorAll('.season-card')?.forEach(btn => btn.addEventListener('click', () => {
+    const season = btn.getAttribute('data-season');
+    finalizeProfile(season, SEASON_DEFAULT_TONE[season]);
+  }));
+
+  app.querySelectorAll('.quiz-option')?.forEach(btn => btn.addEventListener('click', () => {
+    const qidx = parseInt(btn.getAttribute('data-qidx'),10);
+    state.quizAnswers[qidx] = btn.getAttribute('data-value');
+    mount();
+  }));
+
+  app.querySelector('#quiz-prev')?.addEventListener('click', () => { state.onboardingStep -= 1; mount(); });
+  app.querySelector('#quiz-next')?.addEventListener('click', () => {
+    const qIndex = state.onboardingStep - 4;
+    if (state.quizAnswers[qIndex] === undefined) return;
+    if (qIndex === QUIZ.length - 1) {
+      const { tone, season } = computeQuizResult();
+      finalizeProfile(season, tone);
+    } else {
+      state.onboardingStep += 1; mount();
+    }
+  });
+
+  app.querySelector('#btn-enter-app')?.addEventListener('click', () => { state.screen = 'home'; mount(); });
+
+  // Home
+  app.querySelector('#btn-share')?.addEventListener('click', handleShare);
+  app.querySelector('#btn-retry-weather')?.addEventListener('click', () => {
+    state.weather = { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null };
+    initWeather();
+  });
+
+  // Palette filters
+  app.querySelectorAll('[data-filter]')?.forEach(btn => btn.addEventListener('click', () => {
+    const type = btn.getAttribute('data-filter');
+    const value = btn.getAttribute('data-value');
+    state.paletteFilter[type] = value;
+    mount();
+  }));
+
+  // Color swatches -> detail modal
+  app.querySelectorAll('[data-color-id]')?.forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.getAttribute('data-color-id');
+    state.detailColor = COLOR_DATABASE.find(c => c.id === id) || null;
+    renderModal();
+  }));
+
+  // Look cards -> detail modal
+  app.querySelectorAll('[data-look-id]')?.forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.getAttribute('data-look-id');
+    state.detailLook = LOOK_CARDS.find(l => l.id === id) || null;
+    renderModal();
+  }));
+
+  // Profile actions
+  app.querySelector('#btn-retake-quiz')?.addEventListener('click', () => {
+    state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; state.screen = 'onboarding'; mount();
+  });
+  app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
+    const p = state.profile;
+    state.formDraft = { name:p.name, birthdate:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour||12 };
+    state.onboardingStep = 1; state.screen = 'onboarding'; mount();
+  });
+  app.querySelector('#btn-add-hour')?.addEventListener('click', () => {
+    const p = state.profile;
+    state.formDraft = { name:p.name, birthdate:p.birthdateStr, hourKnown:true, hour:12 };
+    state.onboardingStep = 1; state.screen = 'onboarding'; mount();
+  });
+
+  // Bottom nav
+  app.querySelectorAll('[data-nav]')?.forEach(btn => btn.addEventListener('click', () => {
+    state.screen = btn.getAttribute('data-nav'); mount(); window.scrollTo(0,0);
+  }));
+}
+
+function finalizeProfile(season, tone){
+  const d = state.formDraft;
+  const birthDate = new Date(d.birthdate + 'T12:00:00');
+  const dayMasterGan = getDayGan(birthDate);
+  const dayMasterElement = GAN_ELEMENT[dayMasterGan] || '木';
+  state.profile = {
+    name: d.name?.trim() || '',
+    birthdateStr: d.birthdate,
+    birthDate,
+    hourKnown: d.hourKnown,
+    hour: d.hour,
+    dayMasterGan, dayMasterElement,
+    season, tone,
+  };
+  state.onboardingStep = 13;
+  mount();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+
+document.addEventListener('DOMContentLoaded', () => { mount(); });
+</script>
+</body>
+</html>
