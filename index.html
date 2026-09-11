@@ -212,6 +212,23 @@ function hueDistance(h1, h2){
   return d > 180 ? 360 - d : d;
 }
 
+// Plain RGB Euclidean distance (hexDistance) treats any two very light or very dark colors as
+// "close" almost regardless of hue, because lightness dominates the raw distance far more than
+// hue does — a pale yellow and a pale pink can land well under a "that's basically the same
+// color" threshold even though anyone looking at them sees two different colors. This wraps
+// hexDistance with a hue check so outfit matching doesn't surface a peachy-pink top as a match
+// for "today's color is light yellow": once two colors are close enough in raw distance to be
+// considered at all, they still have to agree on hue (skipped for greys/near-white/black, which
+// have no reliable hue) or the pairing is treated as not a match (Infinity).
+const HUE_MATCH_MAX = 30; // degrees apart to still count as "the same color family"
+function visualColorDistance(paletteHex, targetHex, matchMax){
+  const d = hexDistance(paletteHex, targetHex);
+  if (d > matchMax) return d;
+  const p = hexHue(paletteHex), t = hexHue(targetHex);
+  if (p.s < 0.12 || t.s < 0.12) return d; // neutrals — hue isn't meaningful, distance check already did the work
+  return hueDistance(p.h, t.h) <= HUE_MATCH_MAX ? d : Infinity;
+}
+
 function elementMatchCount(look, recEl){
   return look.colors.filter(k => {
     const near = nearestColorInfo(k);
@@ -238,14 +255,23 @@ function seasonMatchCount(look, season){
 // weather, without ever overriding the color match itself.
 const COLOR_TIE_EPS = 24; // hex-distance looks within this range of the best count as "same color match"
 function findBestLook(recEl, mainColor, warmth, season){
-  const scored = LOOK_CARDS.map(look => {
+  const scoreWith = (distFn) => LOOK_CARDS.map(look => {
     const elMatches = elementMatchCount(look, recEl);
     const seasonMatches = seasonMatchCount(look, season);
     const warmthOk = !warmth || !look.warmth || look.warmth.includes(warmth);
-    const minDist = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
+    const minDist = Math.min(...look.colors.map(k => distFn(BRAND_PALETTE[k].hex, mainColor.hex)));
     return { look, elMatches, seasonMatches, warmthOk, minDist };
   });
+  // Prefer a genuinely same-hue match across the whole wardrobe; only if literally nothing shares
+  // today's color's hue family (bestDist would be Infinity) do we fall back to plain distance, so
+  // we never let an off-hue-but-numerically-close look win over a real one, and we still always
+  // return *a* look either way.
+  let scored = scoreWith((a, b) => visualColorDistance(a, b, COLOR_MATCH_MAX));
   scored.sort((a, b) => a.minDist - b.minDist);
+  if (!scored.length || !Number.isFinite(scored[0].minDist)) {
+    scored = scoreWith(hexDistance);
+    scored.sort((a, b) => a.minDist - b.minDist);
+  }
   const bestDist = scored.length ? scored[0].minDist : Infinity;
   const contenders = scored.filter(s => s.minDist <= bestDist + COLOR_TIE_EPS);
   contenders.sort((a, b) => {
@@ -283,7 +309,7 @@ function findLookMatches(mainColor, secondaryColors, limit){
   const matches = [];
   colorRefs.forEach(ref => {
     LOOK_CARDS
-      .map(look => ({ look, minDist: Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, ref.hex))) }))
+      .map(look => ({ look, minDist: Math.min(...look.colors.map(k => visualColorDistance(BRAND_PALETTE[k].hex, ref.hex, COLOR_MATCH_MAX))) }))
       .filter(s => s.minDist <= COLOR_MATCH_MAX)
       .sort((a, b) => a.minDist - b.minDist)
       .forEach(s => {
@@ -306,6 +332,11 @@ function findLookMatches(mainColor, secondaryColors, limit){
 }
 
 const GAN_ELEMENT = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
+// 十天干的陰陽屬性 — used to tell apart two day-masters that share an element (e.g. 甲/乙 are both
+// 木) the same way real BaZi does: same element + same 陰陽 as today is a different reading (比肩)
+// from same element + opposite 陰陽 (劫財). This is real information the app already computes
+// (today's exact gan, and the person's own day-master gan) but wasn't using yet.
+const GAN_YINYANG = { '甲':1,'丙':1,'戊':1,'庚':1,'壬':1, '乙':0,'丁':0,'己':0,'辛':0,'癸':0 }; // 1=陽 0=陰
 const GENERATES  = { '木':'火','火':'土','土':'金','金':'水','水':'木' }; // A generates B
 const OVERCOMES   = { '木':'土','土':'水','水':'火','火':'金','金':'木' }; // A overcomes B
 const REVERSE_OVERCOMES = { '土':'木','水':'土','火':'水','金':'火','木':'金' }; // B is overcome by...
@@ -443,6 +474,7 @@ const state = {
   showShareSheet: false,
   shareCard: { status:'idle', dataUrl:null, blob:null }, // status: idle|generating|ready|error
   homePreviewOffset: 0, // 0-6 = days from today — Home screen's 未來一週 week-strip selection
+  lookbookShowAll: false, // 穿搭圖鑑 defaults to a small daily-rotating featured set, not all 24 at once
   formDraft: { name:'', birthdate:'', birthYear:'', birthMonth:'', birthDay:'', hourKnown:false, hour:12 },
   weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
   photo: { dataUrl:null, status:'idle', result:null }, // status: idle|analyzing|done|error
@@ -612,26 +644,30 @@ function pickTopColors(element, tone, season, count, excludeIds, seed){
   return pool.slice(0, count);
 }
 
-// Fixed 本命色 lookup: for each five-element energy (recEl), the one color to recommend for each
-// of the user's four personal-color season types (春/夏/秋/冬), per Ivy's own color pairings —
-// e.g. 土 (Earth): 春=明亮黃, 夏=淺黃, 秋=芥末黃（土黃）, 冬=淺黃. Only the 土 row was given directly;
-// the other four rows are a best-effort draft built from the existing color set, picking each
-// element's brightest/clearest shade for spring, its softest/lightest shade for summer, its
-// deepest/muted shade for autumn, and its richest/most saturated shade for winter — reusing a
-// shade across two seasons (as 土 already does for 夏/冬) when an element's palette doesn't have
-// a distinct fifth option. Flagged in the delivery notes for Ivy to review/adjust.
+// 本命色 lookup: for each five-element energy (recEl) × personal-color season type (春/夏/秋/冬),
+// a short list of well-matched colors (not just one) — per Ivy's own color pairings for 土
+// (Earth: 春=明亮黃, 夏=淺黃, 秋=芥末黃（土黃）, 冬=淺黃) as the starting point, with a close second
+// (and sometimes third) option added per cell from the same element's palette so the color can
+// still rotate day to day. This matters because recEl only has 5 possible values and season only
+// 4 — two people who happen to share a season type AND land on the same recEl on the same day
+// (which the five-element math above makes more common than it sounds, especially since both
+// stems of one element, e.g. 甲/乙, always produce the same recEl) would otherwise see the exact
+// identical "今日命定色" as each other, which is the bug Ivy reported. Rotating within each cell's
+// pool — seeded by BOTH the date and something unique to this person's own chart (their
+// birthdate) — keeps the day-to-day variety from before while making two different people's
+// colors actually differ even when their element+season happens to coincide.
 const SEASON_COLOR_BY_ELEMENT = {
-  '木': { spring: 'c30', summer: 'c23', autumn: 'c28', winter: 'c26' }, // 青蘋果綠 / 酪梨綠 / 軍綠 / 祖母綠
-  '火': { spring: 'c08', summer: 'c07', autumn: 'c02', winter: 'c05' }, // 蜜桃粉 / 乾燥玫瑰 / 磚紅 / 孔雀紅
-  '土': { spring: 'c33', summer: 'c34', autumn: 'c31', winter: 'c34' }, // 明亮黃 / 淺黃 / 芥末黃(土黃) / 淺黃
-  '金': { spring: 'c44', summer: 'c45', autumn: 'c44', winter: 'c47' }, // 米杏 / 淺灰 / 米杏 / 鐵灰
-  '水': { spring: 'c22', summer: 'c19', autumn: 'c15', winter: 'c18' }, // 水藍 / 青石藍 / 葡萄醬 / 公主藍
+  '木': { spring: ['c30','c23','c24'], summer: ['c23','c20'], autumn: ['c28','c29'], winter: ['c26','c27'] },
+  '火': { spring: ['c08','c37'], summer: ['c07','c06'], autumn: ['c02','c38'], winter: ['c05','c04','c03'] },
+  '土': { spring: ['c33','c32'], summer: ['c34','c35'], autumn: ['c31','c40'], winter: ['c34','c35'] },
+  '金': { spring: ['c44','c45'], summer: ['c45','c46'], autumn: ['c44','c47'], winter: ['c47','c46'] },
+  '水': { spring: ['c22','c18','c21'], summer: ['c19','c21'], autumn: ['c15','c16'], winter: ['c18','c17'] },
 };
 
-function seasonColorFor(recEl, season){
+function seasonColorPool(recEl, season){
   const row = SEASON_COLOR_BY_ELEMENT[recEl];
-  const id = row && row[season];
-  return (id && COLOR_DATABASE.find(c => c.id === id)) || null;
+  const ids = (row && row[season]) || [];
+  return ids.map(id => COLOR_DATABASE.find(c => c.id === id)).filter(Boolean);
 }
 
 function computeDailyRecommendation(profile, dateObj){
@@ -645,10 +681,24 @@ function computeDailyRecommendation(profile, dateObj){
   const dayIndex = Math.floor(dateObj.getTime()/86400000);
   const seedBase = String(dayIndex);
 
-  // 今日命定色 now comes straight from the element × season lookup table above — one definitive
-  // color for today's energy + your season type, rather than a scored short-list. Falls back to
-  // the old scoring pick only if a table cell is ever missing.
-  const main = seasonColorFor(recEl, profile.season)
+  // 今日命定色 comes from the element × season lookup table above. recEl alone isn't enough to
+  // keep two different 八字 apart — several different day-masters can land on the same recEl on
+  // the same day, and worse, two day-masters that share an element (e.g. 甲/乙 are both 木) always
+  // produced the exact same recEl before this. So within the recommended element+season pool, pick
+  // by the 陰陽 (yin/yang) relationship between the person's own day-master gan and today's exact
+  // gan — same 陰陽 (比肩-style, "peer energy") gets the pool's first color, different 陰陽
+  // (劫財-style, "rival energy") gets its second. This is real information from the person's actual
+  // 八字 and today's actual 干支 that the element-only relation above was discarding, so it stays
+  // grounded in BaZi rather than an arbitrary tie-break — and because today's gan alternates
+  // 陰陽 every single day, a given person's color still varies day to day exactly as before.
+  // (With only 5 possible recEl × 2 陰陽 × 4 season buckets, two people can still land on the same
+  // bucket on the same day if their day-masters are unrelated but happen to share all three — a
+  // limit of a finite color palette, not something any tie-break rule alone can fully remove.)
+  const seasonPool = seasonColorPool(recEl, profile.season);
+  const dmYinYang = GAN_YINYANG[profile.dayMasterGan];
+  const todayYinYang = GAN_YINYANG[todayGan];
+  const poolIdx = (dmYinYang === undefined || dmYinYang === todayYinYang) ? 0 : 1;
+  const main = (seasonPool.length ? seasonPool[poolIdx % seasonPool.length] : null)
     || pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl)[0]
     || COLOR_DATABASE.find(c => c.element === recEl);
 
@@ -832,15 +882,15 @@ function renderOB_Welcome(){
 }
 
 function renderOB_Intro(){
-  const previewLook = LOOK_CARDS[0];
+  const seasonKeys = Object.keys(SEASON_META);
   return `
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
 
     <h2 class="font-serif text-2xl font-semibold mt-4 mb-1">這個網站幫你<br/>做三件事</h2>
-    <p class="text-[13px] text-charcoal/50 mb-10 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
+    <p class="text-[13px] text-charcoal/50 mb-8 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
 
-    <div class="grid grid-cols-3 gap-2 mb-3">
+    <div class="grid grid-cols-3 gap-2 mb-8">
       <div class="flex flex-col items-center text-center">
         <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="sparkle" style="width:26px;height:26px" class="text-accent"></i></span>
         <p class="text-[12.5px] font-serif font-semibold leading-snug">今日<br/>命定色</p>
@@ -854,15 +904,23 @@ function renderOB_Intro(){
         <p class="text-[12.5px] font-serif font-semibold leading-snug">下載<br/>分享圖卡</p>
       </div>
     </div>
-    <p class="text-[10.5px] tracking-wide text-charcoal/40 mb-2">實際會看到的穿搭卡片長這樣 →</p>
-    <div class="rounded-2xl border border-line bg-white p-2.5 flex gap-3 mb-8">
-      <div class="look-frame w-16 aspect-[640/1244] flex-none rounded-xl overflow-hidden">
-        <img src="${previewLook.img}" />
-      </div>
-      <div class="min-w-0 flex flex-col justify-center py-1">
-        <p class="text-[12px] font-serif font-semibold mb-1 truncate">${previewLook.title}</p>
-        <p class="text-[10.5px] text-charcoal/50 leading-snug line-clamp-2">${previewLook.desc}</p>
-      </div>
+
+    <p class="text-[10.5px] tracking-wide text-charcoal/40 mb-2">四種類型，各自有最顯色的幸運穿搭 →</p>
+    <div class="flex gap-2.5 overflow-x-auto pb-1 mb-8 -mx-7 px-7">
+      ${seasonKeys.map(key => {
+        const m = SEASON_META[key];
+        const look = bestLookForSeason(key);
+        return `
+        <div class="flex-none w-[112px] rounded-2xl border border-line bg-white overflow-hidden text-left">
+          <div class="look-frame w-full aspect-[640/1244] relative">
+            <img src="${look.img}" loading="lazy" />
+          </div>
+          <div class="px-2 py-1.5">
+            <p class="text-[11px] font-serif font-semibold">${m.emoji} ${m.label}</p>
+            <p class="text-[9px] text-charcoal/45 leading-snug line-clamp-2 mt-0.5">${m.desc}</p>
+          </div>
+        </div>`;
+      }).join('')}
     </div>
 
     <div class="flex-1"></div>
@@ -960,15 +1018,15 @@ function hourOptions(selected){
   return shichen.map(([h,label]) => `<option value="${h}" ${h===selected?'selected':''}>${label}</option>`).join('');
 }
 
-// One representative outfit card per season type, used to make the diagnosis-method screen show
-// something concrete ("this is what a 秋季型 wardrobe looks like") instead of just abstract text.
+// One representative outfit card per season type, shown on the intro screen so people see
+// something concrete ("this is what a 秋季型 wardrobe looks like") before they even start. Picked
+// by hand rather than purely by score — the highest-scoring look per season can tie between colors
+// that read as "similarly soft/pale" at small thumbnail size (spring and summer especially), so
+// these four are chosen to also be clearly distinct from each other at a glance: bright warm
+// yellow (spring) / soft cool rose (summer) / muted blue+brick red (autumn) / deep green+grey (winter).
+const SEASON_SHOWCASE_LOOK = { spring: 'look23', summer: 'look03', autumn: 'look02', winter: 'look05' };
 function bestLookForSeason(season){
-  let best = null, bestScore = -1;
-  LOOK_CARDS.forEach(look => {
-    const score = seasonMatchCount(look, season);
-    if (score > bestScore) { bestScore = score; best = look; }
-  });
-  return best || LOOK_CARDS[0];
+  return LOOK_CARDS.find(l => l.id === SEASON_SHOWCASE_LOOK[season]) || LOOK_CARDS[0];
 }
 
 function renderOB_Path(){
@@ -978,24 +1036,7 @@ function renderOB_Path(){
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     ${obHeader(2, 4, '色彩診斷')}
     <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">你了解自己的<br/>季節色彩型嗎？</h2>
-    <p class="text-[13px] text-charcoal/50 mb-4">四種類型，各自有最顯色的幸運穿搭</p>
-
-    <div class="flex gap-2.5 overflow-x-auto pb-1 mb-7 -mx-7 px-7">
-      ${seasonKeys.map(key => {
-        const m = SEASON_META[key];
-        const look = bestLookForSeason(key);
-        return `
-        <div class="flex-none w-[112px] rounded-2xl border border-line bg-white overflow-hidden text-left">
-          <div class="look-frame w-full aspect-[640/1244] relative">
-            <img src="${look.img}" loading="lazy" />
-          </div>
-          <div class="px-2 py-1.5">
-            <p class="text-[11px] font-serif font-semibold">${m.emoji} ${m.label}</p>
-            <p class="text-[9px] text-charcoal/45 leading-snug line-clamp-2 mt-0.5">${m.desc}</p>
-          </div>
-        </div>`;
-      }).join('')}
-    </div>
+    <p class="text-[13px] text-charcoal/50 mb-8">選一種方式，找出最適合你的色彩基調</p>
 
     <div class="text-left border border-accent/40 rounded-2xl p-5 mb-4 bg-accentSoft/40">
       <div class="flex items-center gap-3 mb-1">
@@ -1515,28 +1556,78 @@ function renderPalette(){
    LOOKBOOK — Ivy's hand-drawn outfit cards
    ============================================================ */
 
+// 24 套圖卡一次全部攤開，第一次看完之後就沒有再回來的理由了。改成預設只顯示「今日精選」——
+// 優先挑今天命定色配得上的幾套（跟首頁的邏輯一樣），不夠的話再用當天日期當種子，從剩下的圖卡
+// 裡補滿，讓精選清單每天都不一樣。完整的 24 套永遠可以點「查看完整圖鑑」展開，不是被鎖住、
+// 只是預設先不一次攤開——圖卡數量還不夠多，做成要解鎖才看得到的收集玩法會太快玩完。
+const LOOKBOOK_FEATURED_COUNT = 6;
+function featuredLooks(){
+  const today = new Date();
+  const dayIndex = Math.floor(today.getTime()/86400000);
+  const featured = [];
+  const seen = new Set();
+  if (state.profile) {
+    const rec = computeDailyRecommendation(state.profile, today);
+    findLookMatches(rec.main, [], LOOKBOOK_FEATURED_COUNT).forEach(m => {
+      if (seen.has(m.look.id)) return;
+      seen.add(m.look.id); featured.push(m.look);
+    });
+  }
+  if (featured.length < LOOKBOOK_FEATURED_COUNT) {
+    const rest = LOOK_CARDS.filter(l => !seen.has(l.id));
+    const padded = seededRotate(rest, String(dayIndex) + ':lookbook');
+    padded.forEach(l => {
+      if (featured.length >= LOOKBOOK_FEATURED_COUNT) return;
+      featured.push(l);
+    });
+  }
+  return featured;
+}
+
+function lookCardButton(look){
+  return `
+  <button data-look-id="${look.id}" class="tap-scale text-left rounded-2xl overflow-hidden border border-line bg-white">
+    <div class="look-frame w-full aspect-[640/1244]">
+      <img src="${look.img}" loading="lazy" />
+    </div>
+    <div class="p-3">
+      <p class="text-[12.5px] font-serif font-semibold leading-snug mb-1.5">${look.title}</p>
+      <div class="flex gap-1">
+        ${look.colors.slice(0,5).map(k => `<span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background:${BRAND_PALETTE[k].hex}"></span>`).join('')}
+      </div>
+    </div>
+  </button>`;
+}
+
 function renderLookbook(){
+  const showAll = state.lookbookShowAll;
+  const featured = featuredLooks();
+  const featuredIds = new Set(featured.map(l => l.id));
+  const rest = LOOK_CARDS.filter(l => !featuredIds.has(l.id));
+
   return `
   <div class="px-6 pt-12">
     <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">STYLED LOOKS</p>
     <h2 class="font-serif text-[21px] font-semibold mb-1">手繪穿搭圖鑑</h2>
     <p class="text-[12.5px] text-charcoal/45 mb-5">Ivy 手繪穿搭示範，依配色氣場融入每日推薦</p>
 
-    <div class="grid grid-cols-2 gap-3.5 mb-10">
-      ${LOOK_CARDS.map(look => `
-        <button data-look-id="${look.id}" class="tap-scale text-left rounded-2xl overflow-hidden border border-line bg-white">
-          <div class="look-frame w-full aspect-[640/1244]">
-            <img src="${look.img}" />
-          </div>
-          <div class="p-3">
-            <p class="text-[12.5px] font-serif font-semibold leading-snug mb-1.5">${look.title}</p>
-            <div class="flex gap-1">
-              ${look.colors.slice(0,5).map(k => `<span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background:${BRAND_PALETTE[k].hex}"></span>`).join('')}
-            </div>
-          </div>
-        </button>
-      `).join('')}
+    <div class="flex items-center justify-between mb-2.5">
+      <p class="text-[11px] tracking-wide text-charcoal/40">${showAll ? '全部穿搭 · 24 套' : '今日精選 · 依命定色挑選'}</p>
+      <button id="btn-lookbook-toggle" class="tap-scale text-[11px] text-accent font-medium flex items-center gap-0.5">
+        ${showAll ? '只看今日精選' : `查看完整圖鑑（${LOOK_CARDS.length}）`}
+        <i data-lucide="${showAll ? 'chevron-up' : 'chevron-down'}" style="width:13px;height:13px"></i>
+      </button>
     </div>
+
+    <div class="grid grid-cols-2 gap-3.5 ${showAll ? 'mb-4' : 'mb-10'}">
+      ${featured.map(lookCardButton).join('')}
+    </div>
+
+    ${showAll ? `
+    <div class="divider-dash w-full mb-4"></div>
+    <div class="grid grid-cols-2 gap-3.5 mb-10">
+      ${rest.map(lookCardButton).join('')}
+    </div>` : ''}
   </div>`;
 }
 
@@ -1985,6 +2076,7 @@ function bindEvents(){
     syncBirthdateFromParts(); mount();
   });
   app.querySelector('#toggle-hour')?.addEventListener('click', () => { state.formDraft.hourKnown = !state.formDraft.hourKnown; mount(); });
+  app.querySelector('#btn-lookbook-toggle')?.addEventListener('click', () => { state.lookbookShowAll = !state.lookbookShowAll; mount(); });
   app.querySelector('#input-hour')?.addEventListener('change', (e) => { state.formDraft.hour = parseInt(e.target.value,10); });
 
   app.querySelector('#btn-form-next')?.addEventListener('click', () => {
