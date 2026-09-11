@@ -202,22 +202,35 @@ function elementMatchCount(look, recEl){
   }).length;
 }
 
-// Find the look card that best matches today's recommended element + color, and — when we
-// know the local weather — the current temperature band. Element harmony always wins first
-// (that's the point of the app); weather narrows it further so we don't suggest a wool coat
-// on a 32°C day; hex closeness is the final tie-breaker.
-function findBestLook(recEl, mainColor, warmth){
+// How many of a look's colors belong to a given personal-color season (spring/summer/autumn/winter).
+function seasonMatchCount(look, season){
+  if (!season) return 0;
+  return look.colors.filter(k => {
+    const near = nearestColorInfo(k);
+    return near && near.seasons.includes(season);
+  }).length;
+}
+
+// Find the look card that best matches today's recommended element + color, the user's own
+// season/personal-color type, and — when we know the local weather — the current temperature
+// band. Element harmony always wins first (that's the point of the app); the user's season type
+// is the next tie-breaker (so among equally-valid options we pick the one that also suits her
+// own coloring); weather narrows it further so we don't suggest a wool coat on a 32°C day;
+// hex closeness to today's main color is the final tie-breaker.
+function findBestLook(recEl, mainColor, warmth, season){
   let best = null, bestScore = -Infinity;
   LOOK_CARDS.forEach(look => {
     const elMatches = elementMatchCount(look, recEl);
+    const seasonMatches = seasonMatchCount(look, season);
     const warmthOk = !warmth || !look.warmth || look.warmth.includes(warmth);
     const minDist = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
-    const score = elMatches * 1000 + (warmthOk ? 100 : 0) - minDist;
+    const score = elMatches * 1000 + seasonMatches * 50 + (warmthOk ? 100 : 0) - minDist;
     if (score > bestScore) { bestScore = score; best = look; }
   });
   return {
     look: best,
     strong: best ? elementMatchCount(best, recEl) > 0 : false,
+    seasonMatched: best ? seasonMatchCount(best, season) > 0 : false,
     weatherMatched: best ? (!warmth || !best.warmth || best.warmth.includes(warmth)) : false,
   };
 }
@@ -228,10 +241,24 @@ const OVERCOMES   = { '木':'土','土':'水','水':'火','火':'金','金':'木
 const REVERSE_OVERCOMES = { '土':'木','水':'土','火':'水','金':'火','木':'金' }; // B is overcome by...
 
 const SEASON_META = {
-  spring: { label:'春季型', sub:'Spring · 明亮溫暖', desc:'膚色透亮帶黃調，適合清新明亮、如初春花園般的暖色系。', emoji:'🌸' },
-  summer: { label:'夏季型', sub:'Summer · 柔霧冷調', desc:'膚色細緻帶粉調，適合柔和低對比、霧面質感的冷色系。', emoji:'💧' },
-  autumn: { label:'秋季型', sub:'Autumn · 醇厚溫暖', desc:'膚色帶金黃底蘊，適合濃郁沈穩、大地感十足的暖色系。', emoji:'🍂' },
-  winter: { label:'冬季型', sub:'Winter · 鮮明冷調', desc:'膚色對比清晰帶藍調，適合高飽和、俐落鮮明的冷色系。', emoji:'❄️' },
+  spring: { label:'春季型', sub:'Spring · 明亮溫暖', desc:'膚色透亮帶黃調，適合清新明亮、如初春花園般的暖色系。', emoji:'🌸',
+    traits:['黃底（偏黃的色調）','偏明亮','清透乾淨的顏色偏多'], effects:['氣色變得更紅潤','臉部顯得明亮','肌膚有光澤，看起來有活力'] },
+  summer: { label:'夏季型', sub:'Summer · 柔霧冷調', desc:'膚色細緻帶粉調，適合柔和低對比、霧面質感的冷色系。', emoji:'💧',
+    traits:['藍底（偏藍的色調）','偏明亮','柔霧帶灰的顏色偏多'], effects:['肌膚顯得明亮白皙','透明感增加','肌膚看起來更細緻'] },
+  autumn: { label:'秋季型', sub:'Autumn · 醇厚溫暖', desc:'膚色帶金黃底蘊，適合濃郁沈穩、大地感十足的暖色系。', emoji:'🍂',
+    traits:['黃底（偏黃的色調）','偏暗','帶深度、霧感的顏色偏多'], effects:['氣色變得更好','肌膚像陶器般細緻光滑','臉部輪廓更立體俐落'] },
+  winter: { label:'冬季型', sub:'Winter · 鮮明冷調', desc:'膚色對比清晰帶藍調，適合高飽和、俐落鮮明的冷色系。', emoji:'❄️',
+    traits:['藍底（偏藍的色調）','明暗對比大，從亮到暗都有','清透鮮明的顏色偏多'], effects:['整體感覺俐落清爽','臉部輪廓更緊緻','肌膚看起來更有光澤'] },
+};
+
+// Reference "standard" 30-color season palettes (韓系/日系 personal-color 教學圖常見版本),
+// used purely as a look-up chart shown to the user — it does NOT feed into the daily
+// color-matching logic above, which still runs on COLOR_DATABASE + the quiz/photo tone.
+const SEASON_REFERENCE_PALETTE = {
+  spring: ['#F8D0C6', '#F5D860', '#ABD05F', '#E1D3CA', '#FEF3C6', '#F9C39D', '#FEEB51', '#7CBF4C', '#98A2BD', '#FFF1B4', '#EF7860', '#F19938', '#2AA83A', '#8BA0BF', '#E7C78A', '#EE7352', '#ED7986', '#23B584', '#0071AF', '#DFAF65', '#EB5D1F', '#EB6371', '#46BBA9', '#2D5B97', '#F0B51D', '#E91B1F', '#EA4860', '#A2D7DB', '#994791', '#99542A'],
+  summer: ['#F4CFD7', '#F5F0B9', '#A7D5B0', '#4689B6', '#FBFAE6', '#F6B3C5', '#E46BA0', '#60BE9A', '#1B6894', '#F8E9C8', '#F39FC1', '#C04F83', '#02AB8A', '#254F67', '#A7896D', '#EA79AD', '#B9265D', '#D5EEF5', '#C7C0E1', '#775843', '#E8416D', '#CF045D', '#B6DCE9', '#9997BE', '#A0B2BE', '#E62749', '#C92639', '#70BDEB', '#9C3086', '#56676F'],
+  autumn: ['#F9C383', '#FCD901', '#A3AD71', '#897F44', '#F6E3BB', '#EE7352', '#DEAE40', '#B7BF50', '#946F29', '#D3AD64', '#EB6132', '#BE8116', '#B8BF31', '#5DB8B9', '#A97D3C', '#E94529', '#F5A23A', '#677C2D', '#0C7789', '#64471F', '#E03229', '#F0851B', '#479530', '#4B3065', '#7E3D1F', '#A20812', '#E77715', '#22572B', '#273617', '#382914'],
+  winter: ['#F39FC1', '#E70080', '#00A1E5', '#F8E2E4', '#FFFFFF', '#EC6DA0', '#F1EE83', '#0B77B7', '#FCF9D0', '#CECECE', '#E9518C', '#13AA59', '#14489E', '#ECF0D9', '#8E9196', '#9A2D4C', '#0B9548', '#082E8F', '#D6E7DD', '#3F484F', '#B01C2C', '#00713D', '#132C55', '#E0F2F2', '#000000', '#C60C24', '#004230', '#332151', '#E1D5E9', '#371A14'],
 };
 
 // Temperature bands used to pick a weather-appropriate outfit image.
@@ -346,6 +373,7 @@ const state = {
   showShareSheet: false,
   formDraft: { name:'', birthdate:'', hourKnown:false, hour:12 },
   weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
+  photo: { dataUrl:null, status:'idle', result:null }, // status: idle|analyzing|done|error
 };
 
 /* ============================================================
@@ -569,6 +597,8 @@ function renderOnboarding(){
   if (step === 3) return renderOB_SeasonPick();
   if (step >= 4 && step <= 12) return renderOB_Quiz(step - 4);
   if (step === 13) return renderOB_Result();
+  if (step === 'photo') return renderOB_Photo();
+  if (step === 'photo_result') return renderOB_PhotoResult();
   return renderOB_Welcome();
 }
 
@@ -655,6 +685,14 @@ function renderOB_Path(){
       <p class="text-[13px] text-charcoal/55 leading-relaxed">9 道輕鬆選擇題，30 秒判斷你的冷暖 × 明暗色彩基調（推薦）</p>
     </button>
 
+    <button data-path="photo" class="tap-scale path-card text-left border border-line rounded-2xl p-5 mb-4 bg-paper">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="w-9 h-9 rounded-full bg-charcoal text-cream flex items-center justify-center"><i data-lucide="camera" style="width:16px;height:16px"></i></span>
+        <span class="font-serif text-[16px] font-semibold">拍照快速估算</span>
+      </div>
+      <p class="text-[13px] text-charcoal/55 leading-relaxed">上傳一張自然光素顏照，AI 幫你抓個大概（僅供參考，可再用測驗校正）</p>
+    </button>
+
     <button data-path="direct" class="tap-scale path-card text-left border border-line rounded-2xl p-5 bg-white/40">
       <div class="flex items-center gap-3 mb-2">
         <span class="w-9 h-9 rounded-full bg-white border border-line flex items-center justify-center"><i data-lucide="check-circle" style="width:16px;height:16px"></i></span>
@@ -662,6 +700,69 @@ function renderOB_Path(){
       </div>
       <p class="text-[13px] text-charcoal/55 leading-relaxed">直接選擇春夏秋冬，快速完成設定</p>
     </button>
+  </div>`;
+}
+
+function renderOB_Photo(){
+  const ph = state.photo;
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    ${obHeader(3, 4, '拍照估算')}
+    <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">拍一張自然光<br/>素顏照</h2>
+    <p class="text-[13px] text-charcoal/50 mb-6 leading-relaxed">請盡量在白天自然光、不戴濾鏡、不上妝的狀態下拍攝，臉部正對鏡頭並置中，光線越均勻，估算越準確。</p>
+
+    <div class="relative w-full mx-auto mb-5" style="max-width:260px;">
+      <div class="relative rounded-[24px] overflow-hidden bg-paper border border-line" style="aspect-ratio:1/1;">
+        ${ph.dataUrl ? `<img id="photo-preview-img" src="${ph.dataUrl}" style="width:100%;height:100%;object-fit:cover;" />`
+          : `<div class="w-full h-full flex flex-col items-center justify-center text-charcoal/30">
+               <i data-lucide="user-round" style="width:48px;height:48px"></i>
+             </div>`}
+        <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div style="width:62%;height:78%;border:2px dashed rgba(255,255,255,0.8);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,0.18);"></div>
+        </div>
+      </div>
+      <p class="text-center text-[11px] text-charcoal/40 mt-2">請將臉部對齊虛線框內</p>
+    </div>
+
+    <input id="photo-file-input" type="file" accept="image/*" capture="user" class="hidden" />
+    <button id="btn-photo-pick" class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px] mb-3">
+      ${ph.dataUrl ? '重新選擇照片' : '拍照或選擇照片'}
+    </button>
+
+    ${ph.status === 'analyzing' ? `<p class="text-center text-[12px] text-charcoal/45 mb-2">分析中…</p>` : ''}
+    ${ph.status === 'error' ? `<p class="text-center text-[12px]" style="color:#B23A2E">照片讀取失敗，請換一張再試一次</p>` : ''}
+
+    <div class="flex-1"></div>
+    <button id="btn-photo-analyze" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
+      分析我的色彩型
+    </button>
+    <p class="text-center text-[11px] text-charcoal/35 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「我的」重新測驗或重拍</p>
+  </div>`;
+}
+
+function renderOB_PhotoResult(){
+  const r = state.photo.result;
+  const seasonMeta = SEASON_META[r.season];
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col items-center text-center">
+    <p class="text-[11px] tracking-[0.3em] text-charcoal/40 mb-3">PHOTO ESTIMATE</p>
+    <h2 class="font-serif text-2xl font-semibold mb-6">照片估算結果</h2>
+
+    <img src="${state.photo.dataUrl}" style="width:96px;height:96px;object-fit:cover;border-radius:9999px;" class="mb-5 border border-line" />
+
+    <div class="pop-in w-full rounded-[28px] p-7 mb-5 bg-white border border-line">
+      <span class="text-4xl">${seasonMeta.emoji}</span>
+      <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
+      <p class="text-[12px] text-charcoal/50 mb-3">${seasonMeta.sub} · ${TONE_LABEL[r.tone]}</p>
+      <p class="text-[13px] text-charcoal/60 leading-relaxed">${seasonMeta.desc}</p>
+    </div>
+
+    <p class="text-[11.5px] text-charcoal/40 mb-8 leading-relaxed">這是根據照片膚色粗略估算的結果，僅供參考<br/>如果覺得不準，可以改做 9 題測驗</p>
+
+    <div class="flex-1"></div>
+    <button id="btn-photo-confirm" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] shadow-soft mb-3">使用這個結果</button>
+    <button id="btn-photo-retake" class="tap-scale w-full border border-line rounded-full py-3.5 text-[13.5px] mb-3">重新拍一張</button>
+    <button id="btn-photo-to-quiz" class="tap-scale w-full text-[12.5px] text-charcoal/45 py-2">改做 9 題色彩測驗</button>
   </div>`;
 }
 
@@ -730,6 +831,102 @@ function computeQuizResult(){
   return { tone, season };
 }
 
+/* ============================================================
+   PHOTO-BASED SEASON ESTIMATE (lightweight, client-side only)
+   ------------------------------------------------------------
+   We don't run any face-detection model here (no backend, no
+   external AI service — keeps the app a pure static site). Instead
+   we ask the person to align their face inside a fixed oval guide,
+   draw the photo onto a canvas the same size as that guide, and
+   sample a few small patches roughly where forehead/cheeks land.
+   From the averaged skin color we derive:
+     - warm vs cool: compares "yellow" (G-B) against "pink" (R-G)
+       — a rough digital analogue of the classic "do your veins
+       look greenish (warm) or blueish (cool)" test.
+     - light/deep + bright/muted: from HSL lightness & saturation,
+       using the same 4-bucket mapping as the quiz result so both
+       paths land on the exact same tone/season vocabulary.
+   This is a fun, fast approximation, not a substitute for a real
+   personal-color draping session — lighting, makeup and camera
+   color cast all shift the reading, which is why the result screen
+   always offers "redo with the quiz" as an escape hatch.
+   ============================================================ */
+function samplePatch(ctx, cx, cy, half){
+  const size = half * 2;
+  const data = ctx.getImageData(Math.max(0, cx - half), Math.max(0, cy - half), size, size).data;
+  let r=[], g=[], b=[];
+  for (let i = 0; i < data.length; i += 4) { r.push(data[i]); g.push(data[i+1]); b.push(data[i+2]); }
+  const median = arr => { const s = arr.slice().sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; };
+  return { r: median(r), g: median(g), b: median(b) };
+}
+
+function rgbToHsl(r,g,b){
+  r/=255; g/=255; b/=255;
+  const max = Math.max(r,g,b), min = Math.min(r,g,b);
+  let h=0, s=0; const l = (max+min)/2;
+  const d = max-min;
+  if (d !== 0) {
+    s = l > 0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h = (g-b)/d + (g<b?6:0); break;
+      case g: h = (b-r)/d + 2; break;
+      case b: h = (r-g)/d + 4; break;
+    }
+    h *= 60;
+  }
+  return { h, s, l };
+}
+
+function analyzeSelfiePhoto(dataUrl){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const SIZE = 300;
+        const canvas = document.createElement('canvas');
+        canvas.width = SIZE; canvas.height = SIZE;
+        const ctx = canvas.getContext('2d');
+        // Draw with "object-fit: cover" logic so this matches what the person saw in the guide box.
+        const scale = Math.max(SIZE / img.width, SIZE / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        ctx.drawImage(img, (SIZE-dw)/2, (SIZE-dh)/2, dw, dh);
+
+        // Sample forehead + both cheeks (avoid dead-center to dodge nose highlight/shadow and eyes/mouth).
+        const half = 12;
+        const points = [
+          samplePatch(ctx, SIZE*0.50, SIZE*0.34, half), // forehead
+          samplePatch(ctx, SIZE*0.34, SIZE*0.58, half), // left cheek
+          samplePatch(ctx, SIZE*0.66, SIZE*0.58, half), // right cheek
+        ];
+        const r = points.reduce((s,p)=>s+p.r,0)/points.length;
+        const g = points.reduce((s,p)=>s+p.g,0)/points.length;
+        const b = points.reduce((s,p)=>s+p.b,0)/points.length;
+
+        // Skin is always red-dominant (R > G > B), so raw channel differences like (R-G) mostly
+        // track overall redness, not undertone. Hue is the more reliable signal: warm/golden skin
+        // sits further round toward orange-yellow (~25-40°), cool/rosy skin sits closer to true
+        // red-pink (~0-18°). Threshold picked empirically against a handful of reference tones.
+        const { h, s, l } = rgbToHsl(r,g,b);
+        const temp = h >= 20 ? 'warm' : 'cool';
+
+        const value = l > 0.62 ? 'light' : 'deep';
+        const chroma = s > 0.28 ? 'clear' : 'muted';
+        let depthBucket;
+        if (value==='light' && chroma==='clear') depthBucket = 'bright';
+        else if (value==='light' && chroma==='muted') depthBucket = 'light';
+        else if (value==='deep' && chroma==='clear') depthBucket = 'deep';
+        else depthBucket = 'soft';
+
+        const tone = `${temp}_${depthBucket}`;
+        const season = TONE_TO_SEASON[tone];
+        resolve({ tone, season });
+      } catch (e) { reject(e); }
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
 function renderOB_Result(){
   const p = state.profile;
   const meta = ELEMENT_META[p.dayMasterElement];
@@ -787,7 +984,7 @@ function renderHome(){
   const meta = ELEMENT_META[rec.recEl];
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
-  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth);
+  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth, p.season);
 
   if (state.weather.status === 'idle') setTimeout(initWeather, 0);
 
@@ -1011,6 +1208,26 @@ function lookColorChips(look){
   }).join('');
 }
 
+function renderSeasonReferenceCard(season){
+  const meta = SEASON_META[season];
+  const colors = SEASON_REFERENCE_PALETTE[season] || [];
+  const swatches = colors.map(hex => `<span class="rounded-lg" style="background:${hex};aspect-ratio:1/1;border:1px solid rgba(0,0,0,.06)"></span>`).join('');
+  const traitChips = (meta.traits||[]).map(t => `<span class="text-[11px] px-2.5 py-1 rounded-full bg-paper border border-line text-charcoal/60">${t}</span>`).join('');
+  const effectLines = (meta.effects||[]).map(t => `<p class="text-[12.5px] text-charcoal/60 flex items-start gap-1.5"><i data-lucide="check" style="width:13px;height:13px;margin-top:2px;flex:none" class="text-charcoal/40"></i>${t}</p>`).join('');
+  return `
+  <div class="rounded-2xl border border-line bg-white p-4 mb-5">
+    <div class="flex items-center justify-between mb-3">
+      <p class="font-serif text-[15px] font-semibold">${meta.emoji} ${meta.label} 標準色卡</p>
+      <span class="text-[10.5px] text-charcoal/35">${meta.sub}</span>
+    </div>
+    <div class="grid grid-cols-5 gap-2 mb-3">${swatches}</div>
+    <div class="flex flex-wrap gap-1.5 mb-3">${traitChips}</div>
+    <div class="divider-dash w-full mb-3"></div>
+    <p class="text-[11px] tracking-wide text-charcoal/40 mb-1.5">穿對了會...</p>
+    <div class="space-y-1">${effectLines}</div>
+  </div>`;
+}
+
 /* ============================================================
    PROFILE
    ============================================================ */
@@ -1051,13 +1268,19 @@ function renderProfile(){
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">色彩基調說明</p>
-    <div class="rounded-2xl border border-line bg-paper p-4 mb-8 text-[13px] text-charcoal/65 leading-relaxed">
+    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[13px] text-charcoal/65 leading-relaxed">
       ${seasonMeta.desc}
     </div>
 
-    <div class="flex gap-3 mb-10">
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季標準色卡（參考用）</p>
+    ${renderSeasonReferenceCard(p.season)}
+
+    <div class="flex gap-3 mb-3">
       <button id="btn-retake-quiz" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">重新測驗色彩型</button>
-      <button id="btn-edit-birthdate" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
+      <button id="btn-retake-photo" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">拍照重新估算</button>
+    </div>
+    <div class="flex gap-3 mb-10">
+      <button id="btn-edit-birthdate" class="tap-scale w-full border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
     </div>
   </div>`;
 }
@@ -1218,7 +1441,7 @@ function handleShare(){
   }
   const today = new Date();
   const rec = computeDailyRecommendation(state.profile, today);
-  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth);
+  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth, state.profile.season);
   state.showShareSheet = true; renderModal();
   const node = buildShareCardNode(rec, state.profile, today, lookMatch.look);
   setTimeout(() => {
@@ -1254,6 +1477,11 @@ function bindEvents(){
     if (state.onboardingStep >= 4 && state.onboardingStep <= 12) {
       const qIndex = state.onboardingStep - 4;
       if (qIndex > 0) { state.onboardingStep -= 1; } else { state.onboardingStep = 2; }
+    } else if (state.onboardingStep === 'photo_result') {
+      state.onboardingStep = 'photo';
+    } else if (state.onboardingStep === 'photo') {
+      state.photo = { dataUrl:null, status:'idle', result:null };
+      state.onboardingStep = 2;
     } else if (state.onboardingStep > 0) {
       state.onboardingStep -= 1;
     }
@@ -1273,9 +1501,46 @@ function bindEvents(){
   app.querySelectorAll('.path-card')?.forEach(btn => btn.addEventListener('click', () => {
     const path = btn.getAttribute('data-path');
     if (path === 'quiz') { state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; }
+    else if (path === 'photo') { state.photo = { dataUrl:null, status:'idle', result:null }; state.onboardingStep = 'photo'; }
     else { state.onboardingStep = 3; }
     mount();
   }));
+
+  // Photo-based season estimate
+  app.querySelector('#btn-photo-pick')?.addEventListener('click', () => {
+    app.querySelector('#photo-file-input')?.click();
+  });
+  app.querySelector('#photo-file-input')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.photo = { dataUrl: reader.result, status:'idle', result:null };
+      mount();
+    };
+    reader.onerror = () => { state.photo.status = 'error'; mount(); };
+    reader.readAsDataURL(file);
+  });
+  app.querySelector('#btn-photo-analyze')?.addEventListener('click', () => {
+    if (!state.photo.dataUrl) return;
+    state.photo.status = 'analyzing'; mount();
+    setTimeout(() => {
+      analyzeSelfiePhoto(state.photo.dataUrl)
+        .then(result => { state.photo.status = 'done'; state.photo.result = result; state.onboardingStep = 'photo_result'; mount(); })
+        .catch(err => { console.warn('photo analysis failed', err); state.photo.status = 'error'; mount(); });
+    }, 50);
+  });
+  app.querySelector('#btn-photo-confirm')?.addEventListener('click', () => {
+    const { tone, season } = state.photo.result;
+    finalizeProfile(season, tone);
+  });
+  app.querySelector('#btn-photo-retake')?.addEventListener('click', () => {
+    state.photo = { dataUrl:null, status:'idle', result:null };
+    state.onboardingStep = 'photo'; mount();
+  });
+  app.querySelector('#btn-photo-to-quiz')?.addEventListener('click', () => {
+    state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; mount();
+  });
 
   app.querySelectorAll('.season-card')?.forEach(btn => btn.addEventListener('click', () => {
     const season = btn.getAttribute('data-season');
@@ -1334,6 +1599,10 @@ function bindEvents(){
   // Profile actions
   app.querySelector('#btn-retake-quiz')?.addEventListener('click', () => {
     state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; state.screen = 'onboarding'; mount();
+  });
+  app.querySelector('#btn-retake-photo')?.addEventListener('click', () => {
+    state.photo = { dataUrl:null, status:'idle', result:null };
+    state.onboardingStep = 'photo'; state.screen = 'onboarding'; mount();
   });
   app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
     const p = state.profile;
