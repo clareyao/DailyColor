@@ -612,6 +612,28 @@ function pickTopColors(element, tone, season, count, excludeIds, seed){
   return pool.slice(0, count);
 }
 
+// Fixed 本命色 lookup: for each five-element energy (recEl), the one color to recommend for each
+// of the user's four personal-color season types (春/夏/秋/冬), per Ivy's own color pairings —
+// e.g. 土 (Earth): 春=明亮黃, 夏=淺黃, 秋=芥末黃（土黃）, 冬=淺黃. Only the 土 row was given directly;
+// the other four rows are a best-effort draft built from the existing color set, picking each
+// element's brightest/clearest shade for spring, its softest/lightest shade for summer, its
+// deepest/muted shade for autumn, and its richest/most saturated shade for winter — reusing a
+// shade across two seasons (as 土 already does for 夏/冬) when an element's palette doesn't have
+// a distinct fifth option. Flagged in the delivery notes for Ivy to review/adjust.
+const SEASON_COLOR_BY_ELEMENT = {
+  '木': { spring: 'c30', summer: 'c23', autumn: 'c28', winter: 'c26' }, // 青蘋果綠 / 酪梨綠 / 軍綠 / 祖母綠
+  '火': { spring: 'c08', summer: 'c07', autumn: 'c02', winter: 'c05' }, // 蜜桃粉 / 乾燥玫瑰 / 磚紅 / 孔雀紅
+  '土': { spring: 'c33', summer: 'c34', autumn: 'c31', winter: 'c34' }, // 明亮黃 / 淺黃 / 芥末黃(土黃) / 淺黃
+  '金': { spring: 'c44', summer: 'c45', autumn: 'c44', winter: 'c47' }, // 米杏 / 淺灰 / 米杏 / 鐵灰
+  '水': { spring: 'c22', summer: 'c19', autumn: 'c15', winter: 'c18' }, // 水藍 / 青石藍 / 葡萄醬 / 公主藍
+};
+
+function seasonColorFor(recEl, season){
+  const row = SEASON_COLOR_BY_ELEMENT[recEl];
+  const id = row && row[season];
+  return (id && COLOR_DATABASE.find(c => c.id === id)) || null;
+}
+
 function computeDailyRecommendation(profile, dateObj){
   const dayMasterEl = profile.dayMasterElement;
   const todayGan = getDayGan(dateObj);
@@ -623,16 +645,19 @@ function computeDailyRecommendation(profile, dateObj){
   const dayIndex = Math.floor(dateObj.getTime()/86400000);
   const seedBase = String(dayIndex);
 
-  const mainPick = pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl);
-  const main = mainPick[0] || COLOR_DATABASE.find(c => c.element === recEl);
-  const secondary = pickTopColors(recEl, profile.tone, profile.season, 3, main ? [main.id] : [], seedBase+':sec:'+recEl).slice(0,2);
+  // 今日命定色 now comes straight from the element × season lookup table above — one definitive
+  // color for today's energy + your season type, rather than a scored short-list. Falls back to
+  // the old scoring pick only if a table cell is ever missing.
+  const main = seasonColorFor(recEl, profile.season)
+    || pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl)[0]
+    || COLOR_DATABASE.find(c => c.element === recEl);
 
   // Pick today's "avoid" color from the avoid element, but skip past any candidate that's really
-  // the same color family (same hue, e.g. "pink") as today's main/secondary picks — otherwise we'd
-  // tell her to wear one pink while avoiding another pink, which reads as a contradiction even
-  // though the two shades sit in different five-element categories. Low-saturation colors (greys,
-  // near-white/black) have no meaningful "family", so they're never treated as a clash.
-  const recommendedColors = [main, ...secondary].filter(Boolean);
+  // the same color family (same hue, e.g. "pink") as today's main pick — otherwise we'd tell her
+  // to wear one pink while avoiding another pink, which reads as a contradiction even though the
+  // two shades sit in different five-element categories. Low-saturation colors (greys, near-white/
+  // black) have no meaningful "family", so they're never treated as a clash.
+  const recommendedColors = [main].filter(Boolean);
   const HUE_CLASH_MIN = 40; // degrees apart to no longer count as "the same color family"
   const avoidCandidates = pickTopColors(avoidEl, profile.tone, profile.season, COLOR_DATABASE.length, []);
   const avoidSafe = avoidCandidates.filter(c => {
@@ -651,7 +676,7 @@ function computeDailyRecommendation(profile, dateObj){
 
   return {
     todayGan, todayEl, relation, recEl, avoidEl,
-    main, secondary, avoid, quote,
+    main, avoid, quote,
     theme: RELATION_THEME[relation],
   };
 }
@@ -1244,7 +1269,8 @@ function renderHome(){
   const meta = ELEMENT_META[rec.recEl];
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
-  const lookMatches = findLookMatches(rec.main, rec.secondary, 8);
+  // 只用今日命定色去配穿搭圖卡，不再混入搭配色，卡片數量會比之前少、也更聚焦在今天真正推薦的顏色上。
+  const lookMatches = findLookMatches(rec.main, [], 5);
 
   // Check-ins only ever get written for the real today — previewing tomorrow/day-after must never
   // log a future date as "visited". Streak still reads the real log either way, so the badge stays
@@ -1265,8 +1291,9 @@ function renderHome(){
       </div>
       <div class="flex items-center gap-2 flex-none">
         ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2.5 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
-        <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
-          <i data-lucide="share-2" style="width:15px;height:15px"></i>
+        <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 pl-2.5 pr-3 rounded-full bg-paper border border-line flex items-center gap-1 justify-center flex-none">
+          <i data-lucide="download" style="width:14px;height:14px"></i>
+          <span class="text-[11px] font-medium">下載圖卡</span>
         </button>
       </div>
     </div>
@@ -1301,23 +1328,14 @@ function renderHome(){
         <span class="ml-auto text-[10px] text-charcoal/40 flex-none">${p.dayMasterGan}${p.dayMasterElement}→${rec.todayGan}${rec.todayEl}</span>
       </div>
       <p class="text-[11px] text-charcoal/60 leading-snug line-clamp-2 mb-2.5">${rec.theme.desc}</p>
+      ${rec.avoid ? `
       <div class="divider-dash w-full mb-2.5"></div>
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <span class="text-[10px] text-charcoal/40 flex-none">搭配色</span>
-        ${rec.secondary.map(c => `
-          <button data-color-id="${c.id}" class="tap-scale flex items-center gap-1 flex-none">
-            <span class="w-5 h-5 rounded-full border border-black/5 flex-none" style="background:${c.hex}"></span>
-            <span class="text-[10.5px] text-charcoal/60">${c.name}</span>
-          </button>
-        `).join('')}
-        ${rec.avoid ? `
-        <span class="ml-auto flex items-center gap-1 flex-none" title="今日忌諱色，建議今天盡量避開這個顏色">
-          <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35 flex-none"></i>
-          <span class="text-[10px] text-charcoal/40 flex-none">忌諱</span>
-          <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
-          <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}</span>
-        </span>` : ''}
-      </div>
+      <div class="flex items-center gap-1 flex-none" title="今日忌諱色，建議今天盡量避開這個顏色">
+        <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35 flex-none"></i>
+        <span class="text-[10px] text-charcoal/40 flex-none">忌諱</span>
+        <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
+        <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}</span>
+      </div>` : ''}
     </div>
 
     ${lookMatches.length ? `
@@ -1701,13 +1719,12 @@ function buildShareCardNode(rec, profile, dateObj, look){
   wrap.id = 'share-card-render';
   const chips = [
     shareChipRow('今日命定色', rec.main),
-    ...rec.secondary.map(c => shareChipRow('搭配色', c)),
     rec.avoid ? shareChipRow('今日忌諱色', rec.avoid) : '',
   ].join('');
 
   const imageBlock = look
     ? `<div style="width:172px;flex:none;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #E4DFD5;"><img src="${look.img}" style="width:100%;display:block;" /></div>`
-    : `<div style="width:172px;align-self:stretch;flex:none;border-radius:14px;background:linear-gradient(160deg, ${rec.main.hex}, ${(rec.secondary[0]||rec.main).hex});"></div>`;
+    : `<div style="width:172px;align-self:stretch;flex:none;border-radius:14px;background:${rec.main.hex};"></div>`;
 
   // A soft paper mat + thin accent frame around the whole card, plus a small brand mark and a
   // dashed rule under the date, so the downloaded image feels like a finished keepsake rather
@@ -1746,6 +1763,13 @@ function buildShareCardNode(rec, profile, dateObj, look){
   return wrap;
 }
 
+// Removes the offscreen render node safely even if something upstream already removed it —
+// html2canvas can sometimes detach/replace nodes internally, and calling removeChild on a node
+// that's no longer attached throws, which used to leave the "生成中" sheet stuck forever.
+function safeRemoveNode(node){
+  if (node && node.parentNode) node.parentNode.removeChild(node);
+}
+
 function handleShare(){
   if (typeof html2canvas === 'undefined') {
     alert('穿搭圖卡功能需要網路連線以載入繪圖套件，請確認網路後再試一次');
@@ -1757,21 +1781,56 @@ function handleShare(){
   state.showShareSheet = true;
   state.shareCard = { status:'generating', dataUrl:null, blob:null };
   renderModal();
-  const node = buildShareCardNode(rec, state.profile, today, lookMatch.look);
-  setTimeout(() => {
-    html2canvas(node.firstElementChild, { backgroundColor:'#F3EFE8', scale:2 }).then(canvas => {
-      document.body.removeChild(node);
-      canvas.toBlob(blob => {
-        state.shareCard = { status:'ready', dataUrl: canvas.toDataURL('image/png'), blob };
-        renderModal();
-      }, 'image/png');
-    }).catch(err => {
-      console.warn(err);
-      document.body.removeChild(node);
-      state.shareCard = { status:'error', dataUrl:null, blob:null };
-      renderModal();
+
+  let node = null;
+  let settled = false;
+  const finishError = () => {
+    if (settled) return;
+    settled = true;
+    safeRemoveNode(node);
+    state.shareCard = { status:'error', dataUrl:null, blob:null };
+    renderModal();
+  };
+  // html2canvas has no built-in timeout for the parts that most often hang (waiting on web fonts,
+  // a slow/blocked image). This hard cap guarantees the "生成中" screen always resolves to either
+  // the finished card or the existing error state within a few seconds, instead of freezing.
+  const hardTimeout = setTimeout(finishError, 10000);
+
+  // Wait for web fonts to finish loading first (best-effort — some browsers/older WebViews don't
+  // support document.fonts, and this must never itself become the thing that hangs), since the
+  // share card sets custom font-family styles and html2canvas can stall while a font is still
+  // being fetched.
+  const fontsReady = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 1500))])
+    : Promise.resolve();
+
+  fontsReady.then(() => {
+    if (settled) return;
+    node = buildShareCardNode(rec, state.profile, today, lookMatch.look);
+    return new Promise(res => setTimeout(res, 60)).then(() => {
+      if (settled) return;
+      return html2canvas(node.firstElementChild, {
+        backgroundColor: '#F3EFE8',
+        scale: 2,
+        useCORS: true,
+        imageTimeout: 6000,
+      });
     });
-  }, 60);
+  }).then(canvas => {
+    if (settled || !canvas) return;
+    safeRemoveNode(node);
+    canvas.toBlob(blob => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(hardTimeout);
+      state.shareCard = { status:'ready', dataUrl: canvas.toDataURL('image/png'), blob };
+      renderModal();
+    }, 'image/png');
+  }).catch(err => {
+    console.warn(err);
+    clearTimeout(hardTimeout);
+    finishError();
+  });
 }
 
 function downloadShareCard(){
