@@ -197,6 +197,21 @@ function hexDistance(hexA, hexB){
   return Math.sqrt((ar-br)**2+(ag-bg)**2+(ab-bb)**2);
 }
 
+// Hue (0-360) of a hex color, used to spot when the "avoid" color is really the same color
+// family (e.g. both read as "pink") as something we just recommended — the five-element tags
+// are assigned per named color, not per hue family, so a warm pink (element 火) and a pale pink
+// (element 金) can land on opposite sides of a single day's recommendation even though anyone
+// looking at them would call them "basically the same color".
+function hexHue(hex){
+  const c = hex.replace('#','');
+  const r = parseInt(c.substr(0,2),16)/255, g = parseInt(c.substr(2,2),16)/255, b = parseInt(c.substr(4,2),16)/255;
+  return rgbToHsl(r*255, g*255, b*255);
+}
+function hueDistance(h1, h2){
+  const d = Math.abs(h1 - h2) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
 function elementMatchCount(look, recEl){
   return look.colors.filter(k => {
     const near = nearestColorInfo(k);
@@ -426,6 +441,8 @@ const state = {
   detailColor: null,
   detailLook: null,
   showShareSheet: false,
+  shareCard: { status:'idle', dataUrl:null, blob:null }, // status: idle|generating|ready|error
+  homePreviewOffset: 0, // 0 = today, 1 = tomorrow, 2 = day after — Home screen's 今天/明天/後天 toggle
   formDraft: { name:'', birthdate:'', birthYear:'', birthMonth:'', birthDay:'', hourKnown:false, hour:12 },
   weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
   photo: { dataUrl:null, status:'idle', result:null }, // status: idle|analyzing|done|error
@@ -564,14 +581,35 @@ function scoreColor(color, element, tone, season){
   return score;
 }
 
-function pickTopColors(element, tone, season, count, excludeIds){
+// A day-master + today's heavenly stem only ever combine into a handful of distinct recommended
+// elements (5 elements, on a 10-day repeating stem cycle) — so without this, a given user would
+// see the exact same "today's color" every time that element comes up, on a rigid 10-day loop.
+// seededRotate deterministically rotates an already-sorted (best-first) candidate list using a
+// seed string, so which color leads can move day to day while everything in the rotation is still
+// one of the best-scoring matches — never a worse color just for variety's sake.
+function seededRotate(arr, seedStr){
+  if (arr.length <= 1) return arr.slice();
+  let h = 0;
+  for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
+  const offset = h % arr.length;
+  return arr.slice(offset).concat(arr.slice(0, offset));
+}
+
+function pickTopColors(element, tone, season, count, excludeIds, seed){
   excludeIds = excludeIds || [];
-  return COLOR_DATABASE
+  const scored = COLOR_DATABASE
     .filter(c => c.element === element && !excludeIds.includes(c.id))
     .map(c => ({ c, s: scoreColor(c, element, tone, season) }))
-    .sort((a,b) => b.s - a.s)
-    .slice(0, count)
-    .map(x => x.c);
+    .sort((a,b) => b.s - a.s);
+  if (!seed || !scored.length) return scored.slice(0, count).map(x => x.c);
+  // Only rotate among candidates within QUALITY_TOLERANCE points of the best score, so a low-
+  // scoring (wrong tone/season) color never gets shown just because it's "someone's turn".
+  const QUALITY_TOLERANCE = 2;
+  const bestScore = scored[0].s;
+  const qualifyingCount = scored.filter(x => x.s >= bestScore - QUALITY_TOLERANCE).length;
+  const poolSize = Math.min(scored.length, Math.max(qualifyingCount, count));
+  const pool = seededRotate(scored.slice(0, poolSize).map(x => x.c), seed);
+  return pool.slice(0, count);
 }
 
 function computeDailyRecommendation(profile, dateObj){
@@ -582,13 +620,33 @@ function computeDailyRecommendation(profile, dateObj){
   const recEl = getRecommendedElement(relation, dayMasterEl, todayEl);
   const avoidEl = REVERSE_OVERCOMES[recEl] || REVERSE_OVERCOMES[dayMasterEl];
 
-  const mainPick = pickTopColors(recEl, profile.tone, profile.season, 1, []);
-  const main = mainPick[0] || COLOR_DATABASE.find(c => c.element === recEl);
-  const secondary = pickTopColors(recEl, profile.tone, profile.season, 3, main ? [main.id] : []).slice(0,2);
-  const avoidPick = pickTopColors(avoidEl, profile.tone, profile.season, 1, []);
-  const avoid = avoidPick[0] || COLOR_DATABASE.find(c => c.element === avoidEl);
-
   const dayIndex = Math.floor(dateObj.getTime()/86400000);
+  const seedBase = String(dayIndex);
+
+  const mainPick = pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl);
+  const main = mainPick[0] || COLOR_DATABASE.find(c => c.element === recEl);
+  const secondary = pickTopColors(recEl, profile.tone, profile.season, 3, main ? [main.id] : [], seedBase+':sec:'+recEl).slice(0,2);
+
+  // Pick today's "avoid" color from the avoid element, but skip past any candidate that's really
+  // the same color family (same hue, e.g. "pink") as today's main/secondary picks — otherwise we'd
+  // tell her to wear one pink while avoiding another pink, which reads as a contradiction even
+  // though the two shades sit in different five-element categories. Low-saturation colors (greys,
+  // near-white/black) have no meaningful "family", so they're never treated as a clash.
+  const recommendedColors = [main, ...secondary].filter(Boolean);
+  const HUE_CLASH_MIN = 40; // degrees apart to no longer count as "the same color family"
+  const avoidCandidates = pickTopColors(avoidEl, profile.tone, profile.season, COLOR_DATABASE.length, []);
+  const avoidSafe = avoidCandidates.filter(c => {
+    const hsl = hexHue(c.hex);
+    if (hsl.s < 0.15) return true; // neutral/grey — no color family to clash with
+    return recommendedColors.every(rc => {
+      const rHsl = hexHue(rc.hex);
+      if (rHsl.s < 0.15) return true;
+      return hueDistance(hsl.h, rHsl.h) >= HUE_CLASH_MIN;
+    });
+  });
+  const avoidPool = (avoidSafe.length ? avoidSafe : avoidCandidates).slice(0, 6);
+  const avoid = seededRotate(avoidPool, seedBase+':avoid:'+avoidEl)[0] || avoidCandidates[0] || COLOR_DATABASE.find(c => c.element === avoidEl);
+
   const quote = DAILY_QUOTES[((dayIndex % DAILY_QUOTES.length)+DAILY_QUOTES.length)%DAILY_QUOTES.length];
 
   return {
@@ -596,6 +654,61 @@ function computeDailyRecommendation(profile, dateObj){
     main, secondary, avoid, quote,
     theme: RELATION_THEME[relation],
   };
+}
+
+/* ============================================================
+   CHECK-IN STREAK (localStorage)
+   ============================================================ */
+
+const CHECKIN_STORAGE_KEY = 'dailycolor_checkins_v1';
+
+function dateKeyStr(d){
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+// localStorage can throw (private browsing, storage disabled, quota) — check-ins are a nice-to-have
+// streak feature, never something that should break the app, so every access is wrapped and fails
+// silently back to "no history" rather than surfacing an error.
+function loadCheckins(){
+  try {
+    const raw = localStorage.getItem(CHECKIN_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) { return {}; }
+}
+function saveCheckins(map){
+  try { localStorage.setItem(CHECKIN_STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+}
+// Records that the real "today" was opened, with which main color was shown — called once per
+// render of the Home screen, but only actually writes the first time on a given day.
+function recordTodayCheckin(mainColor){
+  const key = dateKeyStr(new Date());
+  const map = loadCheckins();
+  if (map[key]) return map;
+  map[key] = { name: mainColor.name, hex: mainColor.hex };
+  saveCheckins(map);
+  return map;
+}
+// Consecutive days (counting back from today) that have a check-in — breaks the moment a day is
+// missing, so skipping a day resets it rather than just "not growing".
+function computeStreak(map){
+  let streak = 0;
+  const d = new Date();
+  while (map[dateKeyStr(d)]) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+// Most recent N check-ins (excluding today, which is already the big hero card), newest first.
+function recentCheckins(map, count){
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const out = [];
+  for (let i = 0; i < 60 && out.length < count; i++) {
+    const key = dateKeyStr(d);
+    if (map[key]) out.push({ date: new Date(d), key, color: map[key] });
+    d.setDate(d.getDate() - 1);
+  }
+  return out;
 }
 
 /* ============================================================
@@ -684,6 +797,7 @@ function renderOB_Welcome(){
 }
 
 function renderOB_Intro(){
+  const previewLook = LOOK_CARDS[0];
   return `
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
@@ -705,7 +819,16 @@ function renderOB_Intro(){
         <p class="text-[12.5px] font-serif font-semibold leading-snug">下載<br/>分享圖卡</p>
       </div>
     </div>
-    <p class="text-[12px] text-charcoal/45 text-center leading-relaxed mb-10 px-2">每天依你的生日算出命定色，配對含有這個顏色的手繪穿搭，喜歡就存下來或分享</p>
+    <p class="text-[10.5px] tracking-wide text-charcoal/40 mb-2">實際會看到的穿搭卡片長這樣 →</p>
+    <div class="rounded-2xl border border-line bg-white p-2.5 flex gap-3 mb-8">
+      <div class="look-frame w-16 aspect-[640/1244] flex-none rounded-xl overflow-hidden">
+        <img src="${previewLook.img}" />
+      </div>
+      <div class="min-w-0 flex flex-col justify-center py-1">
+        <p class="text-[12px] font-serif font-semibold mb-1 truncate">${previewLook.title}</p>
+        <p class="text-[10.5px] text-charcoal/50 leading-snug line-clamp-2">${previewLook.desc}</p>
+      </div>
+    </div>
 
     <div class="flex-1"></div>
     <button id="btn-intro-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
@@ -1111,28 +1234,52 @@ function obHeader(step, total, label){
 
 function renderHome(){
   const p = state.profile;
-  const today = new Date();
-  const rec = computeDailyRecommendation(p, today);
+  const realToday = new Date();
+  const offset = state.homePreviewOffset || 0;
+  const isToday = offset === 0;
+  const viewDate = new Date(realToday);
+  viewDate.setDate(realToday.getDate() + offset);
+
+  const rec = computeDailyRecommendation(p, viewDate);
   const meta = ELEMENT_META[rec.recEl];
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
   const lookMatches = findLookMatches(rec.main, rec.secondary, 8);
 
-  if (state.weather.status === 'idle') setTimeout(initWeather, 0);
+  // Check-ins only ever get written for the real today — previewing tomorrow/day-after must never
+  // log a future date as "visited". Streak still reads the real log either way, so the badge stays
+  // accurate no matter which day tab is open.
+  const checkins = isToday ? recordTodayCheckin(rec.main) : loadCheckins();
+  const streak = computeStreak(checkins);
+
+  if (isToday && state.weather.status === 'idle') setTimeout(initWeather, 0);
+
+  const dayTabs = [ [0,'今天'], [1,'明天'], [2,'後天'] ];
 
   return `
   <div class="px-5 pt-7">
     <div class="flex items-center justify-between mb-2.5">
       <div>
         <p class="tracking-[0.3em] text-[10px] text-charcoal/40">DAILY COLOR</p>
-        <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(today)}</p>
+        <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(viewDate)}</p>
       </div>
-      <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
-        <i data-lucide="share-2" style="width:15px;height:15px"></i>
-      </button>
+      <div class="flex items-center gap-2 flex-none">
+        ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2.5 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
+        <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
+          <i data-lucide="share-2" style="width:15px;height:15px"></i>
+        </button>
+      </div>
     </div>
 
-    ${renderWeatherChip()}
+    <div class="flex gap-1.5 mb-2.5">
+      ${dayTabs.map(([o,label]) => `<button data-day-offset="${o}" class="tap-scale flex-1 py-1.5 rounded-full text-[11.5px] border ${offset===o ? 'bg-accent text-cream border-accent' : 'border-line text-charcoal/50 bg-white'}">${label}</button>`).join('')}
+    </div>
+
+    ${isToday ? renderWeatherChip() : `
+    <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
+      <i data-lucide="info" style="width:11px;height:11px" class="flex-none"></i>
+      <span>先讓你預覽，實際穿搭厚薄請依當天天氣調整</span>
+    </div>`}
 
     <div id="hero-card" class="rounded-[22px] p-4 mb-3 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
       <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.25) 100%)"></div>
@@ -1164,8 +1311,9 @@ function renderHome(){
           </button>
         `).join('')}
         ${rec.avoid ? `
-        <span class="ml-auto flex items-center gap-1 flex-none">
-          <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35"></i>
+        <span class="ml-auto flex items-center gap-1 flex-none" title="今日忌諱色，建議今天盡量避開這個顏色">
+          <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35 flex-none"></i>
+          <span class="text-[10px] text-charcoal/40 flex-none">忌諱</span>
           <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
           <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}</span>
         </span>` : ''}
@@ -1347,6 +1495,9 @@ function renderProfile(){
   const bazi = getFullBaziInfo(p.birthDate, p.hourKnown ? p.hour : undefined);
   const meta = ELEMENT_META[p.dayMasterElement];
   const seasonMeta = SEASON_META[p.season];
+  const checkins = loadCheckins();
+  const streak = computeStreak(checkins);
+  const history = recentCheckins(checkins, 7);
 
   return `
   <div class="px-6 pt-12">
@@ -1360,6 +1511,23 @@ function renderProfile(){
         <p class="font-mast text-3xl font-semibold">${p.dayMasterGan}${p.dayMasterElement}　日主</p>
       </div>
       <p class="text-[12px] text-charcoal/50">${seasonMeta.emoji} ${seasonMeta.label} · ${TONE_LABEL[p.tone]}</p>
+    </div>
+
+    <div class="rounded-2xl border border-line bg-white p-4 mb-5">
+      <div class="flex items-center justify-between mb-3">
+        <p class="font-serif text-[14px] font-semibold flex items-center gap-1.5"><i data-lucide="flame" style="width:15px;height:15px" class="text-accent"></i>連續打卡</p>
+        <span class="text-[13px] font-semibold text-accent">${streak} 天</span>
+      </div>
+      ${history.length ? `
+      <div class="flex gap-2.5 overflow-x-auto pb-1">
+        ${history.map(h => `
+          <div class="flex-none flex flex-col items-center gap-1">
+            <span class="w-8 h-8 rounded-full border border-black/5 flex-none" style="background:${h.color.hex}" title="${h.color.name}"></span>
+            <span class="text-[9.5px] text-charcoal/40">${h.date.getMonth()+1}/${h.date.getDate()}</span>
+          </div>
+        `).join('')}
+      </div>
+      ` : `<p class="text-[12px] text-charcoal/40">明天再回來，開始累積連續天數吧</p>`}
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">八字命盤</p>
@@ -1481,15 +1649,33 @@ function renderModal(){
       if (e.target.id === 'modal-backdrop') { state.detailColor = null; renderModal(); }
     });
   } else if (state.showShareSheet) {
+    const sc = state.shareCard;
     root.innerHTML = `
       <div id="share-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
         <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] p-6 pb-9 text-center">
-          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-6"></div>
+          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-5"></div>
+          ${sc.status === 'generating' ? `
           <i data-lucide="loader-2" class="animate-spin mx-auto mb-3" style="width:22px;height:22px"></i>
-          <p class="text-[13px] text-charcoal/55">正在生成今日穿搭圖卡…</p>
+          <p class="text-[13px] text-charcoal/55 py-6">正在生成今日穿搭圖卡…</p>
+          ` : sc.status === 'ready' ? `
+          <img src="${sc.dataUrl}" class="w-full rounded-2xl mb-5" style="max-height:52vh;object-fit:contain;" />
+          <div class="flex gap-3">
+            <button id="btn-share-native" class="tap-scale flex-1 bg-accent text-cream rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5"><i data-lucide="send" style="width:15px;height:15px"></i>分享給朋友</button>
+            <button id="btn-share-download" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5"><i data-lucide="download" style="width:15px;height:15px"></i>下載圖片</button>
+          </div>
+          ` : `
+          <p class="text-[13px] text-charcoal/55 mb-4 py-4">圖卡生成失敗，請稍後再試一次</p>
+          <button id="btn-share-close" class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px]">關閉</button>
+          `}
         </div>
       </div>`;
     refreshIcons();
+    document.getElementById('share-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'share-backdrop') { state.showShareSheet = false; renderModal(); }
+    });
+    document.getElementById('btn-share-native')?.addEventListener('click', shareShareCard);
+    document.getElementById('btn-share-download')?.addEventListener('click', downloadShareCard);
+    document.getElementById('btn-share-close')?.addEventListener('click', () => { state.showShareSheet = false; renderModal(); });
   } else {
     root.innerHTML = '';
   }
@@ -1516,30 +1702,43 @@ function buildShareCardNode(rec, profile, dateObj, look){
   const chips = [
     shareChipRow('今日命定色', rec.main),
     ...rec.secondary.map(c => shareChipRow('搭配色', c)),
-    rec.avoid ? shareChipRow('今日謹慎色', rec.avoid) : '',
+    rec.avoid ? shareChipRow('今日忌諱色', rec.avoid) : '',
   ].join('');
 
   const imageBlock = look
-    ? `<div style="width:172px;flex:none;background:#FFFFFF;border-radius:16px;overflow:hidden;"><img src="${look.img}" style="width:100%;display:block;" /></div>`
-    : `<div style="width:172px;align-self:stretch;flex:none;border-radius:16px;background:linear-gradient(160deg, ${rec.main.hex}, ${(rec.secondary[0]||rec.main).hex});"></div>`;
+    ? `<div style="width:172px;flex:none;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #E4DFD5;"><img src="${look.img}" style="width:100%;display:block;" /></div>`
+    : `<div style="width:172px;align-self:stretch;flex:none;border-radius:14px;background:linear-gradient(160deg, ${rec.main.hex}, ${(rec.secondary[0]||rec.main).hex});"></div>`;
 
+  // A soft paper mat + thin accent frame around the whole card, plus a small brand mark and a
+  // dashed rule under the date, so the downloaded image feels like a finished keepsake rather
+  // than a plain screenshot.
   wrap.innerHTML = `
-    <div style="width:430px;background:#FAF8F5;font-family:'Noto Sans TC',sans-serif;color:#2D2926;">
-      <div style="padding:36px 30px 20px;">
-        <p style="letter-spacing:.35em;font-size:11px;color:rgba(45,41,38,.4);margin:0 0 6px;">DAILY COLOR</p>
-        <p style="font-size:13px;color:rgba(45,41,38,.55);margin:0;">${fmtDate(dateObj)}</p>
-      </div>
-      <div style="display:flex;align-items:flex-start;padding:0 30px;gap:16px;">
-        ${imageBlock}
-        <div style="flex:1;min-width:0;padding-top:4px;">
-          <p style="font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;margin:0 0 2px;">${rec.theme.title}</p>
-          <p style="font-size:11.5px;line-height:1.6;color:rgba(45,41,38,.55);margin:0 0 10px;">${rec.theme.desc}</p>
-          <div style="border-top:1px dashed #C9C2B4;">${chips}</div>
+    <div style="width:458px;padding:14px;background:#F3EFE8;font-family:'Noto Sans TC',sans-serif;">
+      <div style="border:1.5px solid #B5624A;border-radius:26px;padding:3px;">
+        <div style="width:100%;border-radius:23px;background:#FAF8F5;color:#2D2926;overflow:hidden;border:1px solid #E4DFD5;">
+          <div style="padding:30px 30px 0;text-align:center;">
+            <div style="display:flex;justify-content:center;margin-bottom:16px;">
+              <span style="width:14px;height:14px;border-radius:999px;background:#E34132;display:inline-block;"></span>
+              <span style="width:14px;height:14px;border-radius:999px;background:#FFAC00;display:inline-block;margin-left:-6px;"></span>
+              <span style="width:14px;height:14px;border-radius:999px;background:#11589F;display:inline-block;margin-left:-6px;"></span>
+            </div>
+            <p style="letter-spacing:.35em;font-size:11px;color:rgba(45,41,38,.4);margin:0 0 6px;">DAILY COLOR</p>
+            <p style="font-size:13px;color:rgba(45,41,38,.55);margin:0 0 16px;">${fmtDate(dateObj)}</p>
+          </div>
+          <div style="height:1px;background-image:repeating-linear-gradient(to right, #C9C2B4 0, #C9C2B4 4px, transparent 4px, transparent 9px);margin:0 30px 20px;"></div>
+          <div style="display:flex;align-items:flex-start;padding:0 30px;gap:16px;">
+            ${imageBlock}
+            <div style="flex:1;min-width:0;padding-top:4px;">
+              <p style="font-family:'Noto Serif TC',serif;font-size:15px;font-weight:600;margin:0 0 2px;">${rec.theme.title}</p>
+              <p style="font-size:11.5px;line-height:1.6;color:rgba(45,41,38,.55);margin:0 0 10px;">${rec.theme.desc}</p>
+              <div style="border-top:1px dashed #C9C2B4;">${chips}</div>
+            </div>
+          </div>
+          <div style="padding:22px 30px 34px;">
+            <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
+            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · ${profile.dayMasterGan}${profile.dayMasterElement}日主${look ? ' · '+look.title : ''}</p>
+          </div>
         </div>
-      </div>
-      <div style="padding:22px 30px 40px;">
-        <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
-        <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · ${profile.dayMasterGan}${profile.dayMasterElement}日主${look ? ' · '+look.title : ''}</p>
       </div>
     </div>
   `;
@@ -1555,25 +1754,49 @@ function handleShare(){
   const today = new Date();
   const rec = computeDailyRecommendation(state.profile, today);
   const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth, state.profile.season);
-  state.showShareSheet = true; renderModal();
+  state.showShareSheet = true;
+  state.shareCard = { status:'generating', dataUrl:null, blob:null };
+  renderModal();
   const node = buildShareCardNode(rec, state.profile, today, lookMatch.look);
   setTimeout(() => {
-    html2canvas(node.firstElementChild, { backgroundColor:'#FAF8F5', scale:2 }).then(canvas => {
+    html2canvas(node.firstElementChild, { backgroundColor:'#F3EFE8', scale:2 }).then(canvas => {
       document.body.removeChild(node);
-      state.showShareSheet = false; renderModal();
-      const link = document.createElement('a');
-      link.download = `daily-color-outfit-${today.toISOString().slice(0,10)}.png`;
-      link.href = canvas.toDataURL('image/png');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      canvas.toBlob(blob => {
+        state.shareCard = { status:'ready', dataUrl: canvas.toDataURL('image/png'), blob };
+        renderModal();
+      }, 'image/png');
     }).catch(err => {
       console.warn(err);
       document.body.removeChild(node);
-      state.showShareSheet = false; renderModal();
-      alert('圖卡生成失敗，請稍後再試一次');
+      state.shareCard = { status:'error', dataUrl:null, blob:null };
+      renderModal();
     });
   }, 60);
+}
+
+function downloadShareCard(){
+  if (!state.shareCard.dataUrl) return;
+  const link = document.createElement('a');
+  link.download = `daily-color-outfit-${new Date().toISOString().slice(0,10)}.png`;
+  link.href = state.shareCard.dataUrl;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+async function shareShareCard(){
+  const blob = state.shareCard.blob;
+  if (!blob) { downloadShareCard(); return; }
+  const file = new File([blob], `daily-color-outfit-${new Date().toISOString().slice(0,10)}.png`, { type:'image/png' });
+  if (navigator.canShare && navigator.canShare({ files:[file] })) {
+    try {
+      await navigator.share({ files:[file], title:'今日命定色穿搭', text:'我今天的命定色穿搭圖卡 🎨' });
+    } catch (e) {
+      // user cancelled the native share sheet — nothing to do
+    }
+  } else {
+    alert('這個瀏覽器不支援直接分享圖片，改用「下載圖片」後再傳給朋友喔');
+  }
 }
 
 /* ============================================================
@@ -1713,6 +1936,10 @@ function bindEvents(){
     state.weather = { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null };
     initWeather();
   });
+  app.querySelectorAll('[data-day-offset]')?.forEach(btn => btn.addEventListener('click', () => {
+    state.homePreviewOffset = parseInt(btn.getAttribute('data-day-offset'), 10) || 0;
+    mount();
+  }));
 
   // Palette filters
   app.querySelectorAll('[data-filter]')?.forEach(btn => btn.addEventListener('click', () => {
@@ -1786,6 +2013,16 @@ function finalizeProfile(season, tone){
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => { mount(); });
+
+// Registers the service worker (sw.js) so the app is installable ("Add to Home Screen") and
+// keeps working / loading instantly offline. Wrapped defensively — some embedded/preview
+// browsers don't expose navigator.serviceWorker at all, and a failed registration should never
+// block the app itself from working.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
