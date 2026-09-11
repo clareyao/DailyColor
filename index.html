@@ -211,28 +211,81 @@ function seasonMatchCount(look, season){
   }).length;
 }
 
-// Find the look card that best matches today's recommended element + color, the user's own
-// season/personal-color type, and — when we know the local weather — the current temperature
-// band. Element harmony always wins first (that's the point of the app); the user's season type
-// is the next tie-breaker (so among equally-valid options we pick the one that also suits her
-// own coloring); weather narrows it further so we don't suggest a wool coat on a 32°C day;
-// hex closeness to today's main color is the final tie-breaker.
+// Find the look card that best matches today's recommended MAIN COLOR (今日命定色) — that is
+// now the primary, required criterion: we always start from whichever look's palette contains
+// a color closest to today's exact hex, so the picked outfit visibly includes today's color.
+// The five-element energy, the user's own season/personal-color type, and — when we know the
+// local weather — the current temperature band are then used only to break near-ties among
+// looks that are essentially equally close in color (within COLOR_TIE_EPS), so two outfits that
+// both visibly "contain" today's color get sorted by which one also suits her energy/coloring/
+// weather, without ever overriding the color match itself.
+const COLOR_TIE_EPS = 24; // hex-distance looks within this range of the best count as "same color match"
 function findBestLook(recEl, mainColor, warmth, season){
-  let best = null, bestScore = -Infinity;
-  LOOK_CARDS.forEach(look => {
+  const scored = LOOK_CARDS.map(look => {
     const elMatches = elementMatchCount(look, recEl);
     const seasonMatches = seasonMatchCount(look, season);
     const warmthOk = !warmth || !look.warmth || look.warmth.includes(warmth);
     const minDist = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
-    const score = elMatches * 1000 + seasonMatches * 50 + (warmthOk ? 100 : 0) - minDist;
-    if (score > bestScore) { bestScore = score; best = look; }
+    return { look, elMatches, seasonMatches, warmthOk, minDist };
   });
+  scored.sort((a, b) => a.minDist - b.minDist);
+  const bestDist = scored.length ? scored[0].minDist : Infinity;
+  const contenders = scored.filter(s => s.minDist <= bestDist + COLOR_TIE_EPS);
+  contenders.sort((a, b) => {
+    if (b.elMatches !== a.elMatches) return b.elMatches - a.elMatches;
+    if (b.seasonMatches !== a.seasonMatches) return b.seasonMatches - a.seasonMatches;
+    if (a.warmthOk !== b.warmthOk) return a.warmthOk ? -1 : 1;
+    return a.minDist - b.minDist;
+  });
+  const best = (contenders[0] || scored[0] || {}).look || null;
+  const bestEntry = contenders[0] || scored[0] || null;
   return {
     look: best,
+    colorMatched: bestEntry ? bestEntry.minDist <= COLOR_MATCH_MAX : false,
     strong: best ? elementMatchCount(best, recEl) > 0 : false,
     seasonMatched: best ? seasonMatchCount(best, season) > 0 : false,
     weatherMatched: best ? (!warmth || !best.warmth || best.warmth.includes(warmth)) : false,
   };
+}
+
+const COLOR_MATCH_MAX = 60; // hex-distance under this counts as "visibly contains this color"
+
+// Today's home screen recommends one main color + two secondary colors. This finds every look
+// whose palette visibly contains ANY of those three colors (not just the single best pick), so
+// when more than one outfit qualifies we can show her several cards instead of just one. Looks
+// matching the main color are listed first (still the primary criterion), then looks that only
+// match a secondary color; within each, the closest color match leads. If nothing is close to
+// any of today's colors, we fall back to the single closest look overall so the section is
+// never empty.
+function findLookMatches(mainColor, secondaryColors, limit){
+  const colorRefs = [
+    { id: mainColor.id, name: mainColor.name, hex: mainColor.hex, tier: 'main' },
+    ...secondaryColors.map(c => ({ id: c.id, name: c.name, hex: c.hex, tier: 'secondary' })),
+  ];
+  const seen = new Set();
+  const matches = [];
+  colorRefs.forEach(ref => {
+    LOOK_CARDS
+      .map(look => ({ look, minDist: Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, ref.hex))) }))
+      .filter(s => s.minDist <= COLOR_MATCH_MAX)
+      .sort((a, b) => a.minDist - b.minDist)
+      .forEach(s => {
+        if (seen.has(s.look.id)) return;
+        seen.add(s.look.id);
+        matches.push({ look: s.look, dist: s.minDist, colorRef: ref, tier: ref.tier });
+      });
+  });
+  if (!matches.length) {
+    let best = null, bestDist = Infinity;
+    LOOK_CARDS.forEach(look => {
+      const d = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
+      if (d < bestDist) { bestDist = d; best = look; }
+    });
+    if (best) matches.push({ look: best, dist: bestDist, colorRef: colorRefs[0], tier: 'main' });
+  }
+  const tierRank = t => t === 'main' ? 0 : 1;
+  matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || a.dist - b.dist);
+  return matches.slice(0, limit || 8);
 }
 
 const GAN_ELEMENT = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
@@ -592,6 +645,7 @@ function renderScreen(){
 function renderOnboarding(){
   const step = state.onboardingStep;
   if (step === 0) return renderOB_Welcome();
+  if (step === 'intro') return renderOB_Intro();
   if (step === 1) return renderOB_Form();
   if (step === 2) return renderOB_Path();
   if (step === 3) return renderOB_SeasonPick();
@@ -624,6 +678,44 @@ function renderOB_Welcome(){
       </button>
       <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>
     </div>
+  </div>`;
+}
+
+function renderOB_Intro(){
+  return `
+  <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
+    <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
+
+    <h2 class="font-serif text-2xl font-semibold mt-4 mb-1">這個網站幫你<br/>做三件事</h2>
+    <p class="text-[13px] text-charcoal/50 mb-8 leading-relaxed">用你的生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
+
+    <div class="flex items-start gap-3.5 mb-6">
+      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="sparkle" style="width:18px;height:18px"></i></span>
+      <div>
+        <p class="font-serif text-[15px] font-semibold mb-1">1. 算出你的「今日命定色」</p>
+        <p class="text-[13px] text-charcoal/55 leading-relaxed">根據你的生日八字五行，每天推薦一個主色＋兩個搭配色</p>
+      </div>
+    </div>
+    <div class="flex items-start gap-3.5 mb-6">
+      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="shirt" style="width:18px;height:18px"></i></span>
+      <div>
+        <p class="font-serif text-[15px] font-semibold mb-1">2. 配對最適合你的穿搭示範</p>
+        <p class="text-[13px] text-charcoal/55 leading-relaxed">結合你的春夏秋冬膚色型，從手繪穿搭圖庫挑出含有今日命定色的示範</p>
+      </div>
+    </div>
+    <div class="flex items-start gap-3.5 mb-8">
+      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="download" style="width:18px;height:18px"></i></span>
+      <div>
+        <p class="font-serif text-[15px] font-semibold mb-1">3. 隨手下載、分享穿搭圖卡</p>
+        <p class="text-[13px] text-charcoal/55 leading-relaxed">喜歡的搭配可以存下來，也能一鍵生成今日圖卡分享給朋友</p>
+      </div>
+    </div>
+
+    <div class="flex-1"></div>
+    <button id="btn-intro-next" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
+      開始填寫我的資料
+    </button>
+    <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要生日，資料只用於本機計算今日推薦</p>
   </div>`;
 }
 
@@ -984,131 +1076,109 @@ function renderHome(){
   const meta = ELEMENT_META[rec.recEl];
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
-  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth, p.season);
+  const lookMatches = findLookMatches(rec.main, rec.secondary, 8);
 
   if (state.weather.status === 'idle') setTimeout(initWeather, 0);
 
   return `
-  <div class="px-6 pt-12">
-    <div class="flex items-center justify-between mb-5">
+  <div class="px-5 pt-7">
+    <div class="flex items-center justify-between mb-2.5">
       <div>
         <p class="tracking-[0.3em] text-[10px] text-charcoal/40">DAILY COLOR</p>
-        <p class="text-[13px] text-charcoal/60 mt-0.5">${fmtDate(today)}</p>
+        <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(today)}</p>
       </div>
-      <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center">
-        <i data-lucide="share-2" style="width:16px;height:16px"></i>
+      <button id="btn-share" title="生成今日穿搭圖卡" class="tap-scale w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
+        <i data-lucide="share-2" style="width:15px;height:15px"></i>
       </button>
     </div>
 
     ${renderWeatherChip()}
 
-    <p class="font-serif text-[19px] font-semibold mb-5">${p.name ? p.name+'，' : ''}今天是屬於<br/>「${rec.main.name}」的一天</p>
-
-    <div id="hero-card" class="rounded-[28px] p-6 mb-5 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
-      <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.25) 100%)"></div>
-      <div class="relative z-10 flex flex-col h-56 justify-between">
-        <div class="flex justify-between items-start">
-          <span class="text-[11px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">今日命定色</span>
+    <div id="hero-card" class="rounded-[22px] p-4 mb-3 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
+      <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.25) 100%)"></div>
+      <div class="relative z-10">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">今日命定色</span>
           ${elementBadgeSolid(rec.main.element)}
         </div>
-        <div>
-          <p class="font-mast text-5xl font-semibold" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
-          <p class="text-[13px] mt-1" style="color:${textOn(rec.main.hex)}; opacity:0.85">${rec.main.pantone} · ${rec.main.hex}</p>
-        </div>
+        <p class="text-[11.5px] mb-0.5" style="color:${textOn(rec.main.hex)}; opacity:0.85">${p.name ? p.name+'，' : ''}今天最適合你的顏色</p>
+        <p class="font-mast text-[34px] font-semibold leading-[1.05]" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
+        <p class="text-[12px] mt-1" style="color:${textOn(rec.main.hex)}; opacity:0.85">${rec.main.pantone} · ${rec.main.hex}</p>
       </div>
     </div>
 
-    <div class="rounded-2xl border border-line bg-paper p-5 mb-5">
-      <div class="flex items-center gap-2 mb-2">
-        <i data-lucide="${rec.theme.icon}" style="width:16px;height:16px"></i>
-        <p class="font-serif text-[15px] font-semibold">${rec.theme.title}</p>
+    <div class="rounded-2xl border border-line bg-paper p-3.5 mb-3">
+      <div class="flex items-center gap-1.5 mb-1">
+        <i data-lucide="${rec.theme.icon}" style="width:14px;height:14px" class="flex-none"></i>
+        <p class="font-serif text-[13px] font-semibold truncate">${rec.theme.title}</p>
+        <span class="ml-auto text-[10px] text-charcoal/40 flex-none">${p.dayMasterGan}${p.dayMasterElement}→${rec.todayGan}${rec.todayEl}</span>
       </div>
-      <p class="text-[13px] text-charcoal/65 leading-relaxed mb-3">${rec.theme.desc}</p>
-      <div class="flex items-center gap-2 text-[11px] text-charcoal/45">
-        <span class="px-2 py-1 bg-white rounded-full border border-line">日主 ${p.dayMasterGan}${p.dayMasterElement}</span>
-        <i data-lucide="arrow-right" style="width:11px;height:11px"></i>
-        <span class="px-2 py-1 bg-white rounded-full border border-line">今日 ${rec.todayGan}${rec.todayEl}</span>
-        <span class="ml-auto text-charcoal/50">${rec.theme.mood}</span>
+      <p class="text-[11px] text-charcoal/60 leading-snug line-clamp-2 mb-2.5">${rec.theme.desc}</p>
+      <div class="divider-dash w-full mb-2.5"></div>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="text-[10px] text-charcoal/40 flex-none">搭配色</span>
+        ${rec.secondary.map(c => `
+          <button data-color-id="${c.id}" class="tap-scale flex items-center gap-1 flex-none">
+            <span class="w-5 h-5 rounded-full border border-black/5 flex-none" style="background:${c.hex}"></span>
+            <span class="text-[10.5px] text-charcoal/60">${c.name}</span>
+          </button>
+        `).join('')}
+        ${rec.avoid ? `
+        <span class="ml-auto flex items-center gap-1 flex-none">
+          <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35"></i>
+          <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
+          <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}</span>
+        </span>` : ''}
       </div>
     </div>
 
-    <p class="text-[12px] tracking-wide text-charcoal/45 mb-3">今日搭配色 · Also Try</p>
-    <div class="grid grid-cols-2 gap-3 mb-5">
-      ${rec.secondary.map(c => `
-        <button data-color-id="${c.id}" class="tap-scale text-left rounded-2xl overflow-hidden border border-line bg-white">
-          <div class="h-16" style="background:${c.hex}"></div>
-          <div class="px-3 py-2.5">
-            <p class="text-[13px] font-medium">${c.name}</p>
-            <p class="text-[10.5px] text-charcoal/45">${c.hex}</p>
+    ${lookMatches.length ? `
+    <p class="text-[11px] tracking-wide text-charcoal/45 mb-2">今日穿搭靈感 · Styled For You${lookMatches.length > 1 ? '　左右滑動看更多' : ''}</p>
+    <div class="flex gap-2.5 overflow-x-auto pb-1 mb-1 -mx-5 px-5">
+      ${lookMatches.map(m => `
+        <button data-look-id="${m.look.id}" class="tap-scale flex-none w-[108px] rounded-2xl border border-line bg-white overflow-hidden text-left">
+          <div class="look-frame w-full aspect-[640/1244] relative">
+            <img src="${m.look.img}" loading="lazy" />
+            <span class="absolute top-1.5 left-1.5 w-3.5 h-3.5 rounded-full" style="background:${m.colorRef.hex}; border:1px solid rgba(255,255,255,0.8)"></span>
+          </div>
+          <div class="px-2 py-1.5">
+            <p class="text-[10.5px] font-serif font-semibold truncate">${m.look.title}</p>
+            <p class="text-[9px] text-charcoal/40 truncate">${lookCaption(m)}</p>
           </div>
         </button>
       `).join('')}
     </div>
-
-    ${rec.avoid ? `
-    <div class="rounded-2xl border border-line/70 p-4 mb-8 flex items-center gap-3" style="background:#F3EFE8">
-      <div class="w-10 h-10 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.08)"></div>
-      <div class="flex-1">
-        <p class="text-[12px] text-charcoal/50">今日謹慎色</p>
-        <p class="text-[13.5px] font-medium">${rec.avoid.name} <span class="text-charcoal/40 text-[11px]">${rec.avoid.pantone}</span></p>
-      </div>
-      <i data-lucide="alert-circle" style="width:15px;height:15px" class="text-charcoal/35"></i>
-    </div>` : ''}
-
-    ${lookMatch.look ? `
-    <p class="text-[12px] tracking-wide text-charcoal/45 mb-3">今日穿搭靈感 · Styled For You</p>
-    <button data-look-id="${lookMatch.look.id}" class="tap-scale w-full rounded-2xl border border-line bg-white overflow-hidden flex mb-3 text-left">
-      <div class="look-frame w-24 aspect-[640/1244] flex-none">
-        <img src="${lookMatch.look.img}" />
-      </div>
-      <div class="p-3.5 flex-1 min-w-0">
-        <p class="text-[13.5px] font-serif font-semibold mb-1">${lookMatch.look.title}</p>
-        <p class="text-[11.5px] text-charcoal/50 leading-relaxed line-clamp-3">${lookMatch.look.desc}</p>
-        <div class="flex items-center gap-1 mt-2 text-[11px] text-charcoal/40">
-          <span>查看完整穿搭</span><i data-lucide="chevron-right" style="width:12px;height:12px"></i>
-        </div>
-      </div>
-    </button>
-    <p class="text-[11px] text-charcoal/35 mb-8">${lookCaption(lookMatch)}</p>
     ` : ''}
 
-    <p class="font-mast text-[15px] text-center italic text-charcoal/55 leading-relaxed mb-10 px-4">"${rec.quote}"</p>
+    <p class="font-mast text-[12.5px] text-center italic text-charcoal/50 leading-snug mb-1 px-3 line-clamp-2">"${rec.quote}"</p>
   </div>`;
 }
 
-function lookCaption(lookMatch){
-  const w = state.weather;
-  const hasWeather = w.status === 'live' || w.status === 'fallback';
-  const warmthLabel = hasWeather && w.warmth ? WARMTH_META[w.warmth].label : null;
-  if (!lookMatch.strong) {
-    return '目前配色暫無完全吻合的手繪範例，先以氣場最接近的一組給你靈感';
-  }
-  if (hasWeather && warmthLabel) {
-    return lookMatch.weatherMatched
-      ? `依今日五行氣場 + 你所在地天氣（${warmthLabel}）為你挑選的手繪穿搭示範`
-      : `依今日五行氣場挑選，實際氣溫偏${warmthLabel}，穿搭厚薄請自行斟酌`;
-  }
-  return '依今日五行氣場為你挑選的手繪穿搭示範';
+function lookCaption(m){
+  const tierLabel = m.tier === 'main' ? '命定色' : '搭配色';
+  const closeEnough = m.dist <= COLOR_MATCH_MAX;
+  if (!closeEnough) return `氣色最接近的一組`;
+  return `含${tierLabel}・${m.colorRef.name}`;
 }
 
 function renderWeatherChip(){
   const w = state.weather;
   if (w.status === 'idle' || w.status === 'loading') {
-    return `<div class="flex items-center gap-1.5 text-[11px] text-charcoal/40 mb-4">
-      <i data-lucide="loader-2" class="animate-spin" style="width:12px;height:12px"></i> 正在定位你所在地的天氣…
+    return `<div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
+      <i data-lucide="loader-2" class="animate-spin" style="width:11px;height:11px"></i> 正在定位你所在地的天氣…
     </div>`;
   }
   if (w.status === 'live') {
     const wm = WARMTH_META[w.warmth];
-    return `<div class="flex items-center gap-1.5 text-[11px] text-charcoal/50 mb-4">
-      <i data-lucide="map-pin" style="width:12px;height:12px"></i>
+    return `<div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/50 mb-2.5">
+      <i data-lucide="map-pin" style="width:11px;height:11px"></i>
       <span>${w.locationLabel ? w.locationLabel+' · ' : ''}${w.tempC}°C · ${wm.label}</span>
     </div>`;
   }
   // fallback / denied — invite a retry
   const wm = WARMTH_META[w.warmth];
-  return `<button id="btn-retry-weather" class="tap-scale flex items-center gap-1.5 text-[11px] text-charcoal/40 mb-4">
-    <i data-lucide="refresh-cw" style="width:12px;height:12px"></i>
+  return `<button id="btn-retry-weather" class="tap-scale flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
+    <i data-lucide="refresh-cw" style="width:11px;height:11px"></i>
     <span>依月份估計氣溫：${wm.label}（點此改用目前位置定位）</span>
   </button>`;
 }
@@ -1172,7 +1242,7 @@ function renderLookbook(){
   <div class="px-6 pt-12">
     <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">STYLED LOOKS</p>
     <h2 class="font-serif text-[21px] font-semibold mb-1">手繪穿搭圖鑑</h2>
-    <p class="text-[12.5px] text-charcoal/45 mb-5">Ivy 手繪的九套穿搭示範，依配色氣場融入每日推薦</p>
+    <p class="text-[12.5px] text-charcoal/45 mb-5">Ivy 手繪穿搭示範，依配色氣場融入每日推薦</p>
 
     <div class="grid grid-cols-2 gap-3.5 mb-10">
       ${LOOK_CARDS.map(look => `
@@ -1329,8 +1399,11 @@ function renderModal(){
       <div id="look-modal-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
         <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] pt-3 pb-9 max-h-[88vh] overflow-y-auto">
           <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-4"></div>
-          <div class="look-frame w-full aspect-[640/1244]">
+          <div class="look-frame w-full aspect-[640/1244] relative">
             <img src="${look.img}" />
+            <a href="${look.img}" download="daily-color-${look.id}.jpg" title="下載這張穿搭圖" onclick="event.stopPropagation()" class="tap-scale absolute top-3 right-3 w-10 h-10 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-card">
+              <i data-lucide="download" style="width:17px;height:17px"></i>
+            </a>
           </div>
           <div class="px-6 pt-5">
             <h3 class="font-serif text-xl font-semibold mb-1.5">${look.title}</h3>
@@ -1471,7 +1544,8 @@ function bindEvents(){
   const app = document.getElementById('app');
 
   // Onboarding
-  app.querySelector('#btn-start')?.addEventListener('click', () => { state.onboardingStep = 1; mount(); });
+  app.querySelector('#btn-start')?.addEventListener('click', () => { state.onboardingStep = 'intro'; mount(); });
+  app.querySelector('#btn-intro-next')?.addEventListener('click', () => { state.onboardingStep = 1; mount(); });
 
   app.querySelector('#ob-back')?.addEventListener('click', () => {
     if (state.onboardingStep >= 4 && state.onboardingStep <= 12) {
@@ -1482,6 +1556,10 @@ function bindEvents(){
     } else if (state.onboardingStep === 'photo') {
       state.photo = { dataUrl:null, status:'idle', result:null };
       state.onboardingStep = 2;
+    } else if (state.onboardingStep === 'intro') {
+      state.onboardingStep = 0;
+    } else if (state.onboardingStep === 1) {
+      state.onboardingStep = 'intro';
     } else if (state.onboardingStep > 0) {
       state.onboardingStep -= 1;
     }
