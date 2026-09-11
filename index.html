@@ -27,6 +27,8 @@
           paper: '#F3EFE8',
           charcoal: '#2D2926',
           line: '#E4DFD5',
+          accent: '#B5624A',
+          accentSoft: '#F0DDD3',
         },
         fontFamily: {
           serif: ['"Noto Serif TC"', 'serif'],
@@ -78,7 +80,7 @@
 
   .quiz-option { transition: all .18s ease; }
   .quiz-option:active { transform: scale(0.98); }
-  .quiz-option.selected { border-color:#2D2926; background:#2D2926; color:#FAF8F5; }
+  .quiz-option.selected { border-color:#B5624A; background:#B5624A; color:#FAF8F5; }
 
   .nav-item.active .nav-dot { opacity:1; }
   .nav-item .nav-dot { opacity:0; }
@@ -99,7 +101,7 @@
   .divider-dash { background-image: repeating-linear-gradient(to right, #C9C2B4 0, #C9C2B4 4px, transparent 4px, transparent 9px); height:1px; }
 
   .chip { transition: all .15s ease; }
-  .chip.active { background:#2D2926; color:#FAF8F5; }
+  .chip.active { background:#B5624A; color:#FAF8F5; }
 
   #share-card-render {
     position: fixed;
@@ -424,7 +426,7 @@ const state = {
   detailColor: null,
   detailLook: null,
   showShareSheet: false,
-  formDraft: { name:'', birthdate:'', hourKnown:false, hour:12 },
+  formDraft: { name:'', birthdate:'', birthYear:'', birthMonth:'', birthDay:'', hourKnown:false, hour:12 },
   weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
   photo: { dataUrl:null, status:'idle', result:null }, // status: idle|analyzing|done|error
 };
@@ -673,7 +675,7 @@ function renderOB_Welcome(){
       <p class="text-[13px] text-charcoal/55 leading-relaxed">四季顯白 × 每日五行氣場<br/>穿搭指南</p>
     </div>
     <div>
-      <button id="btn-start" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
+      <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
         開始測算我的命定色
       </button>
       <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>
@@ -687,32 +689,26 @@ function renderOB_Intro(){
     <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
 
     <h2 class="font-serif text-2xl font-semibold mt-4 mb-1">這個網站幫你<br/>做三件事</h2>
-    <p class="text-[13px] text-charcoal/50 mb-8 leading-relaxed">用你的生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
+    <p class="text-[13px] text-charcoal/50 mb-10 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
 
-    <div class="flex items-start gap-3.5 mb-6">
-      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="sparkle" style="width:18px;height:18px"></i></span>
-      <div>
-        <p class="font-serif text-[15px] font-semibold mb-1">1. 算出你的「今日命定色」</p>
-        <p class="text-[13px] text-charcoal/55 leading-relaxed">根據你的生日八字五行，每天推薦一個主色＋兩個搭配色</p>
+    <div class="grid grid-cols-3 gap-2 mb-3">
+      <div class="flex flex-col items-center text-center">
+        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="sparkle" style="width:26px;height:26px" class="text-accent"></i></span>
+        <p class="text-[12.5px] font-serif font-semibold leading-snug">今日<br/>命定色</p>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="shirt" style="width:26px;height:26px" class="text-accent"></i></span>
+        <p class="text-[12.5px] font-serif font-semibold leading-snug">穿搭<br/>圖鑑配對</p>
+      </div>
+      <div class="flex flex-col items-center text-center">
+        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="download" style="width:26px;height:26px" class="text-accent"></i></span>
+        <p class="text-[12.5px] font-serif font-semibold leading-snug">下載<br/>分享圖卡</p>
       </div>
     </div>
-    <div class="flex items-start gap-3.5 mb-6">
-      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="shirt" style="width:18px;height:18px"></i></span>
-      <div>
-        <p class="font-serif text-[15px] font-semibold mb-1">2. 配對最適合你的穿搭示範</p>
-        <p class="text-[13px] text-charcoal/55 leading-relaxed">結合你的春夏秋冬膚色型，從手繪穿搭圖庫挑出含有今日命定色的示範</p>
-      </div>
-    </div>
-    <div class="flex items-start gap-3.5 mb-8">
-      <span class="w-10 h-10 rounded-full bg-paper border border-line flex items-center justify-center flex-none"><i data-lucide="download" style="width:18px;height:18px"></i></span>
-      <div>
-        <p class="font-serif text-[15px] font-semibold mb-1">3. 隨手下載、分享穿搭圖卡</p>
-        <p class="text-[13px] text-charcoal/55 leading-relaxed">喜歡的搭配可以存下來，也能一鍵生成今日圖卡分享給朋友</p>
-      </div>
-    </div>
+    <p class="text-[12px] text-charcoal/45 text-center leading-relaxed mb-10 px-2">每天依你的生日算出命定色，配對含有這個顏色的手繪穿搭，喜歡就存下來或分享</p>
 
     <div class="flex-1"></div>
-    <button id="btn-intro-next" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
+    <button id="btn-intro-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
       開始填寫我的資料
     </button>
     <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要生日，資料只用於本機計算今日推薦</p>
@@ -732,9 +728,16 @@ function renderOB_Form(){
       class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] mb-6 focus:outline-none focus:border-charcoal/40" />
 
     <label class="block text-[12px] tracking-wide text-charcoal/60 mb-2">出生日期（國曆）</label>
-    <div class="relative mb-6">
-      <input id="input-birthdate" type="date" value="${d.birthdate}"
-        class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] focus:outline-none focus:border-charcoal/40" />
+    <div class="grid grid-cols-3 gap-2 mb-6">
+      <select id="select-birth-year" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[15px] text-center focus:outline-none focus:border-charcoal/40">
+        ${yearOptions(d.birthYear)}
+      </select>
+      <select id="select-birth-month" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[15px] text-center focus:outline-none focus:border-charcoal/40">
+        ${monthOptions(d.birthMonth)}
+      </select>
+      <select id="select-birth-day" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[15px] text-center focus:outline-none focus:border-charcoal/40">
+        ${dayOptions(d.birthYear, d.birthMonth, d.birthDay)}
+      </select>
     </div>
 
     <button id="toggle-hour" class="flex items-center gap-2 text-[12px] text-charcoal/55 mb-4">
@@ -747,10 +750,47 @@ function renderOB_Form(){
     </select>` : ''}
 
     <div class="flex-1"></div>
-    <button id="btn-form-next" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
+    <button id="btn-form-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
       下一步
     </button>
   </div>`;
+}
+
+// Splits a "YYYY-MM-DD" string into the three parts our year/month/day <select>s use.
+// Returns empty strings (so the pickers show their placeholder) if the string is missing/invalid.
+function splitDateStr(str){
+  if (!str) return { y:'', m:'', d:'' };
+  const [y, m, d] = str.split('-');
+  return { y: y || '', m: m ? String(parseInt(m,10)) : '', d: d ? String(parseInt(d,10)) : '' };
+}
+
+function daysInMonth(year, month){
+  if (!year || !month) return 31;
+  return new Date(parseInt(year,10), parseInt(month,10), 0).getDate();
+}
+
+// Native <input type="date"> forces people to scroll a wheel one year at a time to reach their
+// birth year — painful for our 25–50 year-old audience. Three plain <select>s let them jump
+// straight to the right year/month/day instead. Years run newest-first from just-turned-10 back
+// to 90, which covers this app's whole audience within the first couple of taps.
+function yearOptions(selected){
+  const nowY = new Date().getFullYear();
+  const years = [];
+  for (let y = nowY - 10; y >= nowY - 90; y--) years.push(y);
+  const opts = years.map(y => `<option value="${y}" ${String(y)===String(selected)?'selected':''}>${y}</option>`).join('');
+  return `<option value="" ${selected?'':'selected'} disabled>年</option>` + opts;
+}
+function monthOptions(selected){
+  const opts = Array.from({length:12}, (_,i) => i+1)
+    .map(m => `<option value="${m}" ${String(m)===String(selected)?'selected':''}>${m} 月</option>`).join('');
+  return `<option value="" ${selected?'':'selected'} disabled>月</option>` + opts;
+}
+function dayOptions(year, month, selected){
+  const max = daysInMonth(year, month);
+  const sel = selected && parseInt(selected,10) <= max ? selected : '';
+  const opts = Array.from({length:max}, (_,i) => i+1)
+    .map(d => `<option value="${d}" ${String(d)===String(sel)?'selected':''}>${d} 日</option>`).join('');
+  return `<option value="" ${sel?'':'selected'} disabled>日</option>` + opts;
 }
 
 function hourOptions(selected){
@@ -771,7 +811,7 @@ function renderOB_Path(){
 
     <button data-path="quiz" class="tap-scale path-card text-left border border-line rounded-2xl p-5 mb-4 bg-paper">
       <div class="flex items-center gap-3 mb-2">
-        <span class="w-9 h-9 rounded-full bg-charcoal text-cream flex items-center justify-center"><i data-lucide="sparkles" style="width:16px;height:16px"></i></span>
+        <span class="w-9 h-9 rounded-full bg-accent text-cream flex items-center justify-center"><i data-lucide="sparkles" style="width:16px;height:16px"></i></span>
         <span class="font-serif text-[16px] font-semibold">進行色彩小測驗</span>
       </div>
       <p class="text-[13px] text-charcoal/55 leading-relaxed">9 道輕鬆選擇題，30 秒判斷你的冷暖 × 明暗色彩基調（推薦）</p>
@@ -779,7 +819,7 @@ function renderOB_Path(){
 
     <button data-path="photo" class="tap-scale path-card text-left border border-line rounded-2xl p-5 mb-4 bg-paper">
       <div class="flex items-center gap-3 mb-2">
-        <span class="w-9 h-9 rounded-full bg-charcoal text-cream flex items-center justify-center"><i data-lucide="camera" style="width:16px;height:16px"></i></span>
+        <span class="w-9 h-9 rounded-full bg-accent text-cream flex items-center justify-center"><i data-lucide="camera" style="width:16px;height:16px"></i></span>
         <span class="font-serif text-[16px] font-semibold">拍照快速估算</span>
       </div>
       <p class="text-[13px] text-charcoal/55 leading-relaxed">上傳一張自然光素顏照，AI 幫你抓個大概（僅供參考，可再用測驗校正）</p>
@@ -825,7 +865,7 @@ function renderOB_Photo(){
     ${ph.status === 'error' ? `<p class="text-center text-[12px]" style="color:#B23A2E">照片讀取失敗，請換一張再試一次</p>` : ''}
 
     <div class="flex-1"></div>
-    <button id="btn-photo-analyze" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
+    <button id="btn-photo-analyze" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
       分析我的色彩型
     </button>
     <p class="text-center text-[11px] text-charcoal/35 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「我的」重新測驗或重拍</p>
@@ -852,7 +892,7 @@ function renderOB_PhotoResult(){
     <p class="text-[11.5px] text-charcoal/40 mb-8 leading-relaxed">這是根據照片膚色粗略估算的結果，僅供參考<br/>如果覺得不準，可以改做 9 題測驗</p>
 
     <div class="flex-1"></div>
-    <button id="btn-photo-confirm" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] shadow-soft mb-3">使用這個結果</button>
+    <button id="btn-photo-confirm" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] shadow-soft mb-3">使用這個結果</button>
     <button id="btn-photo-retake" class="tap-scale w-full border border-line rounded-full py-3.5 text-[13.5px] mb-3">重新拍一張</button>
     <button id="btn-photo-to-quiz" class="tap-scale w-full text-[12.5px] text-charcoal/45 py-2">改做 9 題色彩測驗</button>
   </div>`;
@@ -897,7 +937,7 @@ function renderOB_Quiz(qIndex){
     <div class="flex-1"></div>
     <div class="flex gap-3 mt-6">
       ${qIndex > 0 ? `<button id="quiz-prev" class="tap-scale flex-none w-14 border border-line rounded-full flex items-center justify-center"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>` : ''}
-      <button id="quiz-next" class="tap-scale flex-1 bg-charcoal text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!answered ? 'disabled' : ''}>
+      <button id="quiz-next" class="tap-scale flex-1 bg-accent text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!answered ? 'disabled' : ''}>
         ${qIndex === total - 1 ? '查看我的命定色彩型' : '下一題'}
       </button>
     </div>
@@ -1046,7 +1086,7 @@ function renderOB_Result(){
     <p class="text-[12px] text-charcoal/45 mb-8 leading-relaxed">往後每天，我們會根據你的本命五行<br/>與當日天干能量，為你挑出命定穿搭色</p>
 
     <div class="flex-1"></div>
-    <button id="btn-enter-app" class="tap-scale w-full bg-charcoal text-cream rounded-full py-4 text-[15px] shadow-soft">
+    <button id="btn-enter-app" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] shadow-soft">
       進入 Daily Color
     </button>
   </div>`;
@@ -1061,7 +1101,7 @@ function obHeader(step, total, label){
     <span class="w-8"></span>
   </div>
   <div class="h-[3px] w-full progress-track rounded-full overflow-hidden">
-    <div class="h-full bg-charcoal rounded-full transition-all" style="width:${pct}%"></div>
+    <div class="h-full bg-accent rounded-full transition-all" style="width:${pct}%"></div>
   </div>`;
 }
 
@@ -1356,7 +1396,7 @@ function renderProfile(){
 }
 
 function baziPillar(label, gz, highlight){
-  return `<div class="rounded-2xl border ${highlight ? 'border-charcoal' : 'border-line'} ${highlight ? 'bg-charcoal text-cream' : 'bg-white'} py-3.5 text-center">
+  return `<div class="rounded-2xl border ${highlight ? 'border-accent' : 'border-line'} ${highlight ? 'bg-accent text-cream' : 'bg-white'} py-3.5 text-center">
     <p class="text-[10.5px] ${highlight ? 'text-cream/60' : 'text-charcoal/40'} mb-1">${label}</p>
     <p class="font-serif text-[17px] font-semibold">${gz && gz.length ? gz : '—'}</p>
   </div>`;
@@ -1378,9 +1418,9 @@ function renderBottomNav(){
     <div class="flex items-stretch justify-around px-4" style="padding-bottom: env(safe-area-inset-bottom, 10px);">
       ${items.map(it => `
         <button data-nav="${it.key}" class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
-          <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'':'opacity-40'}"></i>
-          <span class="text-[10px] ${state.screen===it.key?'text-charcoal':'text-charcoal/40'}">${it.label}</span>
-          <span class="nav-dot w-1 h-1 rounded-full bg-charcoal"></span>
+          <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'text-accent':'opacity-40'}"></i>
+          <span class="text-[10px] ${state.screen===it.key?'text-accent':'text-charcoal/40'}">${it.label}</span>
+          <span class="nav-dot w-1 h-1 rounded-full bg-accent"></span>
         </button>
       `).join('')}
     </div>
@@ -1567,7 +1607,29 @@ function bindEvents(){
   });
 
   app.querySelector('#input-name')?.addEventListener('input', (e) => { state.formDraft.name = e.target.value; });
-  app.querySelector('#input-birthdate')?.addEventListener('input', (e) => { state.formDraft.birthdate = e.target.value; mount(); });
+  function syncBirthdateFromParts(){
+    const d = state.formDraft;
+    // If switching month/year leaves the previously-picked day out of range (e.g. was 31, now Feb),
+    // drop it so the user has to re-confirm rather than silently building an invalid date.
+    if (d.birthDay && parseInt(d.birthDay,10) > daysInMonth(d.birthYear, d.birthMonth)) { d.birthDay = ''; }
+    if (d.birthYear && d.birthMonth && d.birthDay) {
+      d.birthdate = `${d.birthYear}-${String(d.birthMonth).padStart(2,'0')}-${String(d.birthDay).padStart(2,'0')}`;
+    } else {
+      d.birthdate = '';
+    }
+  }
+  app.querySelector('#select-birth-year')?.addEventListener('change', (e) => {
+    state.formDraft.birthYear = e.target.value;
+    syncBirthdateFromParts(); mount();
+  });
+  app.querySelector('#select-birth-month')?.addEventListener('change', (e) => {
+    state.formDraft.birthMonth = e.target.value;
+    syncBirthdateFromParts(); mount();
+  });
+  app.querySelector('#select-birth-day')?.addEventListener('change', (e) => {
+    state.formDraft.birthDay = e.target.value;
+    syncBirthdateFromParts(); mount();
+  });
   app.querySelector('#toggle-hour')?.addEventListener('click', () => { state.formDraft.hourKnown = !state.formDraft.hourKnown; mount(); });
   app.querySelector('#input-hour')?.addEventListener('change', (e) => { state.formDraft.hour = parseInt(e.target.value,10); });
 
@@ -1684,12 +1746,14 @@ function bindEvents(){
   });
   app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
     const p = state.profile;
-    state.formDraft = { name:p.name, birthdate:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour||12 };
+    const parts = splitDateStr(p.birthdateStr);
+    state.formDraft = { name:p.name, birthdate:p.birthdateStr, birthYear:parts.y, birthMonth:parts.m, birthDay:parts.d, hourKnown:p.hourKnown, hour:p.hour||12 };
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
   });
   app.querySelector('#btn-add-hour')?.addEventListener('click', () => {
     const p = state.profile;
-    state.formDraft = { name:p.name, birthdate:p.birthdateStr, hourKnown:true, hour:12 };
+    const parts = splitDateStr(p.birthdateStr);
+    state.formDraft = { name:p.name, birthdate:p.birthdateStr, birthYear:parts.y, birthMonth:parts.m, birthDay:parts.d, hourKnown:true, hour:12 };
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
   });
 
