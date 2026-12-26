@@ -237,27 +237,76 @@ def compose(figure_rgb, palette):
     canvas = Image.new('RGB', (W, H), 'white')
     fh, fw = figure_rgb.shape[:2]
     box_w, box_h = 520, H - 20
-    s = min(box_w / fw, box_h / fh)
-    fig = Image.fromarray(figure_rgb).resize((max(1, int(fw * s)), max(1, int(fh * s))), Image.LANCZOS)
-    x = int(max(0, min(275 - fig.width / 2, W - 80 - fig.width)))
-    y = int((H - fig.height) / 2)
-    canvas.paste(fig, (x, y))
+    src = Image.fromarray(figure_rgb)
 
     d = ImageDraw.Draw(canvas)
     f_en, f_zh = font(EN_FONTS, 17), font(ZH_FONTS, 11)
-    sx0, sx1, gap = 550, 623, 3
-    n = len(palette)
+    gap, strip_w, pad = 3, 73, 17
     hs = strip_heights(palette)
-    y = 0.0; last_label_bottom = -99
+    block_h = int(round(hs.sum() + gap * (len(palette) - 1)))
+    label_w = max(max(f_en.getlength(e['en']), f_zh.getlength(e['zh'])) for e in palette)
+    block_w = int(strip_w + 9 + label_w)
+    BOTTOM_MARGIN = 40   # 放在下方時留白，最後一格的色名才不會超出畫面
+
+    # 色票放在四個角落之一：人物（去背後的非白色像素，外擴一點）跟色票區塊重疊最少的位置；
+    # 每個角落都會把人物往另一側推，找重疊最少的水平位置；重疊一樣時選人物最能保持置中的角落，
+    # 也就是畫面本來就空著的那一角。再一樣才依右上、左上、右下、左下。
+    def place(fig, fy):
+        mask = (np.asarray(fig.convert('L')) < 238).astype(np.uint8)
+        mask = cv2.dilate(mask, np.ones((25, 25), np.uint8))
+        best = None
+        for rank, (side, vert) in enumerate([('right', 'top'), ('left', 'top'), ('right', 'bottom'), ('left', 'bottom')]):
+            bx0 = W - pad - block_w if side == 'right' else pad
+            by0 = 0 if vert == 'top' else H - block_h - BOTTOM_MARGIN
+            for fx in range(0, max(1, W - fig.width + 1), 8):
+                cx0, cx1 = max(bx0 - fx, 0), min(bx0 + block_w - fx, fig.width)
+                cy0, cy1 = max(by0 - fy, 0), min(by0 + block_h - fy, fig.height)
+                ov = int(mask[cy0:cy1, cx0:cx1].sum()) if cx1 > cx0 and cy1 > cy0 else 0
+                centered = abs(fx + fig.width / 2 - W / 2)
+                key = (ov, round(centered / 16), rank)
+                if best is None or key < best[0]:
+                    best = (key, side, vert, fx)
+        return best
+
+    # 人物盡量放大：手臂張開、身形較寬的插畫，若色票放在角落仍不會壓到人物，就放大到幾乎滿版寬；
+    # 否則逐步縮小，最小縮到預留色票欄的寬度（box_w）。
+    s_base = min(box_w / fw, box_h / fh)
+    s_max = min((W - 8) / fw, box_h / fh)
+    chosen = None
+    for i in range(13):
+        s = s_max - (s_max - s_base) * i / 12
+        fig = src.resize((max(1, int(fw * s)), max(1, int(fh * s))), Image.LANCZOS)
+        fy = int((H - fig.height) / 2)
+        best = place(fig, fy)
+        if chosen is None or best[0][0] == 0:
+            chosen = (fig, fy, best)
+            if best[0][0] == 0: break
+    if chosen[2][0][0] > 0:   # 每種大小都會重疊時，用原本的大小
+        fig = src.resize((max(1, int(fw * s_base)), max(1, int(fh * s_base))), Image.LANCZOS)
+        fy = int((H - fig.height) / 2)
+        chosen = (fig, fy, place(fig, fy))
+    fig, fy, best = chosen
+    _, side, vert, fx = best
+    canvas.paste(fig, (fx, fy))
+
+    if side == 'right':
+        sx0, sx1 = W - pad - strip_w, W - pad
+        lx, anchor_en = sx0 - 9, 'ra'
+    else:
+        sx0, sx1 = pad, pad + strip_w
+        lx, anchor_en = sx1 + 9, 'la'
+    y = 0.0 if vert == 'top' else float(H - block_h - BOTTOM_MARGIN)
+    last_label_bottom = -99
     for e, sh in zip(palette, hs):
         top, bot = int(round(y)), int(round(y + sh))
         d.rectangle([sx0, top, sx1, bot], fill=e['hex'])
         ly = max(top + 14, last_label_bottom + 3)
-        d.text((sx0 - 9, ly), e['en'], font=f_en, fill='#222222', anchor='ra')
+        d.text((lx, ly), e['en'], font=f_en, fill='#222222', anchor=anchor_en)
         en_h = f_en.getbbox(e['en'])[3]
-        d.text((sx0 - 9, ly + en_h + 3), e['zh'], font=f_zh, fill='#6E6E6E', anchor='ra')
+        d.text((lx, ly + en_h + 3), e['zh'], font=f_zh, fill='#6E6E6E', anchor=anchor_en)
         last_label_bottom = ly + en_h + 3 + f_zh.getbbox(e['zh'])[3]
         y += sh + gap
+    print(f'色票位置：{"右" if side == "right" else "左"}{"上" if vert == "top" else "下"}')
     return np.array(canvas)
 
 # ---------------------------------------------------------------- looks.js
