@@ -811,9 +811,12 @@ const ZODIAC_THEME = {
 function scoreColor(color, element, tone, season){
   if (color.element !== element) return -999;
   let score = 0;
-  if (color.tone === tone) score += 3;
-  else if (color.tone.split('_')[0] === tone.split('_')[0]) score += 1; // same warm/cool
-  if (color.seasons.includes(season)) score += 2;
+  // 還沒設定四季型時 tone/season 為 null：不加減分，從該五行的全部顏色裡挑
+  if (tone) {
+    if (color.tone === tone) score += 3;
+    else if (color.tone.split('_')[0] === tone.split('_')[0]) score += 1; // same warm/cool
+  }
+  if (season && color.seasons.includes(season)) score += 2;
   return score;
 }
 
@@ -1150,7 +1153,7 @@ function renderOB_Welcome(){
         ${saved.map(r => profileListItem(r, false)).join('')}
       </div>
       <button data-profile-new class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
-        <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增一位
+        <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增親友
       </button>` : `
       <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
         開始測算我的命定色
@@ -1355,6 +1358,11 @@ function renderOB_Path(){
       </div>
       <p class="text-[13px] text-charcoal/55 leading-relaxed">上傳一張自然光素顏照，AI 幫你抓個大概（僅供參考，可再用測驗校正）</p>
     </button>
+
+    <button id="btn-skip-season" class="tap-scale mt-5 py-3 text-[13px] text-charcoal/55 underline underline-offset-4 decoration-charcoal/25">
+      先略過，之後再選
+    </button>
+    <p class="text-center text-[11px] text-charcoal/40 -mt-1">先看今日穿搭，之後首頁會提醒你回來補選</p>
   </div>`;
 }
 
@@ -1589,13 +1597,17 @@ function renderOB_Result(){
   return `
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col items-center text-center">
     <p class="text-[11px] tracking-[0.3em] text-charcoal/40 mb-3">YOUR RESULT</p>
-    <h2 class="font-serif text-2xl font-semibold mb-8">命定色彩型出爐了</h2>
+    <h2 class="font-serif text-2xl font-semibold mb-8">${seasonMeta ? '命定色彩型出爐了' : '命盤算好了'}</h2>
 
     <div class="pop-in w-full rounded-[28px] p-7 mb-5" style="background:linear-gradient(155deg, ${meta.color}14, transparent 60%), #FFFFFF; border:1px solid #E4DFD5;">
+      ${seasonMeta ? `
       <span class="text-4xl">${seasonMeta.emoji}</span>
       <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
       <p class="text-[12px] text-charcoal/50 mb-3">${seasonMeta.sub} · ${TONE_LABEL[p.tone]}</p>
-      <p class="text-[13px] text-charcoal/60 leading-relaxed mb-5">${seasonMeta.desc}</p>
+      <p class="text-[13px] text-charcoal/60 leading-relaxed mb-5">${seasonMeta.desc}</p>` : `
+      <span class="text-4xl">🎨</span>
+      <h3 class="font-serif text-xl font-semibold mt-2">四季色彩型：稍後再選</h3>
+      <p class="text-[12.5px] text-charcoal/55 leading-relaxed mt-2 mb-2">先用五行通用色系推薦；之後在首頁或「我的」頁面補選，顏色就會更貼合你的膚色。</p>`}
       <div class="divider-dash w-full my-4"></div>
       <div class="flex items-center justify-center gap-3">
         ${elementBadge(p.dayMasterElement, 'lg')}
@@ -1674,10 +1686,6 @@ function renderHome(){
         <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(viewDate)}</p>
       </div>
       <div class="flex items-center gap-2 flex-none">
-        <button data-open-profiles title="切換或新增紀錄" class="tap-scale h-9 pl-3 pr-2 rounded-full bg-paper border border-line flex items-center gap-0.5 max-w-[110px]">
-          <span class="text-[11px] font-medium truncate">${p.name || '我'}</span>
-          <i data-lucide="chevrons-up-down" style="width:13px;height:13px" class="text-charcoal/45 flex-none"></i>
-        </button>
         ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2.5 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
         <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 pl-2.5 pr-3 rounded-full bg-paper border border-line flex items-center gap-1 justify-center flex-none">
           <i data-lucide="download" style="width:14px;height:14px"></i>
@@ -1685,6 +1693,15 @@ function renderHome(){
         </button>
       </div>
     </div>
+
+    <button data-open-profiles title="切換到其他已儲存的紀錄" class="tap-scale w-full mb-3 h-10 pl-3 pr-2.5 rounded-full bg-white border border-line flex items-center gap-1.5">
+      <i data-lucide="user-round" style="width:14px;height:14px" class="text-charcoal/45 flex-none"></i>
+      <span class="text-[12px] text-charcoal/50 flex-none">正在看</span>
+      <span class="text-[12.5px] font-semibold truncate">${p.name || '我'}</span>
+      <span class="ml-auto text-[11px] text-accent flex items-center gap-0.5 flex-none">切換<i data-lucide="chevron-down" style="width:12px;height:12px"></i></span>
+    </button>
+
+    ${p.seasonPending ? renderSeasonReminder() : ''}
 
     <p class="text-[10px] tracking-wide text-charcoal/35 mb-1.5">前兩天紀錄 · 未來一週命定色 · 點選切換</p>
     <div class="flex gap-2 overflow-x-auto pb-1 mb-2.5 -mx-5 px-5">
@@ -1993,7 +2010,7 @@ function renderProfile(){
         ${elementBadge(p.dayMasterElement,'lg')}
         <p class="font-mast text-3xl font-semibold">${p.dayMasterGan}${p.dayMasterElement}　日主</p>
       </div>
-      <p class="text-[12px] text-charcoal/50">${seasonMeta.emoji} ${seasonMeta.label} · ${TONE_LABEL[p.tone]}</p>
+      <p class="text-[12px] text-charcoal/50">${seasonMeta ? `${seasonMeta.emoji} ${seasonMeta.label} · ${TONE_LABEL[p.tone]}` : '🎨 四季色彩型尚未設定'}</p>
     </div>
 
     <div class="rounded-2xl border border-line bg-white p-4 mb-5">
@@ -2046,21 +2063,22 @@ function renderProfile(){
       <span class="font-medium">${bazi.lunarStr}　${bazi.zodiac}年</span>
     </div>
 
+    ${seasonMeta ? `
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">色彩基調說明</p>
     <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[13px] text-charcoal/65 leading-relaxed">
       ${seasonMeta.desc}
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季標準色卡（參考用）</p>
-    ${renderSeasonReferenceCard(p.season)}
+    ${renderSeasonReferenceCard(p.season)}` : renderSeasonReminder()}
 
     <div class="flex gap-3 mb-3">
-      <button id="btn-retake-quiz" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">重新測驗色彩型</button>
-      <button id="btn-retake-photo" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">拍照重新估算</button>
+      <button id="btn-retake-quiz" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">${seasonMeta ? '重新測驗色彩型' : '做色彩小測驗'}</button>
+      <button id="btn-retake-photo" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">${seasonMeta ? '拍照重新估算' : '拍照估算'}</button>
     </div>
     <div class="flex gap-3 mb-10">
       <button id="btn-edit-birthdate" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
-      <button data-open-profiles class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">切換／新增紀錄</button>
+      <button data-profile-new class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px] flex items-center justify-center gap-1"><i data-lucide="user-plus" style="width:14px;height:14px"></i>新增親友紀錄</button>
     </div>
   </div>`;
 }
@@ -2081,13 +2099,14 @@ function renderBottomNav(){
     { key:'home', icon:'sparkle', label:'今日' },
     { key:'palette', icon:'palette', label:'色票' },
     { key:'look', icon:'shirt', label:'穿搭' },
+    { key:'friends', icon:'users', label:'親友', sheet:true }, // 打開「我與親友的紀錄」：切換或新增親友
     { key:'profile', icon:'user-round', label:'我的' },
   ];
   return `
   <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-cream/95 backdrop-blur border-t border-line">
-    <div class="flex items-stretch justify-around px-4" style="padding-bottom: env(safe-area-inset-bottom, 10px);">
+    <div class="flex items-stretch justify-around px-2" style="padding-bottom: env(safe-area-inset-bottom, 10px);">
       ${items.map(it => `
-        <button data-nav="${it.key}" class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
+        <button ${it.sheet ? 'data-open-profiles' : `data-nav="${it.key}"`} class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
           <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'text-accent':'opacity-40'}"></i>
           <span class="text-[10px] ${state.screen===it.key?'text-accent':'text-charcoal/40'}">${it.label}</span>
           <span class="nav-dot w-1 h-1 rounded-full bg-accent"></span>
@@ -2156,13 +2175,13 @@ function renderModal(){
       <div id="profiles-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
         <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] p-6 pb-9 max-h-[80vh] overflow-y-auto">
           <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-4"></div>
-          <h3 class="font-serif text-lg font-semibold mb-1">已儲存的紀錄</h3>
+          <h3 class="font-serif text-lg font-semibold mb-1">我與親友的紀錄</h3>
           <p class="text-[11.5px] text-charcoal/45 mb-4">點選即可切換，看那個人的今日穿搭建議。資料只存在這台裝置上。</p>
           <div class="flex flex-col gap-2 mb-4">
             ${store.list.map(r => profileListItem(r, r.id === state.profile?.id)).join('')}
           </div>
           <button data-profile-new class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
-            <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增一位
+            <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增親友
           </button>
         </div>
       </div>`;
@@ -2258,7 +2277,7 @@ function buildShareCardNode(rec, profile, dateObj, look){
           </div>
           <div style="padding:22px 30px 34px;">
             <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
-            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · 屬${rec.zodiacAnimal} · ${rec.dayGZ}日 沖${rec.chongAnimal}${look ? ' · '+look.title : ''}</p>
+            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${profile.seasonPending ? '' : seasonLabel(profile)+' · '}屬${rec.zodiacAnimal} · ${rec.dayGZ}日 沖${rec.chongAnimal}${look ? ' · '+look.title : ''}</p>
           </div>
         </div>
       </div>
@@ -2474,6 +2493,8 @@ function bindEvents(){
     state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; mount();
   });
 
+  app.querySelector('#btn-skip-season')?.addEventListener('click', () => finalizeProfile(null, null));
+
   app.querySelectorAll('.season-card')?.forEach(btn => btn.addEventListener('click', () => {
     const season = btn.getAttribute('data-season');
     finalizeProfile(season, SEASON_DEFAULT_TONE[season]);
@@ -2551,6 +2572,10 @@ function bindEvents(){
     editCurrent();
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
   });
+  app.querySelectorAll('[data-pick-season]').forEach(b => b.addEventListener('click', () => {
+    editCurrent();
+    state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 2; state.screen = 'onboarding'; mount(); window.scrollTo(0,0);
+  }));
   app.querySelector('#btn-add-hour')?.addEventListener('click', () => {
     editCurrent({ hourKnown:true, hour:12 });
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
@@ -2615,9 +2640,27 @@ function buildProfile(r){
     zodiacZhi: getBirthZodiacZhi(birthDate),
     dayMasterGan,
     dayMasterElement: GAN_ELEMENT[dayMasterGan] || '木',
-    season: r.season,
-    tone: r.tone,
+    season: r.season || null,   // null＝使用者先略過四季型，之後再選
+    tone: r.tone || null,
+    seasonPending: !r.season,
   };
+}
+
+function seasonLabel(p){
+  return SEASON_META[p?.season]?.label || '四季型未設定';
+}
+
+// 略過四季型的人：首頁與「我的」頁面都會出現這張提醒卡，直到補選為止。
+function renderSeasonReminder(){
+  return `
+  <div class="rounded-2xl border border-accent/40 bg-accentSoft/50 p-3.5 mb-3 flex items-center gap-3">
+    <span class="text-2xl flex-none">🎨</span>
+    <div class="flex-1 min-w-0">
+      <p class="text-[12.5px] font-serif font-semibold">還沒選你的四季色彩型</p>
+      <p class="text-[11px] text-charcoal/55 leading-snug">目前用五行通用色推薦，補選後顏色會更貼合膚色</p>
+    </div>
+    <button data-pick-season class="tap-scale flex-none bg-accent text-cream rounded-full px-3.5 py-2 text-[12px]">現在選</button>
+  </div>`;
 }
 
 function upsertProfileRecord(p){
@@ -2677,7 +2720,7 @@ function profileListItem(r, active){
   <div class="flex items-center gap-2 rounded-2xl border ${active ? 'border-accent bg-accentSoft' : 'border-line bg-white'}">
     <button data-profile-open="${r.id}" class="tap-scale flex-1 min-w-0 text-left px-4 py-3">
       <p class="text-[14px] font-serif font-semibold truncate">${r.name || '未命名'}${active ? '<span class="text-[10px] font-sans text-accent ml-1.5">目前</span>' : ''}</p>
-      <p class="text-[11px] text-charcoal/50">${r.birthdateStr.replace(/-/g,'/')} · 屬${zodiac} · ${SEASON_META[r.season]?.label || ''}</p>
+      <p class="text-[11px] text-charcoal/50">${r.birthdateStr.replace(/-/g,'/')} · 屬${zodiac} · ${seasonLabel(r)}</p>
     </button>
     <button data-profile-delete="${r.id}" title="刪除這筆紀錄" class="tap-scale w-10 h-10 mr-1 flex items-center justify-center text-charcoal/35 flex-none">
       <i data-lucide="trash-2" style="width:15px;height:15px"></i>
