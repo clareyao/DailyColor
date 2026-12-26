@@ -46,7 +46,7 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="data/looks.js?v=20261226210707"></script>
+<script src="data/looks.js?v=20261226211235"></script>
 
 <style>
   html, body { background:#FAF8F5; }
@@ -253,8 +253,18 @@ function visualColorDistance(paletteHex, targetHex, matchMax){
   return scaled;
 }
 
+// 配色只看穿搭圖中「大面積」的顏色：areas 是每個色票在色票條上的面積比例，
+// 佔 15% 以上才算（至少保留面積最大的一色）。小面積的點綴色（鞋子、包包、皮帶）
+// 不拿來匹配命定色／宜用色，也不會因為是忌色而把整套穿搭排除。
+const MAJOR_AREA_MIN = 0.15;
+function lookMajorColors(look){
+  if (!look.areas || look.areas.length !== look.colors.length) return look.colors;
+  const top = Math.max(...look.areas);
+  return look.colors.filter((k, i) => look.areas[i] >= MAJOR_AREA_MIN || look.areas[i] === top);
+}
+
 function elementMatchCount(look, recEl){
-  return look.colors.filter(k => {
+  return lookMajorColors(look).filter(k => {
     const near = nearestColorInfo(k);
     return near && near.element === recEl;
   }).length;
@@ -263,7 +273,7 @@ function elementMatchCount(look, recEl){
 // How many of a look's colors belong to a given personal-color season (spring/summer/autumn/winter).
 function seasonMatchCount(look, season){
   if (!season) return 0;
-  return look.colors.filter(k => {
+  return lookMajorColors(look).filter(k => {
     const near = nearestColorInfo(k);
     return near && near.seasons.includes(season);
   }).length;
@@ -283,7 +293,7 @@ function findBestLook(recEl, mainColor, warmth, season){
     const elMatches = elementMatchCount(look, recEl);
     const seasonMatches = seasonMatchCount(look, season);
     const warmthOk = !warmth || !look.warmth || look.warmth.includes(warmth);
-    const minDist = Math.min(...look.colors.map(k => distFn(BRAND_PALETTE[k].hex, mainColor.hex)));
+    const minDist = Math.min(...lookMajorColors(look).map(k => distFn(BRAND_PALETTE[k].hex, mainColor.hex)));
     return { look, elMatches, seasonMatches, warmthOk, minDist };
   });
   // Prefer a genuinely same-hue match across the whole wardrobe; only if literally nothing shares
@@ -333,7 +343,7 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
   const matches = [];
   colorRefs.forEach(ref => {
     LOOK_CARDS
-      .map(look => ({ look, minDist: Math.min(...look.colors.map(k => visualColorDistance(BRAND_PALETTE[k].hex, ref.hex, COLOR_MATCH_MAX))) }))
+      .map(look => ({ look, minDist: Math.min(...lookMajorColors(look).map(k => visualColorDistance(BRAND_PALETTE[k].hex, ref.hex, COLOR_MATCH_MAX))) }))
       .filter(s => s.minDist <= COLOR_MATCH_MAX)
       .sort((a, b) => a.minDist - b.minDist)
       .forEach(s => {
@@ -345,7 +355,7 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
   if (!matches.length) {
     let best = null, bestDist = Infinity;
     LOOK_CARDS.forEach(look => {
-      const d = Math.min(...look.colors.map(k => deltaE(BRAND_PALETTE[k].hex, mainColor.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
+      const d = Math.min(...lookMajorColors(look).map(k => deltaE(BRAND_PALETTE[k].hex, mainColor.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
       if (d < bestDist) { bestDist = d; best = look; }
     });
     if (best) matches.push({ look: best, dist: bestDist, colorRef: colorRefs[0], tier: 'main', fallback: true });
@@ -376,8 +386,8 @@ function findDailyLooks(rec, rotateKey, limit){
   const wearEls = rec.wearList.map(w => w.el);
   const avoidEls = rec.avoidList.map(a => a.el);
   const elOf = k => (nearestColorInfo(k) || {}).element;
-  // 只要穿搭裡有任何一個顏色屬於今日「忌」的五行，就整套不推（含命定色的也一樣）
-  const hasAvoid = look => look.colors.some(k => avoidEls.includes(elOf(k)));
+  // 只要穿搭裡有任何一個大面積顏色屬於今日「忌」的五行，就整套不推（含命定色的也一樣）
+  const hasAvoid = look => lookMajorColors(look).some(k => avoidEls.includes(elOf(k)));
   const mainMatches = findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
     .filter(m => !m.fallback && !hasAvoid(m.look))
     .slice(0, 5);
@@ -385,12 +395,12 @@ function findDailyLooks(rec, rotateKey, limit){
   const wearMatches = LOOK_CARDS
     .filter(look => !seen.has(look.id) && !hasAvoid(look))
     .map(look => {
-      const els = look.colors.map(elOf);
+      const els = lookMajorColors(look).map(elOf);
       const good = els.filter(e => wearEls.includes(e)).length;
       const bad = 0;
       if (!good) return null;
       // 代表色：依「宜」清單順序（命定五行優先）找穿搭裡第一個符合的顏色
-      const key = wearEls.map(e => look.colors.find(k => elOf(k) === e)).find(Boolean);
+      const key = wearEls.map(e => lookMajorColors(look).find(k => elOf(k) === e)).find(Boolean);
       const b = BRAND_PALETTE[key];
       const w = rec.wearList.find(x => x.el === elOf(key));
       return { look, dist: COLOR_MATCH_MAX, tier: 'wear', score: good - bad, h: hashString(rotateKey + '|w|' + look.id),
@@ -403,7 +413,7 @@ function findDailyLooks(rec, rotateKey, limit){
   // 兩種都沒有時，退回「氣色最接近的一組」，但同樣不選含忌色的穿搭
   let best = null, bestDist = Infinity;
   LOOK_CARDS.filter(l => !hasAvoid(l)).forEach(look => {
-    const d = Math.min(...look.colors.map(k => deltaE(BRAND_PALETTE[k].hex, rec.main.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
+    const d = Math.min(...lookMajorColors(look).map(k => deltaE(BRAND_PALETTE[k].hex, rec.main.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
     if (d < bestDist) { bestDist = d; best = look; }
   });
   return best ? [{ look: best, dist: bestDist, tier: 'main', fallback: true,

@@ -220,6 +220,19 @@ EN_FONTS = ['C:/Windows/Fonts/georgia.ttf', 'C:/Windows/Fonts/times.ttf',
 ZH_FONTS = ['C:/Windows/Fonts/msjh.ttc', 'C:/Windows/Fonts/mingliu.ttc',
             '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', '/System/Library/Fonts/PingFang.ttc']
 
+def strip_heights(palette):
+    """色票條每一格的高度（px），依面積比例、最小 28px。網站用它換算 areas。"""
+    gap = 3
+    n = len(palette)
+    total = {1: 150, 2: 230, 3: 290}.get(n, min(400, 330 + (n - 4) * 45))
+    weights = np.array([max(e['weight'], 1e-3) for e in palette], np.float64)
+    hs = np.maximum(weights / weights.sum() * (total - gap * (n - 1)), 28)
+    return hs / hs.sum() * (total - gap * (n - 1))
+
+def strip_shares(palette):
+    hs = strip_heights(palette)
+    return [round(float(h / hs.sum()), 3) for h in hs]
+
 def compose(figure_rgb, palette):
     canvas = Image.new('RGB', (W, H), 'white')
     fh, fw = figure_rgb.shape[:2]
@@ -234,11 +247,7 @@ def compose(figure_rgb, palette):
     f_en, f_zh = font(EN_FONTS, 17), font(ZH_FONTS, 11)
     sx0, sx1, gap = 550, 623, 3
     n = len(palette)
-    total = {1: 150, 2: 230, 3: 290}.get(n, min(400, 330 + (n - 4) * 45))
-    weights = np.array([max(e['weight'], 1e-3) for e in palette], np.float64)
-    min_h = 28
-    hs = np.maximum(weights / weights.sum() * (total - gap * (n - 1)), min_h)
-    hs = hs / hs.sum() * (total - gap * (n - 1))
+    hs = strip_heights(palette)
     y = 0.0; last_label_bottom = -99
     for e, sh in zip(palette, hs):
         top, bot = int(round(y)), int(round(y + sh))
@@ -260,8 +269,9 @@ def snippets(spec, palette):
                  for e in palette if e['new']]
     colors = ','.join(js_str(e['key']) for e in palette)
     warmth = ','.join(js_str(x) for x in spec.get('warmth', ['mild']))
+    areas = ','.join(f'{v:g}' for v in strip_shares(palette))
     card = (f"  {{ id:{js_str(spec['id'])}, img:{js_str('images/' + spec['id'] + '.jpg')}, title:{js_str(spec.get('title', ''))}, "
-            f"desc:{js_str(spec.get('desc', ''))}, colors:[{colors}], warmth:[{warmth}] }},")
+            f"desc:{js_str(spec.get('desc', ''))}, colors:[{colors}], areas:[{areas}], warmth:[{warmth}] }},")
     return new_lines, card
 
 def apply_to_looks(spec, palette):
@@ -293,7 +303,10 @@ def report(palette, master):
     for e in palette:
         tag = '新色' if e['new'] else '沿用'
         print(f"  {e['label'] or '-':<6} 量到 {e['measured']}  →  {tag} {e['key']} {e['en']} / {e['zh']} {e['hex']}  (色差 {hex_dist(e['measured'], e['hex']):.0f}, near {e['near']})")
-    hits = sorted({m['name'] for m in master for e in palette if visual_dist(e['hex'], m['hex']) <= COLOR_MATCH_MAX})
+    shares = strip_shares(palette)
+    major = [e for e, s in zip(palette, shares) if s >= 0.15 or s == max(shares)]   # 跟網站一樣只看大面積色
+    print('大面積色（拿來配色）：' + '、'.join(e['zh'] for e in major) + '；其餘視為小面積點綴，不參與配色')
+    hits = sorted({m['name'] for m in master for e in major if visual_dist(e['hex'], m['hex']) <= COLOR_MATCH_MAX})
     print(f"\n當命定色是以下 {len(hits)} 種之一時，這套穿搭會列入首頁候選（每天最多顯示 5 張，色差小的優先）：" + ('、'.join(hits) if hits else '（沒有，只會在完全沒有其他穿搭符合時才出現）'))
 
 # ---------------------------------------------------------------- 指令
