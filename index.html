@@ -367,6 +367,49 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
   }
   return matches.slice(0, n);
 }
+// 首頁每日穿搭：先放「含今日命定色」的穿搭，再用「含宜用色」的穿搭補滿。
+// 宜用色以五行判斷：穿搭色票對應的色庫顏色（near）屬於今日「宜」的五行就算；
+// 若一套穿搭裡屬於「忌」五行的顏色比「宜」的還多，就不推。宜用穿搭每天依日期輪替。
+const HOME_LOOK_LIMIT = 8;
+function findDailyLooks(rec, rotateKey, limit){
+  const n = limit || HOME_LOOK_LIMIT;
+  const wearEls = rec.wearList.map(w => w.el);
+  const avoidEls = rec.avoidList.map(a => a.el);
+  const elOf = k => (nearestColorInfo(k) || {}).element;
+  // 只要穿搭裡有任何一個顏色屬於今日「忌」的五行，就整套不推（含命定色的也一樣）
+  const hasAvoid = look => look.colors.some(k => avoidEls.includes(elOf(k)));
+  const mainMatches = findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
+    .filter(m => !m.fallback && !hasAvoid(m.look))
+    .slice(0, 5);
+  const seen = new Set(mainMatches.map(m => m.look.id));
+  const wearMatches = LOOK_CARDS
+    .filter(look => !seen.has(look.id) && !hasAvoid(look))
+    .map(look => {
+      const els = look.colors.map(elOf);
+      const good = els.filter(e => wearEls.includes(e)).length;
+      const bad = 0;
+      if (!good) return null;
+      // 代表色：依「宜」清單順序（命定五行優先）找穿搭裡第一個符合的顏色
+      const key = wearEls.map(e => look.colors.find(k => elOf(k) === e)).find(Boolean);
+      const b = BRAND_PALETTE[key];
+      const w = rec.wearList.find(x => x.el === elOf(key));
+      return { look, dist: COLOR_MATCH_MAX, tier: 'wear', score: good - bad, h: hashString(rotateKey + '|w|' + look.id),
+               colorRef: { id: key, name: b.zh, hex: b.hex, el: w.el, tag: w.tag } };
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.score - a.score || a.h - b.h);
+  const out = mainMatches.concat(wearMatches).slice(0, n);
+  if (out.length) return out;
+  // 兩種都沒有時，退回「氣色最接近的一組」，但同樣不選含忌色的穿搭
+  let best = null, bestDist = Infinity;
+  LOOK_CARDS.filter(l => !hasAvoid(l)).forEach(look => {
+    const d = Math.min(...look.colors.map(k => deltaE(BRAND_PALETTE[k].hex, rec.main.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
+    if (d < bestDist) { bestDist = d; best = look; }
+  });
+  return best ? [{ look: best, dist: bestDist, tier: 'main', fallback: true,
+                   colorRef: { id: rec.main.id, name: rec.main.name, hex: rec.main.hex } }] : [];
+}
+
 function hashString(s){
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -1700,7 +1743,7 @@ function renderHome(){
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
   // 只用今日命定色去配穿搭圖卡，不再混入搭配色，卡片數量會比之前少、也更聚焦在今天真正推薦的顏色上。
-  const lookMatches = findLookMatches(rec.main, [], 5, viewDate.toDateString());
+  const lookMatches = findDailyLooks(rec, viewDate.toDateString());
 
   // Check-ins only ever get written for the real today — previewing tomorrow/day-after must never
   // log a future date as "visited". Streak still reads the real log either way, so the badge stays
@@ -1824,13 +1867,16 @@ function renderHome(){
         </button>
       `).join('')}
     </div>
-    ` : ''}
+    ` : `
+    <p class="text-[11px] text-charcoal/45 mb-3">今日穿搭靈感 · 今天圖鑑裡的穿搭都含有忌色，先不推薦，照上方「宜」的顏色搭配就好。</p>
+    `}
 
     <p class="font-mast text-[12.5px] text-center italic text-charcoal/50 leading-snug mb-1 px-3 line-clamp-2">"${rec.quote}"</p>
   </div>`;
 }
 
 function lookCaption(m){
+  if (m.tier === 'wear') return `含宜用色・${m.colorRef.name}`;
   const tierLabel = m.tier === 'main' ? '命定色' : '搭配色';
   const closeEnough = m.dist <= COLOR_MATCH_MAX;
   if (m.fallback || !closeEnough) return `氣色最接近的一組`;
