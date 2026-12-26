@@ -1680,26 +1680,24 @@ function renderHome(){
 
   return `
   <div class="px-5 pt-7">
-    <div class="flex items-center justify-between mb-2.5">
-      <div>
+    <div class="flex items-start justify-between gap-2 mb-2.5">
+      <div class="min-w-0">
         <p class="tracking-[0.3em] text-[10px] text-charcoal/40">DAILY COLOR</p>
         <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(viewDate)}</p>
+        ${renderWeatherChip()}
       </div>
-      <div class="flex items-center gap-2 flex-none">
-        ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2.5 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
-        <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 pl-2.5 pr-3 rounded-full bg-paper border border-line flex items-center gap-1 justify-center flex-none">
-          <i data-lucide="download" style="width:14px;height:14px"></i>
-          <span class="text-[11px] font-medium">下載圖卡</span>
+      <div class="flex items-center gap-1.5 flex-none">
+        ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
+        <button data-open-profiles title="切換身分（我與親友的紀錄）" class="tap-scale h-9 pl-2.5 pr-2 rounded-full bg-white border border-line flex items-center gap-1 max-w-[104px]">
+          <i data-lucide="user-round" style="width:13px;height:13px" class="text-charcoal/45 flex-none"></i>
+          <span class="text-[11.5px] font-semibold truncate">${p.name || '我'}</span>
+          <i data-lucide="chevron-down" style="width:12px;height:12px" class="text-accent flex-none"></i>
+        </button>
+        <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 w-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
+          <i data-lucide="download" style="width:15px;height:15px"></i>
         </button>
       </div>
     </div>
-
-    <button data-open-profiles title="切換到其他已儲存的紀錄" class="tap-scale w-full mb-3 h-10 pl-3 pr-2.5 rounded-full bg-white border border-line flex items-center gap-1.5">
-      <i data-lucide="user-round" style="width:14px;height:14px" class="text-charcoal/45 flex-none"></i>
-      <span class="text-[12px] text-charcoal/50 flex-none">正在看</span>
-      <span class="text-[12.5px] font-semibold truncate">${p.name || '我'}</span>
-      <span class="ml-auto text-[11px] text-accent flex items-center gap-0.5 flex-none">切換<i data-lucide="chevron-down" style="width:12px;height:12px"></i></span>
-    </button>
 
     ${p.seasonPending ? renderSeasonReminder() : ''}
 
@@ -1715,22 +1713,21 @@ function renderHome(){
       `).join('')}
     </div>
 
-    ${isToday ? renderWeatherChip() : `
-    <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
+    ${isToday ? '' : `
+    <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2">
       <i data-lucide="${offset < 0 ? 'history' : 'info'}" style="width:11px;height:11px" class="flex-none"></i>
       <span>${offset < 0 ? `這是${dayWord}的穿搭建議紀錄` : '先讓你預覽，實際穿搭厚薄請依當天天氣調整'}</span>
     </div>`}
 
-    <div id="hero-card" class="rounded-[22px] p-4 mb-3 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
-      <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.25) 100%)"></div>
-      <div class="relative z-10">
-        <div class="flex items-center justify-between mb-2">
-          <span class="text-[10px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">${isToday ? '今日' : dayWord}命定色</span>
-          ${elementBadgeSolid(rec.main.element)}
-        </div>
-        <p class="text-[11.5px] mb-0.5" style="color:${textOn(rec.main.hex)}; opacity:0.85">${p.name ? p.name+'，' : ''}${isToday ? '今天' : dayWord}最適合你的顏色</p>
-        <p class="font-mast text-[34px] font-semibold leading-[1.05]" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
-        <p class="text-[12px] mt-1" style="color:${textOn(rec.main.hex)}; opacity:0.85">${rec.main.pantone} · ${rec.main.hex}</p>
+    <div id="hero-card" class="rounded-[18px] px-4 py-3 mb-2.5 shadow-card relative overflow-hidden flex items-center gap-3" style="background:${rec.main.hex}">
+      <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 100%)"></div>
+      <div class="relative z-10 flex-1 min-w-0">
+        <p class="text-[10.5px] tracking-wide" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}命定色${p.name ? ' · '+p.name : ''}</p>
+        <p class="font-mast text-[24px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
+      </div>
+      <div class="relative z-10 flex flex-col items-end gap-1 flex-none">
+        ${elementBadgeSolid(rec.main.element)}
+        <span class="text-[10px]" style="color:${textOn(rec.main.hex)}; opacity:0.8">${rec.main.hex}</span>
       </div>
     </div>
 
@@ -1800,23 +1797,24 @@ function lookCaption(m){
 
 function renderWeatherChip(){
   const w = state.weather;
+  // 精簡版，放在首頁頂端日期下方
   if (w.status === 'idle' || w.status === 'loading') {
-    return `<div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
-      <i data-lucide="loader-2" class="animate-spin" style="width:11px;height:11px"></i> 正在定位你所在地的天氣…
-    </div>`;
+    return `<span class="flex items-center gap-1 text-[10.5px] text-charcoal/40 mt-0.5">
+      <i data-lucide="loader-2" class="animate-spin" style="width:10px;height:10px"></i> 定位天氣中…
+    </span>`;
   }
   if (w.status === 'live') {
     const wm = WARMTH_META[w.warmth];
-    return `<div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/50 mb-2.5">
-      <i data-lucide="map-pin" style="width:11px;height:11px"></i>
-      <span>${w.locationLabel ? w.locationLabel+' · ' : ''}${w.tempC}°C · ${wm.label}</span>
-    </div>`;
+    return `<span class="flex items-center gap-1 text-[10.5px] text-charcoal/55 mt-0.5 min-w-0">
+      <i data-lucide="map-pin" style="width:10px;height:10px" class="flex-none"></i>
+      <span class="truncate">${w.locationLabel ? w.locationLabel+' · ' : ''}${w.tempC}°C · ${wm.label}</span>
+    </span>`;
   }
   // fallback / denied — invite a retry
   const wm = WARMTH_META[w.warmth];
-  return `<button id="btn-retry-weather" class="tap-scale flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
-    <i data-lucide="refresh-cw" style="width:11px;height:11px"></i>
-    <span>依月份估計氣溫：${wm.label}（點此改用目前位置定位）</span>
+  return `<button id="btn-retry-weather" title="點此改用目前位置定位" class="tap-scale flex items-center gap-1 text-[10.5px] text-charcoal/40 mt-0.5">
+    <i data-lucide="refresh-cw" style="width:10px;height:10px"></i>
+    <span>約${wm.label}（點此定位）</span>
   </button>`;
 }
 
