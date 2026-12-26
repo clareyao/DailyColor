@@ -419,34 +419,6 @@ const QUIZ = [
     { label:'純色鮮明款', value:'clear' }, { label:'帶灰調的低調款', value:'muted' } ] },
 ];
 
-const RELATION_THEME = {
-  same: {
-    title:'比肩旺日 · 自信展現',
-    desc:'今天與你本命同氣連枝，氣場加倍穩定。適合展現真實自我、談判與自我表達，穿上你的本命色更顯存在感。',
-    mood:'穩定・自信・存在感UP', icon:'user-check',
-  },
-  todayGeneratesMe: {
-    title:'印星護體 · 貴人加持',
-    desc:'今日的能量正在滋養你，像是有長輩貴人默默庇護。適合處理需要學習、支持與合作的事務，穿上代表色接住這股好運。',
-    mood:'安心・受助・學習運佳', icon:'shield-check',
-  },
-  iGenerateToday: {
-    title:'食傷生輝 · 才華洋溢',
-    desc:'今日是你全力輸出創意與魅力的日子，很適合展現才華、社交發表或自我表達。穿上代表色能放大你的個人魅力值。',
-    mood:'表現力・創意・社交運旺', icon:'sparkles',
-  },
-  todayOvercomesMe: {
-    title:'官殺攻身 · 謹慎應對日',
-    desc:'今日能量對你稍有挑戰，行事宜保守穩健。建議穿上能滋養本命的守護色來化解壓力，避開與你正面衝突的顏色。',
-    mood:'謹慎・沉穩・以柔克剛', icon:'shield-alert',
-  },
-  iOvercomeToday: {
-    title:'財星入命 · 財運亨通',
-    desc:'今日五行正是你能掌控的能量，象徵財富與資源的到來。穿上代表色有助於把握機會、談成合作、財運亨通。',
-    mood:'開運・機會・財運旺', icon:'gem',
-  },
-};
-
 const DAILY_QUOTES = [
   '顏色是穿在身上的心情，也是說給世界聽的悄悄話。',
   '找到屬於今天的色彩，就是找到今天最順的氣場。',
@@ -472,6 +444,8 @@ const state = {
   detailColor: null,
   detailLook: null,
   showShareSheet: false,
+  showProfileSheet: false, // 切換／管理已儲存的紀錄
+  editingProfileId: null,  // 修改既有紀錄時記住是哪一筆，完成後覆寫而不是新增
   shareCard: { status:'idle', dataUrl:null, blob:null }, // status: idle|generating|ready|error
   homePreviewOffset: 0, // 0-6 = days from today — Home screen's 未來一週 week-strip selection
   lookbookShowAll: false, // 穿搭圖鑑 defaults to a small daily-rotating featured set, not all 24 at once
@@ -575,34 +549,180 @@ function getFullBaziInfo(date, hour){
     const m = lunar.getMonthInChinese ? lunar.getMonthInChinese() : '';
     const d = lunar.getDayInChinese ? lunar.getDayInChinese() : '';
     info.lunarStr = `${y}年 ${m}月${d}`;
-    info.zodiac = lunar.getYearShengXiao ? lunar.getYearShengXiao() : '—';
+    info.zodiac = ZHI_ANIMAL[ec.getYearZhi?.()] || (lunar.getYearShengXiao ? lunar.getYearShengXiao() : '—'); // 立春換年
   } catch(e){ console.warn(e); }
   return info;
 }
 
-function getElementRelation(dayMasterEl, todayEl){
-  if (todayEl === dayMasterEl) return 'same';
-  if (GENERATES[todayEl] === dayMasterEl) return 'todayGeneratesMe';
-  if (GENERATES[dayMasterEl] === todayEl) return 'iGenerateToday';
-  if (OVERCOMES[todayEl] === dayMasterEl) return 'todayOvercomesMe';
-  if (OVERCOMES[dayMasterEl] === todayEl) return 'iOvercomeToday';
-  return 'same';
-}
-
-function getRecommendedElement(relation, dayMasterEl, todayEl){
-  switch(relation){
-    case 'same': return dayMasterEl;
-    case 'todayGeneratesMe': return todayEl;
-    case 'iGenerateToday': return todayEl;
-    case 'todayOvercomesMe': return GENERATES['木']===dayMasterEl ? dayMasterEl : reverseGenerates(dayMasterEl);
-    case 'iOvercomeToday': return todayEl;
-    default: return dayMasterEl;
-  }
-}
 function reverseGenerates(el){
   for (const k in GENERATES) if (GENERATES[k] === el) return k;
   return el;
 }
+
+/* ------------------------------------------------------------
+   每日五行穿衣（專家慣例版）
+   1) 通用四級色：以「當日天干」為我，看它在年、月、日支裡的旺衰，
+      再依季節寒暖調候，排出 大吉 / 次吉 / 催財或平穩 / 慎用。
+   2) 生肖梯隊：使用者生肖（年支，立春換年）對當日地支的
+      六合、三合、沖、刑、害、破、自刑、伏吟，決定個人主色與忌色。
+   ------------------------------------------------------------ */
+const ZHI_LIST = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const GAN_LIST = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const ZHI_ANIMAL = { '子':'鼠','丑':'牛','寅':'虎','卯':'兔','辰':'龍','巳':'蛇','午':'馬','未':'羊','申':'猴','酉':'雞','戌':'狗','亥':'豬' };
+const ZHI_ELEMENT = { '子':'水','丑':'土','寅':'木','卯':'木','辰':'土','巳':'火','午':'火','未':'土','申':'金','酉':'金','戌':'土','亥':'水' };
+const LIU_HE   = ['子丑','寅亥','卯戌','辰酉','巳申','午未'];
+const SAN_HE   = ['申子辰','亥卯未','寅午戌','巳酉丑'];
+const XING     = ['寅巳','巳申','申寅','丑戌','戌未','未丑','子卯','卯子']; // A 刑 B
+const ZI_XING  = ['辰','午','酉','亥'];
+const HAI      = ['子未','丑午','寅巳','卯辰','申亥','酉戌'];
+const PO       = ['子酉','卯午','辰丑','未戌','寅亥','巳申'];
+const SHA_DIRECTION = { '申':'南','子':'南','辰':'南','寅':'北','午':'北','戌':'北','亥':'西','卯':'西','未':'西','巳':'東','酉':'東','丑':'東' };
+const ELEMENT_COLOR_WORDS = { '木':'綠、青', '火':'紅、紫、粉', '土':'黃、棕、米', '金':'白、金、銀', '水':'黑、深藍' };
+
+function pairIn(list, a, b){ return list.includes(a+b) || list.includes(b+a); }
+
+// 取某天（以中午計）的年、月、日柱。lunar-javascript 失效時退回推算日柱與近似月支。
+function getDayPillars(date){
+  const out = { yearGan:null, yearZhi:null, monthGan:null, monthZhi:null, dayGan:null, dayZhi:null };
+  try {
+    if (typeof Solar !== 'undefined') {
+      const ec = Solar.fromYmdHms(date.getFullYear(), date.getMonth()+1, date.getDate(), 12, 0, 0).getLunar().getEightChar();
+      Object.assign(out, { yearGan:ec.getYearGan(), yearZhi:ec.getYearZhi(), monthGan:ec.getMonthGan(),
+        monthZhi:ec.getMonthZhi(), dayGan:ec.getDayGan(), dayZhi:ec.getDayZhi() });
+      return out;
+    }
+  } catch(e){ console.warn('pillar error', e); }
+  const base = Date.UTC(1900,0,31); // 1900-01-31 = 甲辰日
+  const diff = Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()) - base) / 86400000);
+  out.dayGan = GAN_LIST[((diff % 10) + 10) % 10];
+  out.dayZhi = ZHI_LIST[(((diff + 4) % 12) + 12) % 12];
+  const m = date.getMonth() + (date.getDate() >= 6 ? 1 : 0); // 節氣約在每月 6 日前後；1 月小寒後=丑
+  out.monthZhi = ZHI_LIST[m % 12];
+  return out;
+}
+
+// 使用者生肖（年支）：八字以立春換年，不是農曆新年。
+function getBirthZodiacZhi(birthDate){
+  try {
+    if (typeof Solar !== 'undefined') return Solar.fromDate(birthDate).getLunar().getEightChar().getYearZhi();
+  } catch(e){}
+  const y = birthDate.getFullYear() - ((birthDate.getMonth() === 0 || (birthDate.getMonth() === 1 && birthDate.getDate() < 4)) ? 1 : 0);
+  return ZHI_LIST[(((y - 4) % 12) + 12) % 12];
+}
+function getProfileZodiacZhi(profile){
+  if (!profile.zodiacZhi) profile.zodiacZhi = getBirthZodiacZhi(profile.birthDate);
+  return profile.zodiacZhi;
+}
+
+// 當日天干旺衰分數：生扶 +，剋洩耗 −；月支（月令）權重 ×3。
+function dayStemStrength(p){
+  const E = GAN_ELEMENT[p.dayGan];
+  const support = el => !el ? 0 : (el === E || GENERATES[el] === E ? 1 : -1);
+  return support(GAN_ELEMENT[p.yearGan]) + support(GAN_ELEMENT[p.monthGan])
+       + support(ZHI_ELEMENT[p.yearZhi]) + 3 * support(ZHI_ELEMENT[p.monthZhi])
+       + support(ZHI_ELEMENT[p.dayZhi]);
+}
+
+// 通用四級色
+function computeDayTiers(p){
+  const E = GAN_ELEMENT[p.dayGan];
+  const s = dayStemStrength(p);
+  const cold = ['亥','子','丑'].includes(p.monthZhi);
+  const hot  = ['巳','午','未'].includes(p.monthZhi);
+  const stemName = p.dayGan + E;
+  let best, second, third, thirdLabel = '平穩色', avoid, reason, mode;
+  const pickDrain = (cands) => cands.find(c => GENERATES[E] === c) || cands.find(c => OVERCOMES[E] === c) || cands[0] || E;
+
+  // 調候模式：先取暖（或潤）局的五行，其餘從「不剋日干、不在忌色內」的五行裡挑。
+  const seasonalPick = (bestEl, avoidEls, order) => {
+    const pool = order.filter(c => c !== bestEl && !avoidEls.includes(c) && OVERCOMES[c] !== E);
+    const sec = pickDrain(pool);
+    const thd = pool.find(c => c !== sec) || order.find(c => c !== bestEl && c !== sec && !avoidEls.includes(c)) || E;
+    return [sec, thd];
+  };
+
+  if (cold && s >= 0 && E !== '火') {
+    mode = 'warm';
+    best = '火';
+    avoid = E === '土' ? ['水','木'] : ['水','金'];
+    [second, third] = seasonalPick(best, avoid, ['木','土','金']);
+    reason = `冬月寒水當令，${stemName}不缺生扶，先取火暖局調候`;
+  } else if (hot && s >= 0 && E !== '水') {
+    mode = 'cool';
+    best = '水';
+    avoid = E === '金' ? ['火','土'] : ['火','木'];
+    [second, third] = seasonalPick(best, avoid, ['金','土','木']);
+    reason = `夏月火炎土燥，${stemName}氣勢偏旺，先取水潤局調候`;
+  } else if (s < 0) {
+    mode = 'weak';
+    const guan = REVERSE_OVERCOMES[E];   // 官殺：剋身的壓力
+    best = reverseGenerates(E);          // 印：生扶貴人、化殺
+    second = E;                          // 比劫：同頻人脈
+    avoid = [guan];
+    if (ZHI_ELEMENT[p.dayZhi] === guan || ZHI_ELEMENT[p.monthZhi] === guan) {
+      // 官殺坐日支或月令：財會生殺，改用食傷制殺，並一併忌財
+      third = GENERATES[E];
+      thirdLabel = '制煞色';
+      avoid.push(OVERCOMES[E]);
+      reason = `${stemName}在${p.monthZhi}月偏弱，${p.dayZhi}中${guan}氣剋身，取${best}化殺、${third}制煞，忌${avoid.join('')}`;
+    } else {
+      third = OVERCOMES[E];              // 財：務實催財
+      thirdLabel = '催財色';
+      reason = `${stemName}在${p.monthZhi}月偏弱，取${best}生扶通關，忌${guan}剋身`;
+    }
+  } else {
+    mode = 'strong';
+    best = GENERATES[E];                 // 食傷：洩秀
+    second = OVERCOMES[E];               // 財
+    third = REVERSE_OVERCOMES[E];        // 官：約束
+    avoid = [reverseGenerates(E), E];    // 印比：再添旺氣
+    reason = `${stemName}在${p.monthZhi}月偏旺，取${best}洩秀、${second}生財，忌再添${avoid.join('')}`;
+  }
+  avoid = avoid.filter(a => a !== best && a !== second && a !== third);
+  return {
+    mode, strength: s, reason,
+    tiers: [
+      { key:'best',   label:'大吉色', el:best },
+      { key:'second', label:'次吉色', el:second },
+      { key:'third',  label:thirdLabel, el:third },
+    ],
+    avoid,
+  };
+}
+
+// 生肖 × 當日地支
+function zodiacRelation(Z, D){
+  if (!Z || !D) return { type:'none', label:'' };
+  const zi = ZHI_LIST.indexOf(Z), di = ZHI_LIST.indexOf(D);
+  if (Math.abs(zi - di) === 6) return { type:'chong', label:`${Z}${D}相沖` };
+  if (Z === D) return ZI_XING.includes(Z) ? { type:'zixing', label:`${Z}${D}自刑` } : { type:'fuyin', label:`值日伏吟` };
+  if (pairIn(LIU_HE, Z, D)) return { type:'liuhe', label:`${Z}${D}六合` };
+  if (SAN_HE.some(g => g.includes(Z) && g.includes(D))) return { type:'sanhe', label:`${Z}${D}三合` };
+  if (XING.includes(Z+D) || XING.includes(D+Z)) return { type:'xing', label:`${Z}${D}相刑` };
+  if (pairIn(HAI, Z, D)) return { type:'hai', label:`${Z}${D}相害` };
+  if (pairIn(PO, Z, D)) return { type:'po', label:`${Z}${D}相破` };
+  return { type:'none', label:'' };
+}
+const ZODIAC_GROUP = { liuhe:'lucky', sanhe:'lucky', none:'steady', chong:'caution', xing:'caution', hai:'caution', po:'caution', zixing:'caution', fuyin:'caution' };
+
+// 沖刑害破時的通關五行：讓「剋」變成「生」。
+function bridgeElement(zEl, dEl, fallback){
+  if (OVERCOMES[dEl] === zEl) return GENERATES[dEl];   // 日剋我：日 → X → 我
+  if (OVERCOMES[zEl] === dEl) return GENERATES[zEl];   // 我剋日：我 → X → 日
+  return fallback;
+}
+
+const ZODIAC_THEME = {
+  liuhe:  { title:'六合貴人日', mood:'貴人・合作・人緣佳', icon:'handshake', tip:'今天與日支相合，順勢穿大吉色，貴人運最旺。' },
+  sanhe:  { title:'三合借勢日', mood:'借勢・順遂・財勢旺', icon:'sparkles',  tip:'今天與日支三合成局，穿大吉色把好運放大。' },
+  none:   { title:'穩健蓄力日', mood:'平穩・務實・穩中求進', icon:'leaf',  tip:'今天氣場平穩，照通用色穿即可，細節點綴加分。' },
+  chong:  { title:'正沖謹慎日', mood:'謹慎・低調・避衝突', icon:'shield-alert', tip:'今天生肖逢沖，用通關色化解，避開忌色，出行避開煞方。' },
+  xing:   { title:'相刑防悶日', mood:'放慢・沉住氣・防內耗', icon:'shield-alert', tip:'今天生肖逢刑，容易憋悶或卡關，穿通關色降燥。' },
+  hai:    { title:'相害防口舌', mood:'收斂鋒芒・少說多做', icon:'message-circle-warning', tip:'今天生肖逢害，留意口舌是非，穿通關色收起鋒芒。' },
+  po:     { title:'相破防疏漏', mood:'細心・核對・守財庫', icon:'shield-alert', tip:'今天生肖逢破，容易出小差錯，穿深穩色系守住財庫。' },
+  zixing: { title:'自刑防內耗', mood:'放下執念・別鑽牛角尖', icon:'shield-alert', tip:'今天生肖逢自刑，別跟自己過不去，避開同氣忌色。' },
+  fuyin:  { title:'伏吟守成日', mood:'守成・複盤・不急躁', icon:'shield', tip:'今天與值日同支，事情易反覆，穿能破局的顏色換換心情。' },
+};
 
 function scoreColor(color, element, tone, season){
   if (color.element !== element) return -999;
@@ -670,30 +790,44 @@ function seasonColorPool(recEl, season){
   return ids.map(id => COLOR_DATABASE.find(c => c.id === id)).filter(Boolean);
 }
 
+function colorForElement(el, profile, idx){
+  const pool = seasonColorPool(el, profile.season);
+  return (pool.length ? pool[(idx || 0) % pool.length] : null)
+    || pickTopColors(el, profile.tone, profile.season, 1, [])[0]
+    || COLOR_DATABASE.find(c => c.element === el);
+}
+
 function computeDailyRecommendation(profile, dateObj){
-  const dayMasterEl = profile.dayMasterElement;
-  const todayGan = getDayGan(dateObj);
+  const pillars = getDayPillars(dateObj);
+  const todayGan = pillars.dayGan;
+  const todayZhi = pillars.dayZhi;
   const todayEl = GAN_ELEMENT[todayGan] || '木';
-  const relation = getElementRelation(dayMasterEl, todayEl);
-  const recEl = getRecommendedElement(relation, dayMasterEl, todayEl);
-  const avoidEl = REVERSE_OVERCOMES[recEl] || REVERSE_OVERCOMES[dayMasterEl];
+
+  // 1) 通用四級色（當日干支 + 月令 + 調候）
+  const day = computeDayTiers(pillars);
+  const bestEl = day.tiers[0].el;
+
+  // 2) 生肖梯隊（使用者年支 × 當日地支）
+  const Z = getProfileZodiacZhi(profile);
+  const zr = zodiacRelation(Z, todayZhi);
+  const relation = zr.type;
+  const group = ZODIAC_GROUP[relation] || 'steady';
+  const zEl = ZHI_ELEMENT[Z], dEl = ZHI_ELEMENT[todayZhi];
+
+  let recEl = bestEl;
+  if (group === 'caution') recEl = bridgeElement(zEl, dEl, bestEl);      // 沖刑害破：通關色
+  else if (OVERCOMES[recEl] === zEl) recEl = day.tiers[1].el;             // 大吉色剋生肖本氣：改次吉
+
+  let avoidEls = day.avoid.filter(e => e !== recEl);
+  if (group === 'caution' && OVERCOMES[dEl] === zEl && dEl !== recEl && !avoidEls.includes(dEl)) avoidEls = [dEl, ...avoidEls];
+  if (!avoidEls.length) avoidEls = [REVERSE_OVERCOMES[recEl]];
+  const avoidEl = avoidEls[0];
 
   const dayIndex = Math.floor(dateObj.getTime()/86400000);
   const seedBase = String(dayIndex);
 
-  // 今日命定色 comes from the element × season lookup table above. recEl alone isn't enough to
-  // keep two different 八字 apart — several different day-masters can land on the same recEl on
-  // the same day, and worse, two day-masters that share an element (e.g. 甲/乙 are both 木) always
-  // produced the exact same recEl before this. So within the recommended element+season pool, pick
-  // by the 陰陽 (yin/yang) relationship between the person's own day-master gan and today's exact
-  // gan — same 陰陽 (比肩-style, "peer energy") gets the pool's first color, different 陰陽
-  // (劫財-style, "rival energy") gets its second. This is real information from the person's actual
-  // 八字 and today's actual 干支 that the element-only relation above was discarding, so it stays
-  // grounded in BaZi rather than an arbitrary tie-break — and because today's gan alternates
-  // 陰陽 every single day, a given person's color still varies day to day exactly as before.
-  // (With only 5 possible recEl × 2 陰陽 × 4 season buckets, two people can still land on the same
-  // bucket on the same day if their day-masters are unrelated but happen to share all three — a
-  // limit of a finite color palette, not something any tie-break rule alone can fully remove.)
+  // 今日命定色：在推薦五行 × 四季色彩型的色池裡，依「本命日主與當日天干的陰陽是否相同」選第 1 或第 2 色，
+  // 讓同生肖、同色彩型的兩個人仍會因日主不同而看到不同顏色。
   const seasonPool = seasonColorPool(recEl, profile.season);
   const dmYinYang = GAN_YINYANG[profile.dayMasterGan];
   const todayYinYang = GAN_YINYANG[todayGan];
@@ -724,10 +858,28 @@ function computeDailyRecommendation(profile, dateObj){
 
   const quote = DAILY_QUOTES[((dayIndex % DAILY_QUOTES.length)+DAILY_QUOTES.length)%DAILY_QUOTES.length];
 
+  const animal = ZHI_ANIMAL[Z] || '';
+  const zt = ZODIAC_THEME[relation] || ZODIAC_THEME.none;
+  const theme = {
+    title: zr.label ? `${zr.label} · ${zt.title}` : zt.title,
+    desc: `${day.reason}。屬${animal}：${zt.tip}`,
+    mood: zt.mood,
+    icon: zt.icon,
+  };
+
+  const matrix = day.tiers.map((t, i) => ({ ...t, words: ELEMENT_COLOR_WORDS[t.el], color: colorForElement(t.el, profile, 0) }));
+  const avoidTier = { label:'慎用色', els: day.avoid, words: day.avoid.map(e => ELEMENT_COLOR_WORDS[e]).join('、') };
+  const chongZhi = ZHI_LIST[(ZHI_LIST.indexOf(todayZhi) + 6) % 12];
+
   return {
-    todayGan, todayEl, relation, recEl, avoidEl,
-    main, avoid, quote,
-    theme: RELATION_THEME[relation],
+    todayGan, todayZhi, todayEl, relation, recEl, avoidEl, avoidEls,
+    main, avoid, quote, theme,
+    dayGZ: todayGan + todayZhi,
+    dayAnimal: ZHI_ANIMAL[todayZhi],
+    chongAnimal: ZHI_ANIMAL[chongZhi],
+    shaDir: SHA_DIRECTION[todayZhi],
+    zodiacZhi: Z, zodiacAnimal: animal, zodiacLabel: zr.label, group,
+    dayReason: day.reason, dayMode: day.mode, matrix, avoidTier,
   };
 }
 
@@ -857,6 +1009,7 @@ function renderOnboarding(){
 }
 
 function renderOB_Welcome(){
+  const saved = loadProfileStore().list;
   return `
   <div class="screen-enter min-h-screen flex flex-col justify-between px-8 py-14">
     <div></div>
@@ -873,10 +1026,18 @@ function renderOB_Welcome(){
       <p class="text-[13px] text-charcoal/55 leading-relaxed">四季色彩 × 每日五行氣場<br/>穿搭指南</p>
     </div>
     <div>
+      ${saved.length ? `
+      <p class="text-[11px] tracking-wide text-charcoal/45 mb-2">已儲存的紀錄 · 點一下直接看今日穿搭</p>
+      <div class="flex flex-col gap-2 mb-4 max-h-[38vh] overflow-y-auto">
+        ${saved.map(r => profileListItem(r, false)).join('')}
+      </div>
+      <button data-profile-new class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
+        <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增一位
+      </button>` : `
       <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] tracking-wide shadow-soft">
         開始測算我的命定色
       </button>
-      <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>
+      <p class="text-center text-[11px] text-charcoal/40 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>`}
     </div>
   </div>`;
 }
@@ -890,36 +1051,33 @@ function renderOB_Intro(){
     <h2 class="font-serif text-2xl font-semibold mt-4 mb-1">這個網站幫你<br/>做三件事</h2>
     <p class="text-[13px] text-charcoal/50 mb-8 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
 
-    <div class="grid grid-cols-3 gap-2 mb-8">
-      <div class="flex flex-col items-center text-center">
-        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="sparkle" style="width:26px;height:26px" class="text-accent"></i></span>
-        <p class="text-[12.5px] font-serif font-semibold leading-snug">今日<br/>命定色</p>
-      </div>
-      <div class="flex flex-col items-center text-center">
-        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="shirt" style="width:26px;height:26px" class="text-accent"></i></span>
-        <p class="text-[12.5px] font-serif font-semibold leading-snug">穿搭<br/>圖鑑配對</p>
-      </div>
-      <div class="flex flex-col items-center text-center">
-        <span class="w-16 h-16 rounded-full bg-accentSoft flex items-center justify-center mb-3"><i data-lucide="download" style="width:26px;height:26px" class="text-accent"></i></span>
-        <p class="text-[12.5px] font-serif font-semibold leading-snug">下載<br/>分享圖卡</p>
-      </div>
-    </div>
+    <ol class="mb-7 select-none" aria-label="網站功能說明">
+      ${[
+        ['今日命定色', '依當日干支、沖煞與你的生肖，算出今天的開運色與忌色'],
+        ['穿搭圖鑑配對', '從手繪穿搭裡挑出符合今天顏色與天氣的示範'],
+        ['下載分享圖卡', '把今天的顏色存成一張圖，分享給朋友'],
+      ].map(([t, d], i) => `
+      <li class="flex items-start gap-3 py-2.5 ${i ? 'border-t border-line/70' : ''}">
+        <span class="font-mast text-[20px] leading-none text-accent/70 w-5 flex-none pt-0.5">${i+1}</span>
+        <div>
+          <p class="text-[13.5px] font-serif font-semibold leading-snug">${t}</p>
+          <p class="text-[11.5px] text-charcoal/50 leading-snug mt-0.5">${d}</p>
+        </div>
+      </li>`).join('')}
+    </ol>
 
-    <p class="text-[10.5px] tracking-wide text-charcoal/40 mb-2">四種類型，各自有最顯色的幸運穿搭 →</p>
-    <div class="flex gap-2.5 overflow-x-auto pb-1 mb-8 -mx-7 px-7">
+    <p class="text-[10.5px] tracking-wide text-charcoal/40 mb-2">示意：四種色彩型的代表穿搭</p>
+    <div class="grid grid-cols-4 gap-2 mb-8 select-none pointer-events-none" aria-hidden="true">
       ${seasonKeys.map(key => {
         const m = SEASON_META[key];
         const look = bestLookForSeason(key);
         return `
-        <div class="flex-none w-[112px] rounded-2xl border border-line bg-white overflow-hidden text-left">
-          <div class="look-frame w-full aspect-[640/1244] relative">
-            <img src="${look.img}" loading="lazy" />
+        <figure class="m-0 text-center">
+          <div class="look-frame w-full aspect-[640/1244] rounded-lg overflow-hidden opacity-90">
+            <img src="${look.img}" loading="lazy" alt="" draggable="false" />
           </div>
-          <div class="px-2 py-1.5">
-            <p class="text-[11px] font-serif font-semibold">${m.emoji} ${m.label}</p>
-            <p class="text-[9px] text-charcoal/45 leading-snug line-clamp-2 mt-0.5">${m.desc}</p>
-          </div>
-        </div>`;
+          <figcaption class="text-[10px] text-charcoal/45 mt-1">${m.label}</figcaption>
+        </figure>`;
       }).join('')}
     </div>
 
@@ -1330,7 +1488,7 @@ function renderOB_Result(){
       </div>
     </div>
 
-    <p class="text-[12px] text-charcoal/45 mb-8 leading-relaxed">往後每天，我們會根據你的本命五行<br/>與當日天干能量，為你挑出命定穿搭色</p>
+    <p class="text-[12px] text-charcoal/45 mb-8 leading-relaxed">往後每天，我們會根據當日干支、沖煞<br/>與你的生肖（屬${ZHI_ANIMAL[p.zodiacZhi] || ''}），為你挑出命定穿搭色<br/>這筆資料已自動儲存，下次打開就不用再輸入</p>
 
     <div class="flex-1"></div>
     <button id="btn-enter-app" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] shadow-soft">
@@ -1396,6 +1554,10 @@ function renderHome(){
         <p class="text-[11.5px] text-charcoal/55 mt-0.5">${fmtDate(viewDate)}</p>
       </div>
       <div class="flex items-center gap-2 flex-none">
+        <button data-open-profiles title="切換或新增紀錄" class="tap-scale h-9 pl-3 pr-2 rounded-full bg-paper border border-line flex items-center gap-0.5 max-w-[110px]">
+          <span class="text-[11px] font-medium truncate">${p.name || '我'}</span>
+          <i data-lucide="chevrons-up-down" style="width:13px;height:13px" class="text-charcoal/45 flex-none"></i>
+        </button>
         ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2.5 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
         <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 pl-2.5 pr-3 rounded-full bg-paper border border-line flex items-center gap-1 justify-center flex-none">
           <i data-lucide="download" style="width:14px;height:14px"></i>
@@ -1438,17 +1600,32 @@ function renderHome(){
       <div class="flex items-center gap-1.5 mb-1">
         <i data-lucide="${rec.theme.icon}" style="width:14px;height:14px" class="flex-none"></i>
         <p class="font-serif text-[13px] font-semibold truncate">${rec.theme.title}</p>
-        <span class="ml-auto text-[10px] text-charcoal/40 flex-none">${p.dayMasterGan}${p.dayMasterElement}→${rec.todayGan}${rec.todayEl}</span>
+        <span class="ml-auto text-[10px] text-charcoal/40 flex-none">屬${rec.zodiacAnimal}</span>
       </div>
-      <p class="text-[11px] text-charcoal/60 leading-snug line-clamp-2 mb-2.5">${rec.theme.desc}</p>
+      <p class="text-[10.5px] text-charcoal/45 mb-1">${rec.dayGZ}${rec.dayAnimal}日 · 沖${rec.chongAnimal}煞${rec.shaDir}</p>
+      <p class="text-[11px] text-charcoal/60 leading-snug mb-2.5">${rec.theme.desc}</p>
       ${rec.avoid ? `
-      <div class="divider-dash w-full mb-2.5"></div>
-      <div class="flex items-center gap-1 flex-none" title="今日忌諱色，建議今天盡量避開這個顏色">
+      <div class="flex items-center gap-1 flex-none mb-2.5" title="依你的生肖，今天盡量避開這個顏色">
         <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35 flex-none"></i>
-        <span class="text-[10px] text-charcoal/40 flex-none">忌諱</span>
+        <span class="text-[10px] text-charcoal/40 flex-none">你今天忌</span>
         <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
-        <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}</span>
+        <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}（${rec.avoidEls.map(e => ELEMENT_COLOR_WORDS[e]).join('、')}）</span>
       </div>` : ''}
+      <div class="divider-dash w-full mb-2"></div>
+      <p class="text-[10px] tracking-wide text-charcoal/40 mb-1.5">今日通用五行穿衣（所有生肖）</p>
+      <div class="grid grid-cols-2 gap-1.5">
+        ${rec.matrix.map(t => `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-4 h-4 rounded-full flex-none" style="background:${t.color.hex}; border:1px solid rgba(0,0,0,0.08)"></span>
+          <span class="text-[10.5px] font-medium flex-none">${t.label}</span>
+          <span class="text-[10px] text-charcoal/50 truncate">${t.el}｜${t.words}</span>
+        </div>`).join('')}
+        <div class="flex items-center gap-1.5 min-w-0">
+          <i data-lucide="ban" style="width:14px;height:14px" class="text-charcoal/40 flex-none"></i>
+          <span class="text-[10.5px] font-medium flex-none">${rec.avoidTier.label}</span>
+          <span class="text-[10px] text-charcoal/50 truncate">${rec.avoidTier.els.join('')}｜${rec.avoidTier.words}</span>
+        </div>
+      </div>
     </div>
 
     ${lookMatches.length ? `
@@ -1739,7 +1916,8 @@ function renderProfile(){
       <button id="btn-retake-photo" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">拍照重新估算</button>
     </div>
     <div class="flex gap-3 mb-10">
-      <button id="btn-edit-birthdate" class="tap-scale w-full border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
+      <button id="btn-edit-birthdate" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">修改生日資料</button>
+      <button data-open-profiles class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">切換／新增紀錄</button>
     </div>
   </div>`;
 }
@@ -1829,6 +2007,27 @@ function renderModal(){
     document.getElementById('modal-backdrop').addEventListener('click', (e) => {
       if (e.target.id === 'modal-backdrop') { state.detailColor = null; renderModal(); }
     });
+  } else if (state.showProfileSheet) {
+    const store = loadProfileStore();
+    root.innerHTML = `
+      <div id="profiles-backdrop" class="fixed inset-0 modal-backdrop z-40 flex items-end justify-center">
+        <div class="sheet-enter w-full max-w-[430px] bg-cream rounded-t-[28px] p-6 pb-9 max-h-[80vh] overflow-y-auto">
+          <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-4"></div>
+          <h3 class="font-serif text-lg font-semibold mb-1">已儲存的紀錄</h3>
+          <p class="text-[11.5px] text-charcoal/45 mb-4">點選即可切換，看那個人的今日穿搭建議。資料只存在這台裝置上。</p>
+          <div class="flex flex-col gap-2 mb-4">
+            ${store.list.map(r => profileListItem(r, r.id === state.profile?.id)).join('')}
+          </div>
+          <button data-profile-new class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
+            <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增一位
+          </button>
+        </div>
+      </div>`;
+    refreshIcons();
+    bindProfileListEvents(root);
+    document.getElementById('profiles-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'profiles-backdrop') { state.showProfileSheet = false; renderModal(); }
+    });
   } else if (state.showShareSheet) {
     const sc = state.shareCard;
     root.innerHTML = `
@@ -1916,7 +2115,7 @@ function buildShareCardNode(rec, profile, dateObj, look){
           </div>
           <div style="padding:22px 30px 34px;">
             <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
-            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · ${profile.dayMasterGan}${profile.dayMasterElement}日主${look ? ' · '+look.title : ''}</p>
+            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${SEASON_META[profile.season].label} · 屬${rec.zodiacAnimal} · ${rec.dayGZ}日 沖${rec.chongAnimal}${look ? ' · '+look.title : ''}</p>
           </div>
         </div>
       </div>
@@ -2029,7 +2228,7 @@ function bindEvents(){
   const app = document.getElementById('app');
 
   // Onboarding
-  app.querySelector('#btn-start')?.addEventListener('click', () => { state.onboardingStep = 'intro'; mount(); });
+  app.querySelector('#btn-start')?.addEventListener('click', () => { state.editingProfileId = null; state.onboardingStep = 'intro'; mount(); });
   app.querySelector('#btn-intro-next')?.addEventListener('click', () => { state.onboardingStep = 1; mount(); });
 
   app.querySelector('#ob-back')?.addEventListener('click', () => {
@@ -2187,25 +2386,32 @@ function bindEvents(){
   }));
 
   // Profile actions
+  // 這四個動作都是修改「目前這筆」紀錄：先把它載回表單，完成後覆寫同一筆。
+  const editCurrent = (overrides) => {
+    state.editingProfileId = state.profile.id || null;
+    state.formDraft = draftFromProfile(state.profile, overrides);
+  };
   app.querySelector('#btn-retake-quiz')?.addEventListener('click', () => {
+    editCurrent();
     state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 4; state.screen = 'onboarding'; mount();
   });
   app.querySelector('#btn-retake-photo')?.addEventListener('click', () => {
+    editCurrent();
     state.photo = { dataUrl:null, status:'idle', result:null };
     state.onboardingStep = 'photo'; state.screen = 'onboarding'; mount();
   });
   app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
-    const p = state.profile;
-    const parts = splitDateStr(p.birthdateStr);
-    state.formDraft = { name:p.name, birthdate:p.birthdateStr, birthYear:parts.y, birthMonth:parts.m, birthDay:parts.d, hourKnown:p.hourKnown, hour:p.hour||12 };
+    editCurrent();
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
   });
   app.querySelector('#btn-add-hour')?.addEventListener('click', () => {
-    const p = state.profile;
-    const parts = splitDateStr(p.birthdateStr);
-    state.formDraft = { name:p.name, birthdate:p.birthdateStr, birthYear:parts.y, birthMonth:parts.m, birthDay:parts.d, hourKnown:true, hour:12 };
+    editCurrent({ hourKnown:true, hour:12 });
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
   });
+
+  // 已儲存紀錄：歡迎頁清單、首頁／命盤頁的切換按鈕
+  bindProfileListEvents(app);
+  app.querySelectorAll('[data-open-profiles]').forEach(b => b.addEventListener('click', () => { state.showProfileSheet = true; renderModal(); }));
 
   // Bottom nav
   app.querySelectorAll('[data-nav]')?.forEach(btn => btn.addEventListener('click', () => {
@@ -2215,27 +2421,145 @@ function bindEvents(){
 
 function finalizeProfile(season, tone){
   const d = state.formDraft;
-  const birthDate = new Date(d.birthdate + 'T12:00:00');
-  const dayMasterGan = getDayGan(birthDate);
-  const dayMasterElement = GAN_ELEMENT[dayMasterGan] || '木';
-  state.profile = {
+  state.profile = buildProfile({
+    id: state.editingProfileId || ('p' + Date.now().toString(36)),
     name: d.name?.trim() || '',
     birthdateStr: d.birthdate,
-    birthDate,
     hourKnown: d.hourKnown,
     hour: d.hour,
-    dayMasterGan, dayMasterElement,
     season, tone,
-  };
+  });
+  state.editingProfileId = null;
+  upsertProfileRecord(state.profile);
   state.onboardingStep = 13;
   mount();
+}
+
+/* ============================================================
+   SAVED PROFILES（多筆紀錄，存在本機 localStorage）
+   ============================================================ */
+
+const PROFILES_STORAGE_KEY = 'dailycolor_profiles_v1';
+
+function loadProfileStore(){
+  try {
+    const s = JSON.parse(localStorage.getItem(PROFILES_STORAGE_KEY) || 'null');
+    if (s && Array.isArray(s.list)) return s;
+  } catch (e) {}
+  return { activeId:null, list:[] };
+}
+function saveProfileStore(s){
+  try { localStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+// 由儲存的基本資料重新推算命盤欄位（日主、生肖），舊版或規則更新後也會自動用最新算法。
+function buildProfile(r){
+  // 有填時辰就用該時辰（取時辰中段，避免剛好踩在交界），沒填才以中午計。
+  const birthHour = r.hourKnown ? (Number(r.hour) || 0) : 12;
+  const birthDate = new Date(`${r.birthdateStr}T${String(birthHour).padStart(2,'0')}:30:00`);
+  const dayMasterGan = getDayGan(birthDate);
+  return {
+    id: r.id,
+    name: r.name || '',
+    birthdateStr: r.birthdateStr,
+    birthDate,
+    hourKnown: !!r.hourKnown,
+    hour: r.hour,
+    zodiacZhi: getBirthZodiacZhi(birthDate),
+    dayMasterGan,
+    dayMasterElement: GAN_ELEMENT[dayMasterGan] || '木',
+    season: r.season,
+    tone: r.tone,
+  };
+}
+
+function upsertProfileRecord(p){
+  const s = loadProfileStore();
+  const rec = { id:p.id, name:p.name, birthdateStr:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour, season:p.season, tone:p.tone, savedAt:Date.now() };
+  const i = s.list.findIndex(x => x.id === p.id);
+  if (i >= 0) s.list[i] = rec; else s.list.push(rec);
+  s.activeId = p.id;
+  saveProfileStore(s);
+}
+
+function activateProfile(id){
+  const s = loadProfileStore();
+  const r = s.list.find(x => x.id === id);
+  if (!r) return;
+  s.activeId = id;
+  saveProfileStore(s);
+  state.profile = buildProfile(r);
+  state.screen = 'home';
+  state.homePreviewOffset = 0;
+  state.showProfileSheet = false;
+  mount();
+  window.scrollTo(0, 0);
+}
+
+function deleteProfileRecord(id){
+  const s = loadProfileStore();
+  s.list = s.list.filter(x => x.id !== id);
+  if (s.activeId === id) s.activeId = s.list[0]?.id || null;
+  saveProfileStore(s);
+  if (state.profile?.id === id) {
+    if (s.activeId) { activateProfile(s.activeId); return; }
+    state.profile = null; state.screen = 'onboarding'; state.onboardingStep = 0; state.showProfileSheet = false;
+  }
+  mount();
+}
+
+function draftFromProfile(p, overrides){
+  const parts = splitDateStr(p.birthdateStr);
+  return Object.assign({ name:p.name, birthdate:p.birthdateStr, birthYear:parts.y, birthMonth:parts.m, birthDay:parts.d, hourKnown:p.hourKnown, hour:p.hour ?? 12 }, overrides || {});
+}
+
+function startNewProfile(){
+  state.editingProfileId = null;
+  state.showProfileSheet = false;
+  state.formDraft = { name:'', birthdate:'', birthYear:'', birthMonth:'', birthDay:'', hourKnown:false, hour:12 };
+  state.quizAnswers = {}; state.quizIndex = 0;
+  state.photo = { dataUrl:null, status:'idle', result:null };
+  state.screen = 'onboarding';
+  state.onboardingStep = loadProfileStore().list.length ? 1 : 'intro'; // 已用過的人不必再看介紹頁
+  mount();
+}
+
+function profileListItem(r, active){
+  const zodiac = ZHI_ANIMAL[getBirthZodiacZhi(new Date(`${r.birthdateStr}T12:00:00`))] || '';
+  return `
+  <div class="flex items-center gap-2 rounded-2xl border ${active ? 'border-accent bg-accentSoft' : 'border-line bg-white'}">
+    <button data-profile-open="${r.id}" class="tap-scale flex-1 min-w-0 text-left px-4 py-3">
+      <p class="text-[14px] font-serif font-semibold truncate">${r.name || '未命名'}${active ? '<span class="text-[10px] font-sans text-accent ml-1.5">目前</span>' : ''}</p>
+      <p class="text-[11px] text-charcoal/50">${r.birthdateStr.replace(/-/g,'/')} · 屬${zodiac} · ${SEASON_META[r.season]?.label || ''}</p>
+    </button>
+    <button data-profile-delete="${r.id}" title="刪除這筆紀錄" class="tap-scale w-10 h-10 mr-1 flex items-center justify-center text-charcoal/35 flex-none">
+      <i data-lucide="trash-2" style="width:15px;height:15px"></i>
+    </button>
+  </div>`;
+}
+
+function bindProfileListEvents(root){
+  root.querySelectorAll('[data-profile-open]').forEach(b => b.addEventListener('click', () => activateProfile(b.getAttribute('data-profile-open'))));
+  root.querySelectorAll('[data-profile-delete]').forEach(b => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const id = b.getAttribute('data-profile-delete');
+    const r = loadProfileStore().list.find(x => x.id === id);
+    if (r && confirm(`確定刪除「${r.name || '未命名'}」這筆紀錄？刪除後無法復原。`)) deleteProfileRecord(id);
+  }));
+  root.querySelectorAll('[data-profile-new]').forEach(b => b.addEventListener('click', startNewProfile));
 }
 
 /* ============================================================
    INIT
    ============================================================ */
 
-document.addEventListener('DOMContentLoaded', () => { mount(); });
+document.addEventListener('DOMContentLoaded', () => {
+  // 有上次使用的紀錄就直接進首頁，不必重新輸入生日。
+  const store = loadProfileStore();
+  const last = store.list.find(x => x.id === store.activeId);
+  if (last) { state.profile = buildProfile(last); state.screen = 'home'; }
+  mount();
+});
 
 // Registers the service worker (sw.js) so the app is installable ("Add to Home Screen") and
 // keeps working / loading instantly offline. Wrapped defensively — some embedded/preview
