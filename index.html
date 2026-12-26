@@ -300,7 +300,7 @@ const COLOR_MATCH_MAX = 60; // hex-distance under this counts as "visibly contai
 // match a secondary color; within each, the closest color match leads. If nothing is close to
 // any of today's colors, we fall back to the single closest look overall so the section is
 // never empty.
-function findLookMatches(mainColor, secondaryColors, limit){
+function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
   const colorRefs = [
     { id: mainColor.id, name: mainColor.name, hex: mainColor.hex, tier: 'main' },
     ...secondaryColors.map(c => ({ id: c.id, name: c.name, hex: c.hex, tier: 'secondary' })),
@@ -328,7 +328,25 @@ function findLookMatches(mainColor, secondaryColors, limit){
   }
   const tierRank = t => t === 'main' ? 0 : 1;
   matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || a.dist - b.dist);
-  return matches.slice(0, limit || 8);
+  const n = limit || 8;
+  // 有給 rotateKey（例如日期）時：最接近的 2 張固定保留，其餘名額在「所有含今日色的穿搭」裡
+  // 依日期輪替，避免色差永遠排第 6 名之後的穿搭從來不會出現在首頁。同一天結果固定。
+  if (rotateKey && matches.length > n) {
+    const keep = matches.slice(0, 2);
+    const rest = matches.slice(2)
+      .map(m => ({ m, h: hashString(rotateKey + '|' + m.look.id) }))
+      .sort((a, b) => a.h - b.h)
+      .slice(0, n - keep.length)
+      .map(x => x.m)
+      .sort((a, b) => a.dist - b.dist);
+    return keep.concat(rest);
+  }
+  return matches.slice(0, n);
+}
+function hashString(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
 }
 
 const GAN_ELEMENT = { '甲':'木','乙':'木','丙':'火','丁':'火','戊':'土','己':'土','庚':'金','辛':'金','壬':'水','癸':'水' };
@@ -1658,7 +1676,7 @@ function renderHome(){
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
   // 只用今日命定色去配穿搭圖卡，不再混入搭配色，卡片數量會比之前少、也更聚焦在今天真正推薦的顏色上。
-  const lookMatches = findLookMatches(rec.main, [], 5);
+  const lookMatches = findLookMatches(rec.main, [], 5, viewDate.toDateString());
 
   // Check-ins only ever get written for the real today — previewing tomorrow/day-after must never
   // log a future date as "visited". Streak still reads the real log either way, so the badge stays
