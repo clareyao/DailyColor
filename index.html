@@ -46,7 +46,7 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="data/looks.js"></script>
+<script src="data/looks.js?v=20261226-36"></script>
 
 <style>
   html, body { background:#FAF8F5; }
@@ -181,7 +181,7 @@ const ELEMENT_META = {
   '水': { color:'#2E5A88', icon:'droplets', label:'水', pinyin:'Water' },
 };
 
-// BRAND_PALETTE and LOOK_CARDS now live in data/looks.js (loaded via <script src="data/looks.js"> above)
+// BRAND_PALETTE and LOOK_CARDS now live in data/looks.js (loaded via <script src="data/looks.js?v=20261226-36"> above)
 
 
 function nearestColorInfo(brandKey){
@@ -2772,8 +2772,23 @@ document.addEventListener('DOMContentLoaded', () => {
 // browsers don't expose navigator.serviceWorker at all, and a failed registration should never
 // block the app itself from working.
 if ('serviceWorker' in navigator) {
+  // 網站更新（新版 sw.js 接手）時自動重新整理一次，讓已經開著或從主畫面打開的人
+  // 馬上拿到最新的穿搭資料，不用自己手動重開。第一次安裝時（原本沒有 controller）不重整。
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloadedForUpdate = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloadedForUpdate) return;
+    reloadedForUpdate = true;
+    location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js').then(reg => reg.update()).catch(() => {});
+  });
+  // 從背景切回來（例如手機 App 一直開著）也檢查一次有沒有新版
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      navigator.serviceWorker.getRegistration().then(reg => reg && reg.update()).catch(() => {});
+    }
   });
 }
 </script>

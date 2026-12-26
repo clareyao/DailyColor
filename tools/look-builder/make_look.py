@@ -258,6 +258,16 @@ def apply_to_looks(spec, palette):
     end = txt.index('\n];', start)
     txt = txt[:end] + '\n' + card + txt[end:]
     LOOKS_JS.write_text(txt, encoding='utf-8', newline='\n')
+    bump_looks_version()
+
+def bump_looks_version():
+    """index.html 以 data/looks.js?v=... 載入穿搭資料；每次新增穿搭就換版本號，
+    讓已經開過網站、瀏覽器裡還留著舊檔的人也一定會抓到新的 looks.js。"""
+    import time
+    html = INDEX_HTML.read_text(encoding='utf-8')
+    new = re.sub(r'src="data/looks\.js(\?v=[^"]*)?"', f'src="data/looks.js?v={time.strftime("%Y%m%d%H%M%S")}"', html, count=1)
+    if new != html:
+        INDEX_HTML.write_text(new, encoding='utf-8', newline='\n')
 
 # ---------------------------------------------------------------- 報告
 def report(palette, master):
