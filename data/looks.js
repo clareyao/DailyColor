@@ -97,6 +97,11 @@ const BRAND_PALETTE = {
   Moonbeam: { en:'Moonbeam', zh:'月光白', hex:'#CDC6BD', near:'c46' },
   JetBlack: { en:'Jet Black', zh:'墨黑', hex:'#2D2C2F', near:'c16' },
   UltraViolet: { en:'Ultra Violet', zh:'紫外光', hex:'#5F4B8B', near:'c15' },
+  PoppyRed: { en:'Poppy Red', zh:'罌粟紅', hex:'#D34245', near:'c01' },
+  GossamerGreen: { en:'Gossamer Green', zh:'薄紗綠', hex:'#AFC5B6', near:'c23' },
+  Marsala: { en:'Marsala', zh:'瑪薩拉酒紅', hex:'#964F4C', near:'c02' },
+  EstateBlue: { en:'Estate Blue', zh:'莊園藍', hex:'#233658', near:'c16' },
+  BachelorButton: { en:'Bachelor Button', zh:'矢車菊藍', hex:'#4ABBD5', near:'c22' },
 };
 
 const LOOK_CARDS = [
@@ -127,4 +132,14 @@ const LOOK_CARDS = [
   { id:'look24', img:'images/look24.jpg', title:'鴿子灰針織外套 × 草木綠削肩上衣', desc:'鴿子灰針織外套配草木綠削肩上衣與香草色A字裙，異材質配色清新耐看。', colors:['Paloma','Greenery','VanillaCustard'], warmth:['cool','mild'] },
   { id:'look25', img:'images/look25.jpg', title:'帝王紫針織背心 × 墨黑燈籠裙', desc:'帝王紫V領針織背心疊穿月光白高領上衣，墨黑燈籠長裙配豹紋平底鞋，秋冬知性又有個性。', colors:['ImperialPurple','Moonbeam','JetBlack','Emperador'], warmth:['cold','cool'] },
   { id:'look26', img:'images/look26.jpg', title:'紫外光高領毛衣 × 藍莓色紗裙', desc:'紫外光高領泡泡袖毛衣搭藍莓色百褶長紗裙，黑色毛帽與厚底靴收尾，冬日溫柔又帶點酷。', colors:['JetBlack','UltraViolet','Blueberry'], warmth:['cold','cool'] },
+  { id:'look27', img:'images/look27.jpg', title:'空氣藍綁結襯衫 × 藍莓色直筒牛仔褲', desc:'空氣藍襯衫下擺打結，搭深色高腰直筒牛仔褲與黑色編織涼鞋，輕鬆的週末咖啡時光。', colors:['AiryBlue','Blueberry','JetBlack'], warmth:['mild','hot'] },
+  { id:'look28', img:'images/look28.jpg', title:'罌粟紅條紋Polo衫 × 藍莓色A字裙', desc:'罌粟紅寬條紋Polo衫披上鴿子灰針織衫，搭藍莓色A字長裙、焦吐司色水桶包與瑪莉珍鞋，學院風又俏皮。', colors:['Paloma','PoppyRed','Blueberry','Toast'], warmth:['cool','mild'] },
+  { id:'look29', img:'images/look29.jpg', title:'薄紗綠羅紋開衫 × 石板路褐褲裙', desc:'薄紗綠羅紋喇叭袖開衫配石板路褐打褶褲裙，白色堆堆襪與豹紋瑪莉珍鞋，復古文青感。', colors:['GossamerGreen','RockyRoad','CoconutMilk'], warmth:['cool','mild'] },
+  { id:'look30', img:'images/look30.jpg', title:'杏黃色針織外套 × 藻海藍寬褲', desc:'杏黃色羅紋Polo領針織外套疊荷葉邊高領，搭水洗藻海藍寬褲與菊苣咖啡色托特包，溫柔慵懶。', colors:['AlmondBuff','SargassoSea','ChicoryCoffee'], warmth:['cool','mild'] },
+  { id:'look31', img:'images/look31.jpg', title:'暮藍刺繡襯衫 × 月光白格紋裙', desc:'暮藍細褶刺繡襯衫綁結露腰，搭月光白格紋開衩中長裙、黑色皮帶與樂福鞋，知性復古。', colors:['EveningBlue','Moonbeam','JetBlack'], warmth:['mild','cool'] },
+  { id:'look32', img:'images/look32.jpg', title:'石板路褐毛領背心 × 韭菜蔥綠寬褲', desc:'石板路褐羊羔毛領背心內搭深咖啡長袖，配韭菜蔥綠寬褲與黑色厚底鞋，秋冬大地色層次。', colors:['RockyRoad','Tofu','Chive','JetBlack'], warmth:['cold','cool'] },
+  { id:'look33', img:'images/look33.jpg', title:'暖柔沙色西裝外套 × 花崗岩褐長裙', desc:'暖柔沙色寬版西裝外套內搭椰奶白羅紋上衣，花崗岩褐不對稱長裙配瑪薩拉酒紅襪，低調又有亮點。', colors:['WarmSand','CoconutMilk','BrownGranite','Marsala'], warmth:['cool','mild'] },
+  { id:'look34', img:'images/look34.jpg', title:'椰奶白羊羔毛背心 × 黃豆色長裙', desc:'椰奶白捲毛短背心疊暖灰褐荷葉邊上衣，搭黃豆色直筒長裙與瑪莉珍鞋，奶茶色系溫柔又保暖。', colors:['CoconutMilk','WarmTaupe','Soybean'], warmth:['cold','cool'] },
+  { id:'look35', img:'images/look35.jpg', title:'暖灰褐長版開衫 × 莊園藍碎花裙', desc:'暖灰褐長版開衫配杏黃色方領上衣，莊園藍碎花荷葉長裙與貓鼬褐尖頭鞋，優雅浪漫。', colors:['WarmTaupe','AlmondBuff','EstateBlue','Meerkat'], warmth:['mild','cool'] },
+  { id:'look36', img:'images/look36.jpg', title:'矢車菊藍高領毛衣 × 椰奶白百褶裙', desc:'矢車菊藍高領毛衣搭椰奶白百褶長裙，手挽同色系圍巾，焦吐司色長靴收尾，冬日清新亮眼。', colors:['BachelorButton','CoconutMilk','Toast'], warmth:['cold','cool'] },
 ];
