@@ -93,6 +93,10 @@ const BRAND_PALETTE = {
   Paloma:         { en:'Paloma',          zh:'鴿子灰',       hex:'#A09C9B', near:'c47' },
   Greenery:       { en:'Greenery',        zh:'草木綠',       hex:'#88B04D', near:'c29' },
   Sunlight:       { en:'Sunlight',        zh:'日光黃',       hex:'#EFD6A0', near:'c34' },
+  ImperialPurple: { en:'Imperial Purple', zh:'帝王紫', hex:'#542C5D', near:'c15' },
+  Moonbeam: { en:'Moonbeam', zh:'月光白', hex:'#CDC6BD', near:'c46' },
+  JetBlack: { en:'Jet Black', zh:'墨黑', hex:'#2D2C2F', near:'c16' },
+  UltraViolet: { en:'Ultra Violet', zh:'紫外光', hex:'#5F4B8B', near:'c15' },
 };
 
 const LOOK_CARDS = [
@@ -121,4 +125,6 @@ const LOOK_CARDS = [
   { id:'look22', img:'images/look22.jpg', title:'奶油甜桃罩衫 × 椰奶白寬褲', desc:'奶油甜桃色開襟罩衫配椰奶白垂墜寬褲，蛇紋高跟鞋畫龍點睛。', colors:['CremeDePeche','CoconutMilk','BrownGranite'], warmth:['mild','cool'] },
   { id:'look23', img:'images/look23.jpg', title:'日光黃圓領上衣 × 格紋短裙', desc:'日光黃圓領針織衫配棕黃格紋短裙，秋日校園感穿搭。', colors:['Sunlight','Emperador','SweetCorn','Rutabaga'], warmth:['cold','cool'] },
   { id:'look24', img:'images/look24.jpg', title:'鴿子灰針織外套 × 草木綠削肩上衣', desc:'鴿子灰針織外套配草木綠削肩上衣與香草色A字裙，異材質配色清新耐看。', colors:['Paloma','Greenery','VanillaCustard'], warmth:['cool','mild'] },
+  { id:'look25', img:'images/look25.jpg', title:'帝王紫針織背心 × 墨黑燈籠裙', desc:'帝王紫V領針織背心疊穿月光白高領上衣，墨黑燈籠長裙配豹紋平底鞋，秋冬知性又有個性。', colors:['ImperialPurple','Moonbeam','JetBlack','Emperador'], warmth:['cold','cool'] },
+  { id:'look26', img:'images/look26.jpg', title:'紫外光高領毛衣 × 藍莓色紗裙', desc:'紫外光高領泡泡袖毛衣搭藍莓色百褶長紗裙，黑色毛帽與厚底靴收尾，冬日溫柔又帶點酷。', colors:['JetBlack','UltraViolet','Blueberry'], warmth:['cold','cool'] },
 ];

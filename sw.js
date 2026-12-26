@@ -5,7 +5,7 @@
  * This does NOT add push notifications — see the app's own notes for why that needs a
  * separate, deliberate decision (a third-party push service or your own scheduled backend).
  */
-const CACHE_VERSION = 'daily-color-v1';
+const CACHE_VERSION = 'daily-color-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -45,7 +45,9 @@ self.addEventListener('fetch', (event) => {
   const isAppShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/data/looks.js');
   if (isAppShell) {
     event.respondWith(
-      fetch(req).then((res) => {
+      // cache:'no-cache' makes the browser revalidate with the server instead of answering
+      // from its own HTTP cache, so a newly published looks.js is never served stale.
+      fetch(req, { cache: 'no-cache' }).then((res) => {
         const copy = res.clone();
         caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));
         return res;
