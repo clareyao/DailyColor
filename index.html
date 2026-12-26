@@ -1902,7 +1902,7 @@ function featuredLooks(){
   const seen = new Set();
   if (state.profile) {
     const rec = computeDailyRecommendation(state.profile, today);
-    findLookMatches(rec.main, [], LOOKBOOK_FEATURED_COUNT).forEach(m => {
+    findLookMatches(rec.main, [], LOOKBOOK_FEATURED_COUNT, today.toDateString()).forEach(m => {
       if (seen.has(m.look.id)) return;
       seen.add(m.look.id); featured.push(m.look);
     });
@@ -1946,7 +1946,7 @@ function renderLookbook(){
     <p class="text-[12.5px] text-charcoal/45 mb-5">Ivy 手繪穿搭示範，依配色氣場融入每日推薦</p>
 
     <div class="flex items-center justify-between mb-2.5">
-      <p class="text-[11px] tracking-wide text-charcoal/40">${showAll ? '全部穿搭 · 24 套' : '今日精選 · 依命定色挑選'}</p>
+      <p class="text-[11px] tracking-wide text-charcoal/40">${showAll ? `全部穿搭 · ${LOOK_CARDS.length} 套` : '今日精選 · 依命定色挑選'}</p>
       <button id="btn-lookbook-toggle" class="tap-scale text-[11px] text-accent font-medium flex items-center gap-0.5">
         ${showAll ? '只看今日精選' : `查看完整圖鑑（${LOOK_CARDS.length}）`}
         <i data-lucide="${showAll ? 'chevron-up' : 'chevron-down'}" style="width:13px;height:13px"></i>
