@@ -105,6 +105,7 @@ const BRAND_PALETTE = {
   LimePunch: { en:'Lime Punch', zh:'萊姆潘趣綠', hex:'#C9DE5B', near:'c30' },
   BurnishedLilac: { en:'Burnished Lilac', zh:'煙燻淡紫', hex:'#C5AEB1', near:'c10' },
   MossGray: { en:'Moss Gray', zh:'苔灰綠', hex:'#B5B395', near:'c23' },
+  CashmereBlue: { en:'Cashmere Blue', zh:'喀什米爾藍', hex:'#A9BDD0', near:'c21' },
 };
 
 const LOOK_CARDS = [
@@ -149,4 +150,8 @@ const LOOK_CARDS = [
   { id:'look38', img:'images/look38.jpg', title:'暖灰褐吊帶洋裝 × 椰奶白蕾絲上衣', desc:'椰奶白蕾絲高領上衣疊穿暖灰褐細肩長洋裝，石板路褐麻花褲襪、馬鞍包與奶白樂福鞋，溫柔復古。', colors:['CoconutMilk','WarmTaupe','RockyRoad'], warmth:['cool','mild'] },
   { id:'look39', img:'images/look39.jpg', title:'煙燻淡紫荷葉襯衫 × 椰奶白蛋糕裙', desc:'煙燻淡紫暈染花卉荷葉領襯衫，搭椰奶白層次蛋糕長裙與菊苣咖啡色長靴，甜美又浪漫。', colors:['BurnishedLilac','CoconutMilk','ChicoryCoffee'], warmth:['cool','mild'] },
   { id:'look40', img:'images/look40.jpg', title:'苔灰綠蕾絲上衣 × 墨黑傘裙', desc:'苔灰綠蕾絲高領上衣搭墨黑高腰傘裙與奶白平底鞋，簡約中帶點柔美。', colors:['MossGray','JetBlack','CoconutMilk'], warmth:['mild','cool'] },
+  { id:'look41', img:'images/look41.jpg', title:'芭蕾舞鞋粉紅荷葉袖上衣 × 喀什米爾藍牛仔短裙', desc:'芭蕾舞鞋粉紅荷葉袖羅紋上衣配同色棒球帽，搭淺色牛仔短裙、民族風織帶與厚底球鞋，夏日甜美又有活力。', colors:['BalletSlipper','CashmereBlue','CoconutMilk'], warmth:['hot','mild'] },
+  { id:'look42', img:'images/look42.jpg', title:'香草卡士達上衣 × 小男孩藍牛仔長裙', desc:'香草卡士達短袖針織疊穿白襯衫，搭小男孩藍開衩牛仔長裙、峰石褐德訓鞋與帆布托特包，輕鬆文青風。', colors:['VanillaCustard','LittleBoyBlue','Emperador'], warmth:['mild','hot'] },
+  { id:'look43', img:'images/look43.jpg', title:'罌粟紅碎花襯衫 × 空氣藍寬褲', desc:'罌粟紅碎花襯衫敞開疊穿白色背心，配空氣藍刷破牛仔寬褲與紅色平底鞋，蕾絲頭巾增添復古感。', colors:['PoppyRed','CoconutMilk','AiryBlue'], warmth:['mild','hot'] },
+  { id:'look44', img:'images/look44.jpg', title:'柔粉色碎花襯衫 × 杏黃色流蘇短裙', desc:'柔粉色碎花綁帶襯衫搭杏黃色麂皮流蘇短裙與菊苣咖啡色短靴，波希米亞度假風。', colors:['MellowRose','AlmondBuff','ChicoryCoffee'], warmth:['mild','cool'] },
 ];
