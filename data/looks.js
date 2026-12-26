@@ -102,6 +102,9 @@ const BRAND_PALETTE = {
   Marsala: { en:'Marsala', zh:'瑪薩拉酒紅', hex:'#964F4C', near:'c02' },
   EstateBlue: { en:'Estate Blue', zh:'莊園藍', hex:'#233658', near:'c16' },
   BachelorButton: { en:'Bachelor Button', zh:'矢車菊藍', hex:'#4ABBD5', near:'c22' },
+  LimePunch: { en:'Lime Punch', zh:'萊姆潘趣綠', hex:'#C9DE5B', near:'c30' },
+  BurnishedLilac: { en:'Burnished Lilac', zh:'煙燻淡紫', hex:'#C5AEB1', near:'c10' },
+  MossGray: { en:'Moss Gray', zh:'苔灰綠', hex:'#B5B395', near:'c23' },
 };
 
 const LOOK_CARDS = [
@@ -142,4 +145,8 @@ const LOOK_CARDS = [
   { id:'look34', img:'images/look34.jpg', title:'椰奶白羊羔毛背心 × 黃豆色長裙', desc:'椰奶白捲毛短背心疊暖灰褐荷葉邊上衣，搭黃豆色直筒長裙與瑪莉珍鞋，奶茶色系溫柔又保暖。', colors:['CoconutMilk','WarmTaupe','Soybean'], warmth:['cold','cool'] },
   { id:'look35', img:'images/look35.jpg', title:'暖灰褐長版開衫 × 莊園藍碎花裙', desc:'暖灰褐長版開衫配杏黃色方領上衣，莊園藍碎花荷葉長裙與貓鼬褐尖頭鞋，優雅浪漫。', colors:['WarmTaupe','AlmondBuff','EstateBlue','Meerkat'], warmth:['mild','cool'] },
   { id:'look36', img:'images/look36.jpg', title:'矢車菊藍高領毛衣 × 椰奶白百褶裙', desc:'矢車菊藍高領毛衣搭椰奶白百褶長裙，手挽同色系圍巾，焦吐司色長靴收尾，冬日清新亮眼。', colors:['BachelorButton','CoconutMilk','Toast'], warmth:['cold','cool'] },
+  { id:'look37', img:'images/look37.jpg', title:'萊姆潘趣綠毛衣 × 奶油蘭姆酒棕寬褲', desc:'萊姆潘趣綠寬版毛海毛衣搭奶油蘭姆酒棕打褶寬褲，菊苣咖啡色短靴配圓框墨鏡，亮色也能穿得很有型。', colors:['LimePunch','Butterum','ChicoryCoffee'], warmth:['cold','cool'] },
+  { id:'look38', img:'images/look38.jpg', title:'暖灰褐吊帶洋裝 × 椰奶白蕾絲上衣', desc:'椰奶白蕾絲高領上衣疊穿暖灰褐細肩長洋裝，石板路褐麻花褲襪、馬鞍包與奶白樂福鞋，溫柔復古。', colors:['CoconutMilk','WarmTaupe','RockyRoad'], warmth:['cool','mild'] },
+  { id:'look39', img:'images/look39.jpg', title:'煙燻淡紫荷葉襯衫 × 椰奶白蛋糕裙', desc:'煙燻淡紫暈染花卉荷葉領襯衫，搭椰奶白層次蛋糕長裙與菊苣咖啡色長靴，甜美又浪漫。', colors:['BurnishedLilac','CoconutMilk','ChicoryCoffee'], warmth:['cool','mild'] },
+  { id:'look40', img:'images/look40.jpg', title:'苔灰綠蕾絲上衣 × 墨黑傘裙', desc:'苔灰綠蕾絲高領上衣搭墨黑高腰傘裙與奶白平底鞋，簡約中帶點柔美。', colors:['MossGray','JetBlack','CoconutMilk'], warmth:['mild','cool'] },
 ];
