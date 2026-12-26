@@ -225,7 +225,11 @@ function visualColorDistance(paletteHex, targetHex, matchMax){
   const d = hexDistance(paletteHex, targetHex);
   if (d > matchMax) return d;
   const p = hexHue(paletteHex), t = hexHue(targetHex);
-  if (p.s < 0.12 || t.s < 0.12) return d; // neutrals — hue isn't meaningful, distance check already did the work
+  const pN = p.s < 0.12, tN = t.s < 0.12;
+  if (pN && tN) return d; // 兩個都是無彩色（灰、黑、白）：色相沒意義，只看距離
+  // 一個是灰／黑／白、另一個明顯有顏色（例如鴿子灰 vs 酪梨綠）：亮度接近也不算同色，
+  // 只有另一個也很低彩度（接近灰）時才算。
+  if (pN || tN) return (pN ? t.s : p.s) < 0.18 ? d : Infinity;
   return hueDistance(p.h, t.h) <= HUE_MATCH_MAX ? d : Infinity;
 }
 
@@ -324,7 +328,7 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
       const d = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
       if (d < bestDist) { bestDist = d; best = look; }
     });
-    if (best) matches.push({ look: best, dist: bestDist, colorRef: colorRefs[0], tier: 'main' });
+    if (best) matches.push({ look: best, dist: bestDist, colorRef: colorRefs[0], tier: 'main', fallback: true });
   }
   const tierRank = t => t === 'main' ? 0 : 1;
   matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier) || a.dist - b.dist);
@@ -1809,7 +1813,7 @@ function renderHome(){
 function lookCaption(m){
   const tierLabel = m.tier === 'main' ? '命定色' : '搭配色';
   const closeEnough = m.dist <= COLOR_MATCH_MAX;
-  if (!closeEnough) return `氣色最接近的一組`;
+  if (m.fallback || !closeEnough) return `氣色最接近的一組`;
   return `含${tierLabel}・${m.colorRef.name}`;
 }
 

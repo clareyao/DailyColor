@@ -45,7 +45,9 @@ def visual_dist(pal_hex, target_hex):
     d = hex_dist(pal_hex, target_hex)
     if d > COLOR_MATCH_MAX: return d
     (ph, ps), (th, ts) = hue_sat(pal_hex), hue_sat(target_hex)
-    if ps < 0.12 or ts < 0.12: return d
+    pn, tn = ps < 0.12, ts < 0.12
+    if pn and tn: return d                              # 兩個都是灰黑白
+    if pn or tn: return d if (ts if pn else ps) < 0.18 else float('inf')   # 灰 vs 明顯有色：不算同色
     dh = abs(ph - th) % 360; dh = 360 - dh if dh > 180 else dh
     return d if dh <= HUE_MATCH_MAX else float('inf')
 
