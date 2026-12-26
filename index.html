@@ -220,17 +220,37 @@ function hueDistance(h1, h2){
 // for "today's color is light yellow": once two colors are close enough in raw distance to be
 // considered at all, they still have to agree on hue (skipped for greys/near-white/black, which
 // have no reliable hue) or the pairing is treated as not a match (Infinity).
-const HUE_MATCH_MAX = 30; // degrees apart to still count as "the same color family"
+// 改用人眼感知的色差（CIE Lab ΔE）：RGB 距離加色相門檻會把杏黃、焦吐司這類淺棕判成蜜桃粉，
+// 也會把亮度相近的灰判成綠或紫。ΔE 同時考慮明度、色相與鮮豔度，ΔE ≤ 18 才算「穿搭裡有這個顏色」。
+// 回傳值換算到與 COLOR_MATCH_MAX 同一個尺度（ΔE 18 → 60），其他地方的門檻與排序都不用改。
+const DELTA_E_MATCH = 18;
+const _labCache = {};
+function hexToLab(hex){
+  if (_labCache[hex]) return _labCache[hex];
+  const c = hex.replace('#','');
+  const lin = v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; };
+  const r = lin(parseInt(c.substr(0,2),16)), g = lin(parseInt(c.substr(2,2),16)), b = lin(parseInt(c.substr(4,2),16));
+  const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+  const x = f((r*0.4124 + g*0.3576 + b*0.1805) / 0.95047), y = f(r*0.2126 + g*0.7152 + b*0.0722), z = f((r*0.0193 + g*0.1192 + b*0.9505) / 1.08883);
+  return (_labCache[hex] = [116*y - 16, 500*(x - y), 200*(y - z)]);
+}
+function deltaE(hexA, hexB){
+  const a = hexToLab(hexA), b = hexToLab(hexB);
+  return Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+}
 function visualColorDistance(paletteHex, targetHex, matchMax){
-  const d = hexDistance(paletteHex, targetHex);
-  if (d > matchMax) return d;
-  const p = hexHue(paletteHex), t = hexHue(targetHex);
-  const pN = p.s < 0.12, tN = t.s < 0.12;
-  if (pN && tN) return d; // 兩個都是無彩色（灰、黑、白）：色相沒意義，只看距離
-  // 一個是灰／黑／白、另一個明顯有顏色（例如鴿子灰 vs 酪梨綠）：亮度接近也不算同色，
-  // 只有另一個也很低彩度（接近灰）時才算。
-  if (pN || tN) return (pN ? t.s : p.s) < 0.18 ? d : Infinity;
-  return hueDistance(p.h, t.h) <= HUE_MATCH_MAX ? d : Infinity;
+  const scaled = deltaE(paletteHex, targetHex) * (COLOR_MATCH_MAX / DELTA_E_MATCH);
+  if (scaled > COLOR_MATCH_MAX) return scaled;
+  // 很淺的顏色彼此 ΔE 都小，再多一道把關：近乎無彩（灰、白、黑）不配明顯有顏色的色，
+  // 兩個都有顏色時色相要接近。
+  const a = hexToLab(paletteHex), b = hexToLab(targetHex);
+  const ca = Math.hypot(a[1], a[2]), cb = Math.hypot(b[1], b[2]);
+  if (Math.min(ca, cb) < 7 && Math.max(ca, cb) > 10) return Infinity;
+  if (ca > 10 && cb > 10) {
+    const ha = Math.atan2(a[2], a[1]) * 180 / Math.PI, hb = Math.atan2(b[2], b[1]) * 180 / Math.PI;
+    if (hueDistance(ha, hb) > 40) return Infinity;
+  }
+  return scaled;
 }
 
 function elementMatchCount(look, recEl){
@@ -325,7 +345,7 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
   if (!matches.length) {
     let best = null, bestDist = Infinity;
     LOOK_CARDS.forEach(look => {
-      const d = Math.min(...look.colors.map(k => hexDistance(BRAND_PALETTE[k].hex, mainColor.hex)));
+      const d = Math.min(...look.colors.map(k => deltaE(BRAND_PALETTE[k].hex, mainColor.hex) * (COLOR_MATCH_MAX / DELTA_E_MATCH)));
       if (d < bestDist) { bestDist = d; best = look; }
     });
     if (best) matches.push({ look: best, dist: bestDist, colorRef: colorRefs[0], tier: 'main', fallback: true });

@@ -40,16 +40,32 @@ def hue_sat(hexc):
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     return h * 360, s
 
+DELTA_E_MATCH = 18                                   # 與 index.html 相同
+
+def hex_to_lab_exact(hexc):
+    """與 index.html 的 hexToLab 同公式（sRGB → CIE Lab, D65）。"""
+    def lin(v):
+        v /= 255; return ((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92
+    r, g, b = (lin(c) for c in hex_to_rgb(hexc))
+    f = lambda t: t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116
+    x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047)
+    y = f(r * 0.2126 + g * 0.7152 + b * 0.0722)
+    z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883)
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
 def visual_dist(pal_hex, target_hex):
-    """與 index.html 的 visualColorDistance 相同邏輯。"""
-    d = hex_dist(pal_hex, target_hex)
-    if d > COLOR_MATCH_MAX: return d
-    (ph, ps), (th, ts) = hue_sat(pal_hex), hue_sat(target_hex)
-    pn, tn = ps < 0.12, ts < 0.12
-    if pn and tn: return d                              # 兩個都是灰黑白
-    if pn or tn: return d if (ts if pn else ps) < 0.18 else float('inf')   # 灰 vs 明顯有色：不算同色
-    dh = abs(ph - th) % 360; dh = 360 - dh if dh > 180 else dh
-    return d if dh <= HUE_MATCH_MAX else float('inf')
+    """與 index.html 的 visualColorDistance 相同：ΔE 換算到 COLOR_MATCH_MAX 尺度（ΔE 18 → 60）。"""
+    a, b = hex_to_lab_exact(pal_hex), hex_to_lab_exact(target_hex)
+    de = sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+    scaled = de * COLOR_MATCH_MAX / DELTA_E_MATCH
+    if scaled > COLOR_MATCH_MAX: return scaled
+    ca, cb = (a[1] ** 2 + a[2] ** 2) ** 0.5, (b[1] ** 2 + b[2] ** 2) ** 0.5
+    if min(ca, cb) < 7 and max(ca, cb) > 10: return float('inf')        # 近乎灰白黑 vs 明顯有色
+    if ca > 10 and cb > 10:
+        import math
+        dh = abs(math.degrees(math.atan2(a[2], a[1])) - math.degrees(math.atan2(b[2], b[1]))) % 360
+        if min(dh, 360 - dh) > 40: return float('inf')                  # 色相差太多
+    return scaled
 
 def to_lab(rgb_arr):
     a = np.asarray(rgb_arr, dtype=np.uint8).reshape(-1, 1, 3)
