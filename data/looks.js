@@ -108,6 +108,8 @@ const BRAND_PALETTE = {
   CashmereBlue: { en:'Cashmere Blue', zh:'喀什米爾藍', hex:'#A9BDD0', near:'c21' },
   TobaccoBrown: { en:'Tobacco Brown', zh:'菸草棕', hex:'#8A6048', near:'c42' },
   BurntSienna: { en:'Burnt Sienna', zh:'焦赭紅', hex:'#C0604A', near:'c02' },
+  Otter: { en:'Otter', zh:'水獺棕', hex:'#88745F', near:'c42' },
+  LilacGray: { en:'Lilac Gray', zh:'丁香灰', hex:'#C2BDC6', near:'c46' },
 };
 
 const LOOK_CARDS = [
@@ -157,4 +159,7 @@ const LOOK_CARDS = [
   { id:'look43', img:'images/look43.jpg', title:'罌粟紅碎花襯衫 × 空氣藍寬褲', desc:'罌粟紅碎花襯衫敞開疊穿白色背心，配空氣藍刷破牛仔寬褲與紅色平底鞋，蕾絲頭巾增添復古感。', colors:['PoppyRed','CoconutMilk','AiryBlue'], areas:[0.36,0.107,0.533], warmth:['mild','hot'] },
   { id:'look44', img:'images/look44.jpg', title:'柔粉色碎花襯衫 × 杏黃色流蘇短裙', desc:'柔粉色碎花綁帶襯衫搭杏黃色麂皮流蘇短裙與菊苣咖啡色短靴，波希米亞度假風。', colors:['MellowRose','AlmondBuff','ChicoryCoffee'], areas:[0.515,0.353,0.132], warmth:['mild','cool'] },
   { id:'look45', img:'images/look45.jpg', title:'玻璃盆栽苔綠軍裝外套 × 喀什米爾藍蕾絲紗裙', desc:'玻璃盆栽苔綠寬版軍裝外套內搭菸草棕上衣，喀什米爾藍蕾絲紗裙疊穿青石藍牛仔褲，焦赭紅棒球帽與麂皮束口包點綴，率性又溫柔。', colors:['TerrariumMoss','TobaccoBrown','BurntSienna','CashmereBlue','Bluestone'], areas:[0.385,0.171,0.085,0.256,0.103], warmth:['cool','mild'] },
+  { id:'look46', img:'images/look46.jpg', title:'菊苣咖啡羊羔毛外套 × 墨黑直筒褲', desc:'菊苣咖啡色羊羔毛短外套內搭喀什米爾藍長版襯衫，配墨黑直筒褲與樂福鞋，杏黃色托特包增添休閒感。', colors:['ChicoryCoffee','CashmereBlue','JetBlack','AlmondBuff'], areas:[0.404,0.202,0.303,0.091], warmth:['cold','cool'] },
+  { id:'look47', img:'images/look47.jpg', title:'焦吐司色短袖針織 × 水獺棕扭結長裙', desc:'焦吐司色短袖針織衫搭水獺棕扭結窄長裙，豆腐白短靴與珠珠提包點亮整體，溫柔大地色系。', colors:['Toast','Otter','Tofu'], areas:[0.361,0.541,0.098], warmth:['mild','cool'] },
+  { id:'look48', img:'images/look48.jpg', title:'墨黑背心洋裝 × 丁香灰透膚上衣', desc:'墨黑方領背心長洋裝疊穿丁香灰透膚長袖上衣，綁帶頸鍊與碎花襪點綴，簡約又帶點文藝氣息。', colors:['LilacGray','JetBlack'], areas:[0.265,0.735], warmth:['cool','mild'] },
 ];
