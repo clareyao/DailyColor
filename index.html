@@ -447,7 +447,7 @@ const state = {
   showProfileSheet: false, // 切換／管理已儲存的紀錄
   editingProfileId: null,  // 修改既有紀錄時記住是哪一筆，完成後覆寫而不是新增
   shareCard: { status:'idle', dataUrl:null, blob:null }, // status: idle|generating|ready|error
-  homePreviewOffset: 0, // 0-6 = days from today — Home screen's 未來一週 week-strip selection
+  homePreviewOffset: 0, // -2..6 = days from today — 首頁日期列：前兩天紀錄、今天、未來六天
   lookbookShowAll: false, // 穿搭圖鑑 defaults to a small daily-rotating featured set, not all 24 at once
   formDraft: { name:'', birthdate:'', birthYear:'', birthMonth:'', birthDay:'', hourKnown:false, hour:12 },
   weather: { status:'idle', tempC:null, locationLabel:null, warmth:null, source:null }, // status: idle|loading|live|fallback|denied
@@ -712,6 +712,90 @@ function bridgeElement(zEl, dEl, fallback){
   return fallback;
 }
 
+/* ------------------------------------------------------------
+   本命八字喜忌（簡化版扶抑 + 調候）
+   以日干為我，統計其餘干支（月支 ×3、日支 ×1.5、地支取本氣）裡
+   生扶（比劫、印）與剋洩耗（食傷、財、官殺）的份量，判斷身強身弱，
+   再依「最重的那股力量」決定用神、喜神、忌神、仇神。
+   ------------------------------------------------------------ */
+function getNatalPillars(profile){
+  const out = { yearGan:null, yearZhi:null, monthGan:null, monthZhi:null, dayGan:profile.dayMasterGan, dayZhi:null, timeGan:null, timeZhi:null };
+  try {
+    if (typeof Solar !== 'undefined') {
+      const ec = Solar.fromDate(profile.birthDate).getLunar().getEightChar();
+      Object.assign(out, { yearGan:ec.getYearGan(), yearZhi:ec.getYearZhi(), monthGan:ec.getMonthGan(), monthZhi:ec.getMonthZhi(),
+        dayGan:ec.getDayGan(), dayZhi:ec.getDayZhi() });
+      if (profile.hourKnown) Object.assign(out, { timeGan:ec.getTimeGan(), timeZhi:ec.getTimeZhi() });
+    }
+  } catch(e){ console.warn('natal pillar error', e); }
+  return out;
+}
+
+const NATAL_ROLE_LABEL = { yin:'印', bi:'比劫', shi:'食傷', cai:'財', guan:'官殺' };
+
+function computeNatalFavor(profile){
+  const p = getNatalPillars(profile);
+  const E = GAN_ELEMENT[p.dayGan];
+  if (!E) return null;
+  const role = { yin:reverseGenerates(E), bi:E, shi:GENERATES[E], cai:OVERCOMES[E], guan:REVERSE_OVERCOMES[E] };
+  const weight = {};
+  const add = (el, w) => { if (el) weight[el] = (weight[el] || 0) + w; };
+  add(GAN_ELEMENT[p.yearGan], 1); add(GAN_ELEMENT[p.monthGan], 1); add(GAN_ELEMENT[p.timeGan], 1);
+  add(ZHI_ELEMENT[p.yearZhi], 1); add(ZHI_ELEMENT[p.monthZhi], 3); add(ZHI_ELEMENT[p.dayZhi], 1.5); add(ZHI_ELEMENT[p.timeZhi], 1);
+  const w = k => weight[role[k]] || 0;
+  const support = w('yin') + w('bi');
+  const drain = w('shi') + w('cai') + w('guan');
+  const strong = support >= drain;
+  const heaviest = keys => keys.reduce((a, b) => (w(b) > w(a) ? b : a));
+
+  let use, like, avoid, enemy, why;
+  if (!strong) {
+    const h = heaviest(['guan','shi','cai']);
+    if (h === 'cai') { use = role.bi;  like = role.yin; avoid = role.cai;  enemy = role.shi; why = '財多身弱，取比劫幫身'; }
+    else if (h === 'shi') { use = role.yin; like = role.bi; avoid = role.shi; enemy = role.cai; why = '食傷洩身太過，取印生身'; }
+    else { use = role.yin; like = role.bi; avoid = role.guan; enemy = role.cai; why = '官殺剋身，取印化殺生身'; }
+  } else {
+    const h = heaviest(['yin','bi']);
+    if (h === 'yin') { use = role.cai; like = role.shi; avoid = role.yin; enemy = role.guan; why = '印旺身強，取財破印'; }
+    else { use = w('shi') > 0 ? role.shi : role.guan; like = role.cai; avoid = role.bi; enemy = role.yin; why = '比劫旺身強，取' + (use === role.shi ? '食傷洩秀' : '官殺制身'); }
+  }
+
+  // 調候：冬生缺火、夏生缺水，補一個調候喜神（不與忌、仇神衝突時）
+  let climate = null;
+  if (['亥','子','丑'].includes(p.monthZhi) && !(weight['火'] > 0.5)) climate = '火';
+  if (['巳','午','未'].includes(p.monthZhi) && !(weight['水'] > 0.5)) climate = '水';
+  if (climate && (climate === avoid || climate === enemy || climate === use || climate === like)) climate = null;
+
+  const stemName = p.dayGan + E;
+  return {
+    strong, support, drain, use, like, avoid, enemy, climate,
+    hourKnown: !!p.timeZhi,
+    reason: `${stemName}日主${strong ? '偏強' : '偏弱'}，${why}${climate ? `；${p.monthZhi}月出生，另以${climate}調候` : ''}`,
+  };
+}
+function getProfileNatal(profile){
+  if (profile.natal === undefined) profile.natal = computeNatalFavor(profile);
+  return profile.natal;
+}
+// 權重刻意比當日分數小：本命喜用最多把顏色往上推一級，忌神則一定會被換掉，
+// 這樣每天的顏色仍隨當日干支變化，不會天天都是同一個用神色。
+function natalScore(nat, el){
+  if (!nat) return 0;
+  if (el === nat.use) return 2;
+  if (el === nat.like) return 1;
+  if (el === nat.climate) return 0.5;
+  if (el === nat.avoid) return -3;
+  if (el === nat.enemy) return -2;
+  return 0;
+}
+function natalTag(nat, el){
+  if (!nat) return '';
+  if (el === nat.use) return '用神';
+  if (el === nat.like) return '喜神';
+  if (el === nat.climate) return '調候';
+  return '';
+}
+
 const ZODIAC_THEME = {
   liuhe:  { title:'六合貴人日', mood:'貴人・合作・人緣佳', icon:'handshake', tip:'今天與日支相合，順勢穿大吉色，貴人運最旺。' },
   sanhe:  { title:'三合借勢日', mood:'借勢・順遂・財勢旺', icon:'sparkles',  tip:'今天與日支三合成局，穿大吉色把好運放大。' },
@@ -818,7 +902,22 @@ function computeDailyRecommendation(profile, dateObj){
   if (group === 'caution') recEl = bridgeElement(zEl, dEl, bestEl);      // 沖刑害破：通關色
   else if (OVERCOMES[recEl] === zEl) recEl = day.tiers[1].el;             // 大吉色剋生肖本氣：改次吉
 
-  let avoidEls = day.avoid.filter(e => e !== recEl);
+  // 3) 本命喜忌：當天可穿的候選色，用「當日分數 + 本命喜忌分數」排序。
+  //    當日分數：大吉 3、次吉 2、第三級 1；生肖逢沖刑時的通關色給 5，除非它剛好是你的忌神才會被換掉。
+  const nat = getProfileNatal(profile);
+  const dailyRec = recEl;
+  const dailyScore = {};
+  [day.tiers[2].el, day.tiers[1].el, day.tiers[0].el].forEach((e, i) => { dailyScore[e] = i + 1; });
+  dailyScore[dailyRec] = group === 'caution' ? 5 : Math.max(dailyScore[dailyRec] || 0, 3);
+  const totalScore = e => dailyScore[e] + natalScore(nat, e);
+  recEl = Object.keys(dailyScore)
+    .filter(e => e === dailyRec || !day.avoid.includes(e))
+    .sort((a, b) => totalScore(b) - totalScore(a) || dailyScore[b] - dailyScore[a])[0];
+  const natalSwitched = recEl !== dailyRec;
+
+  // 通用慎用色若剛好是你的用神／喜神，對你個人不算忌（個人喜忌優先）
+  let avoidEls = day.avoid.filter(e => e !== recEl && natalScore(nat, e) < 1);
+  if (nat && nat.avoid !== recEl && !avoidEls.includes(nat.avoid)) avoidEls = [nat.avoid, ...avoidEls];
   if (group === 'caution' && OVERCOMES[dEl] === zEl && dEl !== recEl && !avoidEls.includes(dEl)) avoidEls = [dEl, ...avoidEls];
   if (!avoidEls.length) avoidEls = [REVERSE_OVERCOMES[recEl]];
   const avoidEl = avoidEls[0];
@@ -862,7 +961,11 @@ function computeDailyRecommendation(profile, dateObj){
   const zt = ZODIAC_THEME[relation] || ZODIAC_THEME.none;
   const theme = {
     title: zr.label ? `${zr.label} · ${zt.title}` : zt.title,
-    desc: `${day.reason}。屬${animal}：${zt.tip}`,
+    desc: `${day.reason}。屬${animal}：${zt.tip}` + (nat
+      ? (natalSwitched
+          ? `你的八字${natalTag(nat, recEl) ? '以' + recEl + '為' + natalTag(nat, recEl) : '忌' + dailyRec}，命定色改取${recEl}。`
+          : (natalScore(nat, recEl) > 0 ? `今天的${recEl}正是你八字的${natalTag(nat, recEl)}，加倍有利。` : ''))
+      : ''),
     mood: zt.mood,
     icon: zt.icon,
   };
@@ -870,6 +973,18 @@ function computeDailyRecommendation(profile, dateObj){
   const matrix = day.tiers.map((t, i) => ({ ...t, words: ELEMENT_COLOR_WORDS[t.el], color: colorForElement(t.el, profile, 0) }));
   const avoidTier = { label:'慎用色', els: day.avoid, words: day.avoid.map(e => ELEMENT_COLOR_WORDS[e]).join('、') };
   const chongZhi = ZHI_LIST[(ZHI_LIST.indexOf(todayZhi) + 6) % 12];
+
+  // 合併後的宜忌清單：宜＝你的命定五行在前，再接通用的大吉／次吉／催財（略過你個人要忌的）；
+  // 忌＝個人忌色＋通用慎用色，去重，且絕不會跟「宜」出現同一個五行。
+  const withNatal = (tag, el) => natalTag(nat, el) ? `${tag}·${natalTag(nat, el)}` : tag;
+  const wearList = [{ el:recEl, tag:withNatal('命定', recEl), color:main, words:ELEMENT_COLOR_WORDS[recEl], primary:true }];
+  day.tiers.forEach(t => {
+    if (wearList.some(w => w.el === t.el) || avoidEls.includes(t.el) || natalScore(nat, t.el) <= -2) return; // 仇神不列入宜
+    wearList.push({ el:t.el, tag:withNatal(t.label.replace('色',''), t.el), color:colorForElement(t.el, profile, 0), words:ELEMENT_COLOR_WORDS[t.el] });
+  });
+  const avoidList = [...new Set(avoidEls)]
+    .filter(e => !wearList.some(w => w.el === e))
+    .map(e => ({ el:e, color:(e === avoidEl && avoid) ? avoid : colorForElement(e, profile, 0), words:ELEMENT_COLOR_WORDS[e] }));
 
   return {
     todayGan, todayZhi, todayEl, relation, recEl, avoidEl, avoidEls,
@@ -879,7 +994,8 @@ function computeDailyRecommendation(profile, dateObj){
     chongAnimal: ZHI_ANIMAL[chongZhi],
     shaDir: SHA_DIRECTION[todayZhi],
     zodiacZhi: Z, zodiacAnimal: animal, zodiacLabel: zr.label, group,
-    dayReason: day.reason, dayMode: day.mode, matrix, avoidTier,
+    dayReason: day.reason, dayMode: day.mode, matrix, avoidTier, wearList, avoidList,
+    natal: nat, dailyRecEl: dailyRec, natalSwitched,
   };
 }
 
@@ -950,6 +1066,8 @@ function fmtDate(d){
 // Short label for the Home screen's week strip — 今天/明天/後天 for the first three days (most
 // useful, so keep the familiar wording), plain weekday characters beyond that.
 function dayOffsetLabel(offset, baseDate){
+  if (offset === -2) return '前天';
+  if (offset === -1) return '昨天';
   if (offset === 0) return '今天';
   if (offset === 1) return '明天';
   if (offset === 2) return '後天';
@@ -1114,14 +1232,14 @@ function renderOB_Form(){
       </select>
     </div>
 
-    <button id="toggle-hour" class="flex items-center gap-2 text-[12px] text-charcoal/55 mb-4">
-      <i data-lucide="${d.hourKnown ? 'chevron-down' : 'chevron-right'}" style="width:14px;height:14px"></i>
-      進階：加入出生時辰（選填，可解鎖時柱）
-    </button>
-    ${d.hourKnown ? `
-    <select id="input-hour" class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] mb-6 focus:outline-none">
-      ${hourOptions(d.hour)}
-    </select>` : ''}
+    <label class="block text-[12px] tracking-wide text-charcoal/60 mb-2">出生時辰</label>
+    <select id="input-hour" class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[15px] mb-2 focus:outline-none focus:border-charcoal/40">
+      <option value="" ${!d.hourKnown ? 'selected' : ''}>不確定時辰</option>
+      ${hourOptions(d.hourKnown ? d.hour : null)}
+    </select>
+    <p class="text-[11px] text-charcoal/45 leading-relaxed mb-6">${d.hourKnown
+      ? '有時辰就能用完整四柱推算你的八字喜忌，推薦會更準。'
+      : '建議填寫：喜用神需要完整四柱才最準確；不確定的話，會先以年、月、日三柱估算。'}</p>
 
     <div class="flex-1"></div>
     <button id="btn-form-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
@@ -1523,6 +1641,7 @@ function renderHome(){
   viewDate.setDate(realToday.getDate() + offset);
 
   const rec = computeDailyRecommendation(p, viewDate);
+  const dayWord = dayOffsetLabel(offset, realToday);
   const meta = ELEMENT_META[rec.recEl];
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
@@ -1539,7 +1658,8 @@ function renderHome(){
 
   // 未來一週小工具：7 天的命定色一次看完，點哪天就切到哪天的完整推薦。第一天（今天）已經算過
   // 一次（上面的 rec），其餘 6 天各自輕量算一次即可，純本機計算沒有效能疑慮。
-  const weekStrip = Array.from({length:7}, (_,o) => {
+  // 前兩天（-2、-1）是過去的建議紀錄，0 是今天，1–6 是未來預覽。
+  const weekStrip = Array.from({length:9}, (_,i) => i - 2).map(o => {
     const d = new Date(realToday);
     d.setDate(realToday.getDate() + o);
     const r = o === offset ? rec : computeDailyRecommendation(p, d);
@@ -1566,10 +1686,11 @@ function renderHome(){
       </div>
     </div>
 
-    <p class="text-[10px] tracking-wide text-charcoal/35 mb-1.5">未來一週命定色 · 點選切換</p>
+    <p class="text-[10px] tracking-wide text-charcoal/35 mb-1.5">前兩天紀錄 · 未來一週命定色 · 點選切換</p>
     <div class="flex gap-2 overflow-x-auto pb-1 mb-2.5 -mx-5 px-5">
       ${weekStrip.map(w => `
-        <button data-day-offset="${w.offset}" class="tap-scale flex-none w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : 'border-line bg-white'}">
+        ${w.offset === 0 ? '<span class="flex-none w-px self-stretch bg-line my-2" aria-hidden="true"></span>' : ''}
+        <button data-day-offset="${w.offset}" class="tap-scale flex-none w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper' : 'border-line bg-white'}">
           <span class="text-[10px] ${offset===w.offset ? 'text-accent font-medium' : 'text-charcoal/45'}">${w.label}</span>
           <span class="w-6 h-6 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
           <span class="text-[9px] w-full text-center truncate px-0.5 ${offset===w.offset ? 'text-accent' : 'text-charcoal/40'}">${w.main.name}</span>
@@ -1579,18 +1700,18 @@ function renderHome(){
 
     ${isToday ? renderWeatherChip() : `
     <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2.5">
-      <i data-lucide="info" style="width:11px;height:11px" class="flex-none"></i>
-      <span>先讓你預覽，實際穿搭厚薄請依當天天氣調整</span>
+      <i data-lucide="${offset < 0 ? 'history' : 'info'}" style="width:11px;height:11px" class="flex-none"></i>
+      <span>${offset < 0 ? `這是${dayWord}的穿搭建議紀錄` : '先讓你預覽，實際穿搭厚薄請依當天天氣調整'}</span>
     </div>`}
 
     <div id="hero-card" class="rounded-[22px] p-4 mb-3 shadow-card relative overflow-hidden" style="background:${rec.main.hex}">
       <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,0.25) 100%)"></div>
       <div class="relative z-10">
         <div class="flex items-center justify-between mb-2">
-          <span class="text-[10px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">今日命定色</span>
+          <span class="text-[10px] tracking-widest px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${textOn(rec.main.hex)}">${isToday ? '今日' : dayWord}命定色</span>
           ${elementBadgeSolid(rec.main.element)}
         </div>
-        <p class="text-[11.5px] mb-0.5" style="color:${textOn(rec.main.hex)}; opacity:0.85">${p.name ? p.name+'，' : ''}今天最適合你的顏色</p>
+        <p class="text-[11.5px] mb-0.5" style="color:${textOn(rec.main.hex)}; opacity:0.85">${p.name ? p.name+'，' : ''}${isToday ? '今天' : dayWord}最適合你的顏色</p>
         <p class="font-mast text-[34px] font-semibold leading-[1.05]" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
         <p class="text-[12px] mt-1" style="color:${textOn(rec.main.hex)}; opacity:0.85">${rec.main.pantone} · ${rec.main.hex}</p>
       </div>
@@ -1604,28 +1725,31 @@ function renderHome(){
       </div>
       <p class="text-[10.5px] text-charcoal/45 mb-1">${rec.dayGZ}${rec.dayAnimal}日 · 沖${rec.chongAnimal}煞${rec.shaDir}</p>
       <p class="text-[11px] text-charcoal/60 leading-snug mb-2.5">${rec.theme.desc}</p>
-      ${rec.avoid ? `
-      <div class="flex items-center gap-1 flex-none mb-2.5" title="依你的生肖，今天盡量避開這個顏色">
-        <i data-lucide="alert-circle" style="width:11px;height:11px" class="text-charcoal/35 flex-none"></i>
-        <span class="text-[10px] text-charcoal/40 flex-none">你今天忌</span>
-        <span class="w-5 h-5 rounded-full flex-none" style="background:${rec.avoid.hex}; border:1px solid rgba(0,0,0,0.1)"></span>
-        <span class="text-[10.5px] text-charcoal/50">${rec.avoid.name}（${rec.avoidEls.map(e => ELEMENT_COLOR_WORDS[e]).join('、')}）</span>
-      </div>` : ''}
-      <div class="divider-dash w-full mb-2"></div>
-      <p class="text-[10px] tracking-wide text-charcoal/40 mb-1.5">今日通用五行穿衣（所有生肖）</p>
-      <div class="grid grid-cols-2 gap-1.5">
-        ${rec.matrix.map(t => `
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span class="w-4 h-4 rounded-full flex-none" style="background:${t.color.hex}; border:1px solid rgba(0,0,0,0.08)"></span>
-          <span class="text-[10.5px] font-medium flex-none">${t.label}</span>
-          <span class="text-[10px] text-charcoal/50 truncate">${t.el}｜${t.words}</span>
-        </div>`).join('')}
-        <div class="flex items-center gap-1.5 min-w-0">
-          <i data-lucide="ban" style="width:14px;height:14px" class="text-charcoal/40 flex-none"></i>
-          <span class="text-[10.5px] font-medium flex-none">${rec.avoidTier.label}</span>
-          <span class="text-[10px] text-charcoal/50 truncate">${rec.avoidTier.els.join('')}｜${rec.avoidTier.words}</span>
+      <div class="divider-dash w-full mb-2.5"></div>
+      <div class="flex items-start gap-2 mb-2">
+        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold text-white" style="background:#4C7A5E">宜</span>
+        <div class="flex flex-wrap gap-1.5 min-w-0">
+          ${rec.wearList.map(w => `
+          <span class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 ${w.primary ? 'bg-white border-2 border-accent' : 'bg-white border border-line'}">
+            <span class="w-4 h-4 rounded-full flex-none" style="background:${w.color.hex}; border:1px solid rgba(0,0,0,0.08)"></span>
+            <span class="text-[10.5px] ${w.primary ? 'font-semibold' : ''}">${w.words}</span>
+            <span class="text-[9px] ${w.primary ? 'text-accent' : 'text-charcoal/40'}">${w.tag}</span>
+          </span>`).join('')}
         </div>
       </div>
+      ${rec.avoidList.length ? `
+      <div class="flex items-start gap-2">
+        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-semibold text-charcoal/60 border border-charcoal/30">忌</span>
+        <div class="flex flex-wrap gap-1.5 min-w-0">
+          ${rec.avoidList.map(a => `
+          <span class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 border border-dashed border-charcoal/25 text-charcoal/45">
+            <span class="relative w-4 h-4 rounded-full flex-none overflow-hidden opacity-60" style="background:${a.color.hex}; border:1px solid rgba(0,0,0,0.08)">
+              <span class="absolute left-[-2px] right-[-2px] top-1/2 h-[1.5px] bg-charcoal/70 rotate-[-45deg]"></span>
+            </span>
+            <span class="text-[10.5px] line-through decoration-charcoal/30">${a.words}</span>
+          </span>`).join('')}
+        </div>
+      </div>` : ''}
     </div>
 
     ${lookMatches.length ? `
@@ -1851,6 +1975,7 @@ function renderSeasonReferenceCard(season){
 function renderProfile(){
   const p = state.profile;
   const bazi = getFullBaziInfo(p.birthDate, p.hourKnown ? p.hour : undefined);
+  const natal = getProfileNatal(p);
   const meta = ELEMENT_META[p.dayMasterElement];
   const seasonMeta = SEASON_META[p.season];
   const checkins = loadCheckins();
@@ -1897,6 +2022,24 @@ function renderProfile(){
     ${p.hourKnown ? `<div class="grid grid-cols-3 gap-2.5 mb-5">${baziPillar('時柱', bazi.timeGZ)}<div></div><div></div></div>` : `
       <button id="btn-add-hour" class="text-[11.5px] text-charcoal/45 flex items-center gap-1 mb-5"><i data-lucide="plus-circle" style="width:12px;height:12px"></i> 補填出生時辰以解鎖時柱</button>
     `}
+
+    ${natal ? `
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">八字喜忌（每日命定色會一併參考）</p>
+    <div class="rounded-2xl border border-line bg-white p-4 mb-5">
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        ${[['用神', natal.use, true], ['喜神', natal.like, true], ['忌神', natal.avoid, false], ['仇神', natal.enemy, false]].map(([label, el, good]) => `
+        <div class="flex items-center gap-2 rounded-xl px-2.5 py-2 ${good ? 'bg-accentSoft/60' : 'bg-paper'}">
+          ${elementBadge(el)}
+          <div class="min-w-0">
+            <p class="text-[11px] ${good ? 'text-charcoal/70 font-medium' : 'text-charcoal/45'}">${label}</p>
+            <p class="text-[10.5px] text-charcoal/50 truncate ${good ? '' : 'line-through decoration-charcoal/25'}">${ELEMENT_COLOR_WORDS[el]}</p>
+          </div>
+        </div>`).join('')}
+      </div>
+      <p class="text-[11.5px] text-charcoal/55 leading-relaxed">${natal.reason}${natal.climate ? `（調候喜${natal.climate}：${ELEMENT_COLOR_WORDS[natal.climate]}）` : ''}。</p>
+      ${!natal.hourKnown ? `<p class="text-[11px] text-accent/80 mt-1.5">目前未填時辰，只用三柱估算；補填時辰會更準。</p>` : ''}
+      <p class="text-[10px] text-charcoal/35 mt-1.5">簡化推算（扶抑＋調候，地支取本氣），僅供穿搭參考。</p>
+    </div>` : ''}
 
     <div class="rounded-2xl border border-line bg-paper p-4 mb-5 flex items-center justify-between text-[13px]">
       <span class="text-charcoal/55">農曆生日</span>
@@ -2274,9 +2417,13 @@ function bindEvents(){
     state.formDraft.birthDay = e.target.value;
     syncBirthdateFromParts(); mount();
   });
-  app.querySelector('#toggle-hour')?.addEventListener('click', () => { state.formDraft.hourKnown = !state.formDraft.hourKnown; mount(); });
   app.querySelector('#btn-lookbook-toggle')?.addEventListener('click', () => { state.lookbookShowAll = !state.lookbookShowAll; mount(); });
-  app.querySelector('#input-hour')?.addEventListener('change', (e) => { state.formDraft.hour = parseInt(e.target.value,10); });
+  app.querySelector('#input-hour')?.addEventListener('change', (e) => {
+    const v = e.target.value;
+    state.formDraft.hourKnown = v !== '';
+    state.formDraft.hour = v === '' ? 12 : parseInt(v, 10);
+    mount();
+  });
 
   app.querySelector('#btn-form-next')?.addEventListener('click', () => {
     if (!state.formDraft.birthdate) return;
