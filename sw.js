@@ -38,10 +38,11 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // App shell (index.html / this scope's root): try the network first so a change Ivy
-  // publishes shows up on the next visit, but fall back to the cached copy when offline.
+  // App shell (index.html / this scope's root) and the outfit data: try the network first so a
+  // change Ivy publishes (including newly added looks) shows up on the next visit, but fall back
+  // to the cached copy when offline.
   const url = new URL(req.url);
-  const isAppShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+  const isAppShell = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/data/looks.js');
   if (isAppShell) {
     event.respondWith(
       fetch(req).then((res) => {
