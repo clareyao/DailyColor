@@ -1782,6 +1782,7 @@ function renderHome(){
           <span class="font-serif text-[20px] font-semibold leading-tight truncate">${p.name || '我'}</span>
           <i data-lucide="chevron-down" style="width:15px;height:15px" class="text-accent flex-none"></i>
         </button>
+        <p class="text-[11.5px] text-charcoal/55 mt-0.5">${p.dayMasterGan || ''}${p.dayMasterElement}日主 · 屬${rec.zodiacAnimal}</p>
       </div>
       <div class="flex items-center gap-1.5 flex-none">
         ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
@@ -1811,11 +1812,16 @@ function renderHome(){
       <span>${offset < 0 ? `這是${dayWord}的穿搭建議紀錄` : '先讓你預覽，實際穿搭厚薄請依當天天氣調整'}</span>
     </div>`}
 
-    <div id="hero-card" class="rounded-[18px] px-4 py-3 mb-2.5 shadow-card relative overflow-hidden flex items-center gap-3" style="background:${rec.main.hex}">
+    ${/* 轉運色色塊：左邊大字日期，右邊轉運色名稱 */''}
+    <div id="hero-card" class="rounded-[18px] px-4 py-3 mb-2.5 shadow-card relative overflow-hidden flex items-center gap-3.5" style="background:${rec.main.hex}">
       <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 100%)"></div>
+      <div class="relative z-10 flex-none text-center pr-3.5" style="color:${textOn(rec.main.hex)}; border-right:1px solid currentColor; border-color:color-mix(in srgb, currentColor 35%, transparent)">
+        <p class="font-mast text-[34px] font-semibold leading-none">${viewDate.getDate()}</p>
+        <p class="text-[11px] mt-1 tracking-wide" style="opacity:0.85">${viewDate.getMonth()+1}月 · 週${['日','一','二','三','四','五','六'][viewDate.getDay()]}</p>
+      </div>
       <div class="relative z-10 flex-1 min-w-0">
-        <p class="text-[10.5px] tracking-wide" style="color:${textOn(rec.main.hex)}; opacity:0.85">${fmtDate(viewDate)} · ${isToday ? '今日' : dayWord}轉運色</p>
-        <p class="font-mast text-[24px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
+        <p class="text-[11px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色</p>
+        <p class="font-mast text-[26px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
       </div>
       <div class="relative z-10 flex-none">
         ${elementBadgeSolid(rec.main.element)}
@@ -1826,7 +1832,6 @@ function renderHome(){
       <div class="flex items-center gap-1.5 mb-1">
         <i data-lucide="${rec.theme.icon}" style="width:14px;height:14px" class="flex-none"></i>
         <p class="font-serif text-[13px] font-semibold truncate">${rec.theme.title}</p>
-        <span class="ml-auto text-[10px] text-charcoal/40 flex-none">屬${rec.zodiacAnimal}</span>
       </div>
       <p class="text-[10.5px] text-charcoal/45 mb-1">${rec.dayGZ}${rec.dayAnimal}日 · 沖${rec.chongAnimal}煞${rec.shaDir}</p>
       <p class="text-[11px] text-charcoal/60 leading-snug mb-2.5">${rec.theme.desc}</p>
