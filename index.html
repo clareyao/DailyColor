@@ -2213,6 +2213,16 @@ function renderProfile(){
       <span class="font-medium">${bazi.lunarStr}　${bazi.zodiac}年</span>
     </div>
 
+    <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季色彩型 · 點選直接更換</p>
+    <div class="grid grid-cols-4 gap-2 mb-5">
+      ${['spring','summer','autumn','winter'].map(k => {
+        const m = SEASON_META[k]; const on = p.season === k;
+        return `<button data-quick-season="${k}" class="tap-scale rounded-2xl border py-2.5 text-center ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-white'}">
+          <span class="block text-[18px] leading-none mb-1">${m.emoji}</span>
+          <span class="block text-[12px] ${on ? 'font-semibold' : 'text-charcoal/65'}">${m.label}</span>
+        </button>`; }).join('')}
+    </div>
+
     ${seasonMeta ? `
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">色彩基調說明</p>
     <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[13px] text-charcoal/65 leading-relaxed">
@@ -2742,6 +2752,14 @@ function bindEvents(){
     state.photo = { dataUrl:null, status:'idle', result:null };
     state.onboardingStep = 'photo'; state.screen = 'onboarding'; mount();
   });
+  // 直接切換四季型：只改季節與色調，不必重新測驗，其他資料保留
+  app.querySelectorAll('[data-quick-season]').forEach(b => b.addEventListener('click', () => {
+    const season = b.getAttribute('data-quick-season');
+    if (state.profile.season === season) return;
+    state.profile = buildProfile({ ...state.profile, season, tone: SEASON_DEFAULT_TONE[season] });
+    upsertProfileRecord(state.profile);
+    mount();
+  }));
   app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
     editCurrent();
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
