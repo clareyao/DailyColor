@@ -2303,8 +2303,9 @@ function renderModal(){
           <img src="${sc.dataUrl}" class="w-full rounded-2xl mb-5" style="max-height:52vh;object-fit:contain;" />
           <div class="flex gap-3">
             <button id="btn-share-native" class="tap-scale flex-1 bg-accent text-cream rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5"><i data-lucide="send" style="width:15px;height:15px"></i>分享給朋友</button>
-            <button id="btn-share-download" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5"><i data-lucide="download" style="width:15px;height:15px"></i>下載圖片</button>
+            <button id="btn-share-download" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5"><i data-lucide="download" style="width:15px;height:15px"></i>${isIOSDevice() ? '存到照片' : '下載圖片'}</button>
           </div>
+          ${isIOSDevice() ? '<p class="text-[11px] text-charcoal/45 mt-3">按「存到照片」後選「儲存影像」；也可以長按上方圖片儲存</p>' : ''}
           ` : `
           <p class="text-[13px] text-charcoal/55 mb-4 py-4">圖卡生成失敗，請稍後再試一次</p>
           <button id="btn-share-close" class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px]">關閉</button>
@@ -2333,7 +2334,7 @@ function shareChipRow(label, c){
     <span style="width:30px;height:30px;flex:none;border-radius:999px;background:${c.hex};border:1px solid rgba(0,0,0,.06);"></span>
     <div style="flex:1;min-width:0;">
       <p style="font-size:11px;color:rgba(45,41,38,.4);margin:0 0 1px;">${label}</p>
-      <p style="font-size:12.5px;font-weight:500;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name} <span style="color:rgba(45,41,38,.4);font-weight:400;">${c.hex}</span></p>
+      <p style="font-size:12.5px;font-weight:500;margin:0;line-height:1.6;white-space:nowrap;">${c.name}</p>
     </div>
   </div>`;
 }
@@ -2364,7 +2365,9 @@ function buildShareCardNode(rec, profile, dateObj, look){
               <span style="width:14px;height:14px;border-radius:999px;background:#11589F;display:inline-block;margin-left:-6px;"></span>
             </div>
             <p style="letter-spacing:.35em;font-size:11px;color:rgba(45,41,38,.4);margin:0 0 6px;">DAILY COLOR</p>
-            <p style="font-size:13px;color:rgba(45,41,38,.55);margin:0 0 16px;">${fmtDate(dateObj)}</p>
+            <p style="font-size:13px;color:rgba(45,41,38,.55);margin:0 0 10px;">${fmtDate(dateObj)}</p>
+            ${/* 用戶名 · 本命五行（日主）· 生肖 */''}
+            <p style="font-family:'Noto Serif TC',serif;font-size:16px;font-weight:600;margin:0 0 16px;">${profile.name ? profile.name + ' · ' : ''}${profile.dayMasterGan || ''}${profile.dayMasterElement}日主 · 屬${rec.zodiacAnimal}</p>
           </div>
           <div style="height:1px;background-image:repeating-linear-gradient(to right, #C9C2B4 0, #C9C2B4 4px, transparent 4px, transparent 9px);margin:0 30px 20px;"></div>
           <div style="display:flex;align-items:flex-start;padding:0 30px;gap:16px;">
@@ -2377,7 +2380,7 @@ function buildShareCardNode(rec, profile, dateObj, look){
           </div>
           <div style="padding:22px 30px 34px;">
             <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;text-align:center;color:rgba(45,41,38,.55);margin:0 0 16px;">"${rec.quote}"</p>
-            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.name ? profile.name+' · ' : ''}${profile.seasonPending ? '' : seasonLabel(profile)+' · '}屬${rec.zodiacAnimal} · ${rec.dayGZ}日 沖${rec.chongAnimal}${look ? ' · '+look.title : ''}</p>
+            <p style="text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(45,41,38,.35);margin:0;">${profile.seasonPending ? '' : seasonLabel(profile)+' · '}${rec.dayGZ}日 沖${rec.chongAnimal}${look ? ' · '+look.title : ''}</p>
           </div>
         </div>
       </div>
@@ -2401,7 +2404,8 @@ function handleShare(){
   }
   const today = new Date();
   const rec = computeDailyRecommendation(state.profile, today);
-  const lookMatch = findBestLook(rec.recEl, rec.main, state.weather.warmth, state.profile.season);
+  // 圖卡用首頁今日穿搭的第一套，兩邊一致，也不會選到含忌色的穿搭
+  const lookMatch = findDailyLooks(rec, today.toDateString())[0] || { look:null };
   state.showShareSheet = true;
   state.shareCard = { status:'generating', dataUrl:null, blob:null };
   renderModal();
@@ -2457,20 +2461,40 @@ function handleShare(){
   });
 }
 
-function downloadShareCard(){
+// iPhone／iPad（含加到主畫面的 App 模式）不支援 <a download>，按了不會有任何反應；
+// 那裡只能透過系統分享面板的「儲存影像」存進照片。
+function isIOSDevice(){
+  return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+function shareCardFile(){
+  const blob = state.shareCard.blob;
+  return blob ? new File([blob], `daily-color-outfit-${new Date().toISOString().slice(0,10)}.png`, { type:'image/png' }) : null;
+}
+async function downloadShareCard(){
   if (!state.shareCard.dataUrl) return;
+  const file = shareCardFile();
+  if (isIOSDevice()) {
+    if (file && navigator.canShare && navigator.canShare({ files:[file] })) {
+      try { await navigator.share({ files:[file] }); } catch (e) { /* 使用者取消 */ }
+    } else {
+      alert('請長按上方圖片，選「加入照片」即可儲存');
+    }
+    return;
+  }
+  // 其他瀏覽器：用 blob 網址下載（比 data URL 穩定，大圖也不會失敗）
+  const url = state.shareCard.blob ? URL.createObjectURL(state.shareCard.blob) : state.shareCard.dataUrl;
   const link = document.createElement('a');
-  link.download = `daily-color-outfit-${new Date().toISOString().slice(0,10)}.png`;
-  link.href = state.shareCard.dataUrl;
+  link.download = file ? file.name : 'daily-color-outfit.png';
+  link.href = url;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  if (url.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 async function shareShareCard(){
-  const blob = state.shareCard.blob;
-  if (!blob) { downloadShareCard(); return; }
-  const file = new File([blob], `daily-color-outfit-${new Date().toISOString().slice(0,10)}.png`, { type:'image/png' });
+  const file = shareCardFile();
+  if (!file) { downloadShareCard(); return; }
   if (navigator.canShare && navigator.canShare({ files:[file] })) {
     try {
       await navigator.share({ files:[file], title:'今日轉運色穿搭', text:'我今天的轉運色穿搭圖卡 🎨' });
