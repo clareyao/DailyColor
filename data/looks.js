@@ -123,6 +123,10 @@ const BRAND_PALETTE = {
   Kangaroo: { en:'Kangaroo', zh:'袋鼠棕', hex:'#947453', near:'c39' },
   Peridot: { en:'Peridot', zh:'橄欖石綠', hex:'#6F8A47', near:'c29' },
   Scarab: { en:'Scarab', zh:'聖甲蟲綠', hex:'#1A332D', near:'c27' },
+  BitterChocolate: { en:'Bitter Chocolate', zh:'苦甜巧克力', hex:'#50302F', near:'c41' },
+  Gargoyle: { en:'Gargoyle', zh:'石像灰', hex:'#686767', near:'c48' },
+  Buckskin: { en:'Buckskin', zh:'鹿皮棕', hex:'#CE9C66', near:'c39' },
+  Camel: { en:'Camel', zh:'駝絨棕', hex:'#B59476', near:'c39' },
 };
 
 const LOOK_CARDS = [
@@ -190,4 +194,9 @@ const LOOK_CARDS = [
   { id:'look61', img:'images/look61.jpg', title:'淡水綠西裝外套 × 薑黃緞面長裙', desc:'淡水綠寬版西裝外套搭薑黃色緞面長裙，星雲藍手拿包與蕪菁甘藍綁帶短靴，明亮撞色超吸睛。', colors:['PaleAqua','NebulasBlue','Turmeric','Rutabaga'], areas:[0.403,0.108,0.403,0.086], warmth:['mild','cool'] },
   { id:'look62', img:'images/look62.jpg', title:'豆腐白刺繡毛衣 × 袋鼠棕寬褲', desc:'豆腐白花卉刺繡毛衣搭袋鼠棕寬版長褲，褪色丹寧鍊條包與夾腳涼鞋，自然溫柔的田園風。', colors:['Tofu','Kangaroo','FadedDenim'], areas:[0.392,0.49,0.118], warmth:['mild','cool'] },
   { id:'look63', img:'images/look63.jpg', title:'橄欖石綠碎花襯衫 × 聖甲蟲綠絨面長裙', desc:'橄欖石綠直條碎花襯衫紮進聖甲蟲綠絨面排釦長裙，黑色鱷魚紋包與白襪流蘇樂福鞋，學院復古感。', colors:['Peridot','Scarab','JetBlack'], areas:[0.368,0.526,0.105], warmth:['cool','mild'] },
+  { id:'look64', img:'images/look64.jpg', title:'苦甜巧克力針織開衫 × 豆腐白點點長裙', desc:'苦甜巧克力色合身針織開衫配金色長項鍊，豆腐白底石板路褐圓點百褶長裙，溫柔復古的法式風情。', colors:['BitterChocolate','Tofu','RockyRoad'], areas:[0.425,0.478,0.097], warmth:['cool','mild'] },
+  { id:'look65', img:'images/look65.jpg', title:'鴿子灰格紋上衣 × 石像灰打褶寬褲', desc:'鴿子灰格紋合身上衣搭石像灰打褶寬褲，椰奶白麻花毛帽與袋鼠棕羊羔毛外套，冬日慵懶感。', colors:['CoconutMilk','Paloma','Gargoyle','Kangaroo'], areas:[0.103,0.299,0.427,0.171], warmth:['cold','cool'] },
+  { id:'look66', img:'images/look66.jpg', title:'鹿皮棕羊羔毛外套 × 花崗岩褐窄裙', desc:'鹿皮棕麂皮羊羔毛短外套內搭暮藍高領，花崗岩褐毛呢窄裙配黑褲襪與樂福鞋，經典學院風。', colors:['EveningBlue','Buckskin','BrownGranite','JetBlack'], areas:[0.13,0.489,0.272,0.109], warmth:['cold','cool'] },
+  { id:'look67', img:'images/look67.jpg', title:'駝絨棕毛毛外套 × 菊苣咖啡蕾絲長裙', desc:'駝絨棕長毛短外套內搭月光白高領毛衣，菊苣咖啡蕾絲窄長裙配黑褲襪與方頭鞋，溫暖又有女人味。', colors:['Camel','Moonbeam','ChicoryCoffee','JetBlack'], areas:[0.364,0.146,0.405,0.085], warmth:['cold','cool'] },
+  { id:'look68', img:'images/look68.jpg', title:'灰霧藍毛毛外套 × 峰石褐燈芯絨喇叭褲', desc:'灰霧藍長毛短外套搭峰石褐燈芯絨喇叭褲，椰奶白貝雷帽與菸草棕手提包，七〇年代復古感。', colors:['CoconutMilk','DustyBlue','Emperador','TobaccoBrown'], areas:[0.101,0.42,0.378,0.101], warmth:['cold','cool'] },
 ];
