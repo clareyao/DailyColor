@@ -129,6 +129,9 @@ const BRAND_PALETTE = {
   Camel: { en:'Camel', zh:'駝絨棕', hex:'#B59476', near:'c39' },
   Driftwood: { en:'Driftwood', zh:'浮木灰', hex:'#847A75', near:'c47' },
   OliveOil: { en:'Olive Oil', zh:'橄欖油綠', hex:'#948134', near:'c29' },
+  MistedYellow: { en:'Misted Yellow', zh:'薄霧黃', hex:'#DAB965', near:'c32' },
+  CallisteGreen: { en:'Calliste Green', zh:'卡利斯特綠', hex:'#808A56', near:'c29' },
+  ArabianSpice: { en:'Arabian Spice', zh:'阿拉伯香料紅', hex:'#894631', near:'c41' },
 };
 
 const LOOK_CARDS = [
@@ -206,4 +209,9 @@ const LOOK_CARDS = [
   { id:'look71', img:'images/look71.jpg', title:'雲雀色飛行外套 × 蕪菁甘藍長裙', desc:'雲雀色寬版飛行外套內搭椰奶白上衣，蕪菁甘藍淡黃緞面魚尾裙，菸草棕鉚釘手拿包與針織鞋，柔和又有型。', colors:['Lark','CoconutMilk','TobaccoBrown','Rutabaga'], areas:[0.366,0.146,0.122,0.366], warmth:['cool','mild'] },
   { id:'look72', img:'images/look72.jpg', title:'橄欖油綠針織背心 × 藍莓色襯衫寬褲', desc:'橄欖油綠羅紋細肩背心疊穿藍莓色襯衫，同色系打褶氣球寬褲與尖頭鞋，簡約有層次。', colors:['OliveOil','Blueberry'], areas:[0.333,0.667], warmth:['cool','mild'] },
   { id:'look73', img:'images/look73.jpg', title:'鴿子灰格紋背心 × 墨黑蕾絲邊長裙', desc:'鴿子灰格紋垂墜背心疊穿黑色透膚高領，墨黑蕾絲邊不規則長裙配蕾絲長褲，甜酷兼具。', colors:['Paloma','JetBlack'], areas:[0.333,0.667], warmth:['cool','mild'] },
+  { id:'look74', img:'images/look74.jpg', title:'彩色條紋短袖上衣 × 卡利斯特綠寬褲', desc:'薄紗綠、薄霧黃與橄欖油綠拼接條紋短袖上衣，卡利斯特綠高腰寬褲，焦赭紅托特包配芥黃襪與流蘇樂福鞋，復古又明亮。', colors:['GossamerGreen','MistedYellow','OliveOil','CallisteGreen','BurntSienna'], areas:[0.152,0.152,0.152,0.455,0.091], warmth:['mild','hot'] },
+  { id:'look75', img:'images/look75.jpg', title:'椰奶白西裝外套 × 奶油甜桃針織', desc:'椰奶白無領西裝外套內搭奶油甜桃羅紋針織，豆腐白寬褲與米色樂福鞋，白色絲巾包頭，一身溫柔奶油色系。', colors:['CoconutMilk','CremeDePeche','Tofu'], areas:[0.417,0.167,0.417], warmth:['cool','mild'] },
+  { id:'look76', img:'images/look76.jpg', title:'黃豆色羊羔毛外套 × 椰奶白直筒褲', desc:'黃豆色短版羊羔毛外套疊穿花崗岩褐針織背心，椰奶白直筒褲配深咖啡樂福鞋與斜背包，溫暖學院風。', colors:['Soybean','BrownGranite','CoconutMilk'], areas:[0.417,0.167,0.417], warmth:['cold','cool'] },
+  { id:'look77', img:'images/look77.jpg', title:'丁香灰透膚襯衫 × 藻海藍長裙', desc:'丁香灰光澤透膚泡泡袖襯衫疊穿鴿子灰繡花小可愛，藻海藍百褶長裙配黑色尖頭平底鞋，優雅低調。', colors:['LilacGray','Paloma','SargassoSea'], areas:[0.357,0.107,0.536], warmth:['cool','mild'] },
+  { id:'look78', img:'images/look78.jpg', title:'阿拉伯香料紅西裝 × 鹿皮棕風衣裙', desc:'阿拉伯香料紅西裝外套披肩，焦赭紅碎花襯衫，鹿皮棕雙排扣風衣長裙，配咖啡色雕花牛津鞋與皮革公事包，秋意濃厚。', colors:['ArabianSpice','BurntSienna','Buckskin'], areas:[0.417,0.167,0.417], warmth:['cool','mild'] },
 ];
