@@ -46,7 +46,7 @@
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-<script src="data/looks.js?v=20261227114114"></script>
+<script src="data/looks.js?v=20261227114316"></script>
 
 <style>
   html, body { background:#FAF8F5; }
@@ -417,7 +417,8 @@ function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
       const key = wearEls.map(e => lookMajorColors(look).find(k => elOf(k) === e)).find(Boolean);
       const b = BRAND_PALETTE[key];
       const w = rec.wearList.find(x => x.el === elOf(key));
-      return { look, dist: COLOR_MATCH_MAX, tier: 'wear', score: good - bad, h: hashString(rotateKey + '|w|' + look.id),
+      // 依「宜用色佔大面積色的比例」排序，避免大面積色較多的穿搭永遠排在前面
+      return { look, dist: COLOR_MATCH_MAX, tier: 'wear', score: (good - bad) / els.length, h: hashString(rotateKey + '|w|' + look.id),
                colorRef: { id: key, name: b.zh, hex: b.hex, el: w.el, tag: w.tag } };
     })
     .filter(Boolean)

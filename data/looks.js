@@ -133,6 +133,10 @@ const BRAND_PALETTE = {
   CallisteGreen: { en:'Calliste Green', zh:'卡利斯特綠', hex:'#808A56', near:'c29' },
   ArabianSpice: { en:'Arabian Spice', zh:'阿拉伯香料紅', hex:'#894631', near:'c41' },
   ClearlyAqua: { en:'Clearly Aqua', zh:'清澈水綠', hex:'#D6E5E0', near:'c46' },
+  InsigniaBlue: { en:'Insignia Blue', zh:'徽章藍', hex:'#21354D', near:'c17' },
+  Hydro: { en:'Hydro', zh:'水域藍綠', hex:'#375E6D', near:'c25' },
+  ApricotNectar: { en:'Apricot Nectar', zh:'杏桃蜜', hex:'#F7AE80', near:'c08' },
+  Mushroom: { en:'Mushroom', zh:'蘑菇灰', hex:'#C4AFA1', near:'c09' },
 };
 
 const LOOK_CARDS = [
@@ -220,4 +224,8 @@ const LOOK_CARDS = [
   { id:'look81', img:'images/look81.jpg', title:'水獺棕短版西裝套裝 × 喀什米爾藍背心', desc:'水獺棕短版西裝外套與打褶寬褲，內搭喀什米爾藍針織背心、白襯衫與鯊魚灰格紋領帶，學院中性風。', colors:['Otter','CashmereBlue','Sharkskin'], areas:[0.688,0.215,0.097], warmth:['cool','mild'] },
   { id:'look82', img:'images/look82.jpg', title:'清澈水綠寬版襯衫 × 水獺棕寬褲', desc:'清澈水綠寬版襯衫隨性捲袖，水獺棕打褶寬褲配黑色樂福鞋與小肩背包，簡約輕鬆。', colors:['ClearlyAqua','Otter','JetBlack'], areas:[0.446,0.446,0.107], warmth:['mild','hot'] },
   { id:'look83', img:'images/look83.jpg', title:'杏黃色綁帶開衫 × 菸草棕牛仔長裙', desc:'杏黃色綁帶短版開衫內搭白色背心，菸草棕直筒牛仔長裙，米白小包配鉚釘瑪莉珍鞋，溫暖慵懶。', colors:['AlmondBuff','CoconutMilk','TobaccoBrown'], areas:[0.348,0.13,0.522], warmth:['mild','cool'] },
+  { id:'look84', img:'images/look84.jpg', title:'月光白針織長大衣 × 黑綠格紋寬褲', desc:'月光白羅紋針織長大衣內搭墨黑上衣，徽章藍與水域藍綠格紋束口寬褲，米色毛帽配駝色短靴，慵懶週末風。', colors:['Moonbeam','JetBlack','InsigniaBlue','Hydro'], areas:[0.42,0.14,0.245,0.196], warmth:['cold','cool'] },
+  { id:'look85', img:'images/look85.jpg', title:'杏桃蜜毛海毛衣 × 雲雀色A字裙', desc:'杏桃蜜毛海V領寬版毛衣，雲雀色A字短裙配棕色皮帶，豹紋報童帽與咖啡短靴，活潑溫暖。', colors:['ApricotNectar','Lark'], areas:[0.556,0.444], warmth:['cold','cool'] },
+  { id:'look86', img:'images/look86.jpg', title:'蘑菇灰大學T × 椰奶白長裙', desc:'蘑菇灰寬版刷毛大學T，椰奶白百褶長裙，黑白條紋圍巾、米色手套與黑色手提包，冬日溫柔休閒。', colors:['Mushroom','JetBlack','CoconutMilk'], areas:[0.435,0.13,0.435], warmth:['cold','cool'] },
+  { id:'look87', img:'images/look87.jpg', title:'芭蕾舞鞋粉紅開衫 × 菊苣咖啡長裙', desc:'芭蕾舞鞋粉紅V領針織開衫配珍珠項鍊，菊苣咖啡緞面抽褶長裙與深咖啡短靴，甜美優雅。', colors:['BalletSlipper','ChicoryCoffee'], areas:[0.4,0.6], warmth:['cool','mild'] },
 ];
