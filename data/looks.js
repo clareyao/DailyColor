@@ -127,6 +127,8 @@ const BRAND_PALETTE = {
   Gargoyle: { en:'Gargoyle', zh:'石像灰', hex:'#686767', near:'c48' },
   Buckskin: { en:'Buckskin', zh:'鹿皮棕', hex:'#CE9C66', near:'c39' },
   Camel: { en:'Camel', zh:'駝絨棕', hex:'#B59476', near:'c39' },
+  Driftwood: { en:'Driftwood', zh:'浮木灰', hex:'#847A75', near:'c47' },
+  OliveOil: { en:'Olive Oil', zh:'橄欖油綠', hex:'#948134', near:'c29' },
 };
 
 const LOOK_CARDS = [
@@ -199,4 +201,9 @@ const LOOK_CARDS = [
   { id:'look66', img:'images/look66.jpg', title:'鹿皮棕羊羔毛外套 × 花崗岩褐窄裙', desc:'鹿皮棕麂皮羊羔毛短外套內搭暮藍高領，花崗岩褐毛呢窄裙配黑褲襪與樂福鞋，經典學院風。', colors:['EveningBlue','Buckskin','BrownGranite','JetBlack'], areas:[0.13,0.489,0.272,0.109], warmth:['cold','cool'] },
   { id:'look67', img:'images/look67.jpg', title:'駝絨棕毛毛外套 × 菊苣咖啡蕾絲長裙', desc:'駝絨棕長毛短外套內搭月光白高領毛衣，菊苣咖啡蕾絲窄長裙配黑褲襪與方頭鞋，溫暖又有女人味。', colors:['Camel','Moonbeam','ChicoryCoffee','JetBlack'], areas:[0.364,0.146,0.405,0.085], warmth:['cold','cool'] },
   { id:'look68', img:'images/look68.jpg', title:'灰霧藍毛毛外套 × 峰石褐燈芯絨喇叭褲', desc:'灰霧藍長毛短外套搭峰石褐燈芯絨喇叭褲，椰奶白貝雷帽與菸草棕手提包，七〇年代復古感。', colors:['CoconutMilk','DustyBlue','Emperador','TobaccoBrown'], areas:[0.101,0.42,0.378,0.101], warmth:['cold','cool'] },
+  { id:'look69', img:'images/look69.jpg', title:'菊苣咖啡皮革外套 × 格紋不規則長裙', desc:'菊苣咖啡色短版皮革外套搭豆腐白底駝絨棕格紋不規則鬚邊長裙，黑色厚底穆勒鞋，率性又帶點復古。', colors:['ChicoryCoffee','Tofu','Camel'], areas:[0.444,0.333,0.222], warmth:['cool','mild'] },
+  { id:'look70', img:'images/look70.jpg', title:'墨黑流蘇毛衣 × 浮木灰緞面長裙', desc:'墨黑流蘇針織毛衣疊穿高領，浮木灰緞面魚尾長裙，珍珠編織包配蕾絲襪與瑪莉珍鞋，低調奢華。', colors:['JetBlack','Driftwood'], areas:[0.5,0.5], warmth:['cold','cool'] },
+  { id:'look71', img:'images/look71.jpg', title:'雲雀色飛行外套 × 蕪菁甘藍長裙', desc:'雲雀色寬版飛行外套內搭椰奶白上衣，蕪菁甘藍淡黃緞面魚尾裙，菸草棕鉚釘手拿包與針織鞋，柔和又有型。', colors:['Lark','CoconutMilk','TobaccoBrown','Rutabaga'], areas:[0.366,0.146,0.122,0.366], warmth:['cool','mild'] },
+  { id:'look72', img:'images/look72.jpg', title:'橄欖油綠針織背心 × 藍莓色襯衫寬褲', desc:'橄欖油綠羅紋細肩背心疊穿藍莓色襯衫，同色系打褶氣球寬褲與尖頭鞋，簡約有層次。', colors:['OliveOil','Blueberry'], areas:[0.333,0.667], warmth:['cool','mild'] },
+  { id:'look73', img:'images/look73.jpg', title:'鴿子灰格紋背心 × 墨黑蕾絲邊長裙', desc:'鴿子灰格紋垂墜背心疊穿黑色透膚高領，墨黑蕾絲邊不規則長裙配蕾絲長褲，甜酷兼具。', colors:['Paloma','JetBlack'], areas:[0.333,0.667], warmth:['cool','mild'] },
 ];
