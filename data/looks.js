@@ -116,6 +116,13 @@ const BRAND_PALETTE = {
   ChineseRed: { en:'Chinese Red', zh:'中國紅', hex:'#BE2B2E', near:'c02' },
   DustyBlue: { en:'Dusty Blue', zh:'灰霧藍', hex:'#8DAFC3', near:'c21' },
   Peapod: { en:'Peapod', zh:'豌豆綠', hex:'#8BBA7A', near:'c23' },
+  GoldenSpice: { en:'Golden Spice', zh:'金香料黃', hex:'#D3A040', near:'c32' },
+  GraniteGreen: { en:'Granite Green', zh:'灰岩綠', hex:'#7FA593', near:'c23' },
+  BabyBlue: { en:'Baby Blue', zh:'嬰兒藍', hex:'#BBDCF5', near:'c22' },
+  PaleAqua: { en:'Pale Aqua', zh:'淡水綠', hex:'#BED6D7', near:'c46' },
+  Kangaroo: { en:'Kangaroo', zh:'袋鼠棕', hex:'#947453', near:'c39' },
+  Peridot: { en:'Peridot', zh:'橄欖石綠', hex:'#6F8A47', near:'c29' },
+  Scarab: { en:'Scarab', zh:'聖甲蟲綠', hex:'#1A332D', near:'c27' },
 };
 
 const LOOK_CARDS = [
@@ -178,4 +185,9 @@ const LOOK_CARDS = [
   { id:'look56', img:'images/look56.jpg', title:'櫻桃番茄紅針織 × 海軍西裝藍牛仔褲', desc:'墨黑西裝外套披肩，內搭櫻桃番茄紅羅紋針織，海軍西裝藍原色寬版牛仔褲配方扣低跟鞋，俐落又亮眼。', colors:['JetBlack','CherryTomato','NavyBlazer'], areas:[0.375,0.208,0.417], warmth:['cool','mild'] },
   { id:'look57', img:'images/look57.jpg', title:'奶油蘭姆酒棕V領毛衣 × 墨黑喇叭褲', desc:'奶油蘭姆酒棕V領毛衣露出櫻桃番茄紅高領，墨黑喇叭長褲與黑色手提包，溫暖又知性。', colors:['CherryTomato','Butterum','JetBlack'], areas:[0.118,0.392,0.49], warmth:['cold','cool'] },
   { id:'look58', img:'images/look58.jpg', title:'鯊魚灰粗呢套裝', desc:'鯊魚灰綁帶西裝外套配同色窄裙，墨黑領巾與黑色小包，中國紅蝴蝶結尖頭鞋點亮整體，俐落都會感。', colors:['JetBlack','Sharkskin','ChineseRed'], areas:[0.136,0.741,0.123], warmth:['cold','cool'] },
+  { id:'look59', img:'images/look59.jpg', title:'人字紋印花洋裝 × 伊甸園綠寬腰帶', desc:'暮藍、金香料黃與灰岩綠交織的人字紋百褶洋裝，伊甸園綠寬版方扣腰帶與同色斜背包，配流蘇樂福鞋，復古又大器。', colors:['EveningBlue','GoldenSpice','GraniteGreen','Eden'], areas:[0.342,0.274,0.247,0.137], warmth:['cool','mild'] },
+  { id:'look60', img:'images/look60.jpg', title:'嬰兒藍高領 × 墨黑碎花背心洋裝', desc:'嬰兒藍高領上衣外搭墨黑碎花V領背心長洋裝，菸草棕馬鞍包配灰色休閒鞋，輕鬆又溫柔。', colors:['BabyBlue','JetBlack','TobaccoBrown'], areas:[0.333,0.556,0.111], warmth:['cool','mild'] },
+  { id:'look61', img:'images/look61.jpg', title:'淡水綠西裝外套 × 薑黃緞面長裙', desc:'淡水綠寬版西裝外套搭薑黃色緞面長裙，星雲藍手拿包與蕪菁甘藍綁帶短靴，明亮撞色超吸睛。', colors:['PaleAqua','NebulasBlue','Turmeric','Rutabaga'], areas:[0.403,0.108,0.403,0.086], warmth:['mild','cool'] },
+  { id:'look62', img:'images/look62.jpg', title:'豆腐白刺繡毛衣 × 袋鼠棕寬褲', desc:'豆腐白花卉刺繡毛衣搭袋鼠棕寬版長褲，褪色丹寧鍊條包與夾腳涼鞋，自然溫柔的田園風。', colors:['Tofu','Kangaroo','FadedDenim'], areas:[0.392,0.49,0.118], warmth:['mild','cool'] },
+  { id:'look63', img:'images/look63.jpg', title:'橄欖石綠碎花襯衫 × 聖甲蟲綠絨面長裙', desc:'橄欖石綠直條碎花襯衫紮進聖甲蟲綠絨面排釦長裙，黑色鱷魚紋包與白襪流蘇樂福鞋，學院復古感。', colors:['Peridot','Scarab','JetBlack'], areas:[0.368,0.526,0.105], warmth:['cool','mild'] },
 ];
