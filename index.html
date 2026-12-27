@@ -1519,10 +1519,17 @@ function renderOB_Photo(){
       <p class="text-center text-[11px] text-charcoal/40 mt-2">請將臉部對齊虛線框內</p>
     </div>
 
-    <input id="photo-file-input" type="file" accept="image/*" capture="user" class="hidden" />
-    <button id="btn-photo-pick" class="tap-scale w-full border border-line rounded-full py-3.5 text-[14px] mb-3">
-      ${ph.dataUrl ? '重新選擇照片' : '拍照或選擇照片'}
-    </button>
+    <!-- 兩個檔案欄位：有 capture 的會直接開相機；沒有 capture 的手機會開相簿（也可選拍照） -->
+    <input id="photo-file-input" type="file" accept="image/*" capture="user" class="hidden photo-file" />
+    <input id="photo-album-input" type="file" accept="image/*" class="hidden photo-file" />
+    <div class="flex gap-3 mb-3">
+      <button id="btn-photo-pick" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
+        <i data-lucide="camera" style="width:16px;height:16px"></i>${ph.dataUrl ? '重新拍照' : '拍照'}
+      </button>
+      <button id="btn-photo-album" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[14px] flex items-center justify-center gap-1.5">
+        <i data-lucide="image" style="width:16px;height:16px"></i>從相簿選擇
+      </button>
+    </div>
 
     ${ph.status === 'analyzing' ? `<p class="text-center text-[12px] text-charcoal/45 mb-2">分析中…</p>` : ''}
     ${ph.status === 'error' ? `<p class="text-center text-[12px]" style="color:#B23A2E">照片讀取失敗，請換一張再試一次</p>` : ''}
@@ -1556,7 +1563,7 @@ function renderOB_PhotoResult(){
 
     <div class="flex-1"></div>
     <button id="btn-photo-confirm" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] shadow-soft mb-3">使用這個結果</button>
-    <button id="btn-photo-retake" class="tap-scale w-full border border-line rounded-full py-3.5 text-[13.5px] mb-3">重新拍一張</button>
+    <button id="btn-photo-retake" class="tap-scale w-full border border-line rounded-full py-3.5 text-[13.5px] mb-3">重新拍照或選照片</button>
     <button id="btn-photo-to-quiz" class="tap-scale w-full text-[12.5px] text-charcoal/45 py-2">改做 9 題色彩測驗</button>
   </div>`;
 }
@@ -2659,7 +2666,10 @@ function bindEvents(){
   app.querySelector('#btn-photo-pick')?.addEventListener('click', () => {
     app.querySelector('#photo-file-input')?.click();
   });
-  app.querySelector('#photo-file-input')?.addEventListener('change', (e) => {
+  app.querySelector('#btn-photo-album')?.addEventListener('click', () => {
+    app.querySelector('#photo-album-input')?.click();
+  });
+  app.querySelectorAll('.photo-file').forEach(inp => inp.addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
@@ -2669,7 +2679,7 @@ function bindEvents(){
     };
     reader.onerror = () => { state.photo.status = 'error'; mount(); };
     reader.readAsDataURL(file);
-  });
+  }));
   app.querySelector('#btn-photo-analyze')?.addEventListener('click', () => {
     if (!state.photo.dataUrl) return;
     state.photo.status = 'analyzing'; mount();
