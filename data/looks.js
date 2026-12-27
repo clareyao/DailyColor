@@ -114,6 +114,8 @@ const BRAND_PALETTE = {
   DarkestSpruce: { en:'Darkest Spruce', zh:'深雲杉綠', hex:'#303D3C', near:'c28' },
   GoldenBrown: { en:'Golden Brown', zh:'金棕', hex:'#B47C38', near:'c39' },
   ChineseRed: { en:'Chinese Red', zh:'中國紅', hex:'#BE2B2E', near:'c02' },
+  DustyBlue: { en:'Dusty Blue', zh:'灰霧藍', hex:'#8DAFC3', near:'c21' },
+  Peapod: { en:'Peapod', zh:'豌豆綠', hex:'#8BBA7A', near:'c23' },
 };
 
 const LOOK_CARDS = [
@@ -171,4 +173,9 @@ const LOOK_CARDS = [
   { id:'look51', img:'images/look51.jpg', title:'菊苣咖啡西裝外套 × 香草卡士達長裙', desc:'菊苣咖啡色西裝外套搭香草卡士達襯衫與開衩長裙，褪色丹寧棒球帽配黑襪樂福鞋，學院風又溫柔。', colors:['FadedDenim','ChicoryCoffee','VanillaCustard','JetBlack'], areas:[0.084,0.37,0.462,0.084], warmth:['cool','mild'] },
   { id:'look52', img:'images/look52.jpg', title:'水獺棕皮革外套 × 金棕針織背心', desc:'水獺棕羊毛領皮革外套，內搭椰奶白針織衫與金棕針織背心，椰奶白寬褲大氣又溫暖。', colors:['Otter','GoldenBrown','CoconutMilk'], areas:[0.364,0.182,0.455], warmth:['cold','cool'] },
   { id:'look53', img:'images/look53.jpg', title:'豆腐白麵包外套 × 中國紅長裙', desc:'豆腐白寬版麵包外套內搭甜玉米色麻花開衫，中國紅窄長裙搶眼又有朝氣，格紋提袋與毛毛包增添俏皮。', colors:['Tofu','SweetCorn','ChineseRed'], areas:[0.429,0.143,0.429], warmth:['cold','cool'] },
+  { id:'look54', img:'images/look54.jpg', title:'墨黑西裝外套 × 灰霧藍長裙', desc:'墨黑寬版西裝外套內搭椰奶白鏤空針織背心與淺藍高領，灰霧藍窄長裙配銀色瑪莉珍鞋，優雅又帶點復古。', colors:['JetBlack','CoconutMilk','DustyBlue'], areas:[0.364,0.182,0.455], warmth:['cool','mild'] },
+  { id:'look55', img:'images/look55.jpg', title:'花崗岩褐粗呢西裝 × 玫瑰印花裙', desc:'花崗岩褐粗呢西裝外套內搭墨黑開襟衫與豌豆綠針織，鴿子灰底狂歡節橘紅玫瑰印花裙，配黑絲襪，復古又有個性。', colors:['BrownGranite','Peapod','JetBlack','Paloma','Fiesta'], areas:[0.395,0.105,0.105,0.219,0.175], warmth:['cold','cool'] },
+  { id:'look56', img:'images/look56.jpg', title:'櫻桃番茄紅針織 × 海軍西裝藍牛仔褲', desc:'墨黑西裝外套披肩，內搭櫻桃番茄紅羅紋針織，海軍西裝藍原色寬版牛仔褲配方扣低跟鞋，俐落又亮眼。', colors:['JetBlack','CherryTomato','NavyBlazer'], areas:[0.375,0.208,0.417], warmth:['cool','mild'] },
+  { id:'look57', img:'images/look57.jpg', title:'奶油蘭姆酒棕V領毛衣 × 墨黑喇叭褲', desc:'奶油蘭姆酒棕V領毛衣露出櫻桃番茄紅高領，墨黑喇叭長褲與黑色手提包，溫暖又知性。', colors:['CherryTomato','Butterum','JetBlack'], areas:[0.118,0.392,0.49], warmth:['cold','cool'] },
+  { id:'look58', img:'images/look58.jpg', title:'鯊魚灰粗呢套裝', desc:'鯊魚灰綁帶西裝外套配同色窄裙，墨黑領巾與黑色小包，中國紅蝴蝶結尖頭鞋點亮整體，俐落都會感。', colors:['JetBlack','Sharkskin','ChineseRed'], areas:[0.136,0.741,0.123], warmth:['cold','cool'] },
 ];
