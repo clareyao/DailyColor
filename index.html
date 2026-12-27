@@ -417,12 +417,12 @@ function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
       const key = wearEls.map(e => lookMajorColors(look).find(k => elOf(k) === e)).find(Boolean);
       const b = BRAND_PALETTE[key];
       const w = rec.wearList.find(x => x.el === elOf(key));
-      // 依「宜用色佔大面積色的比例」排序，避免大面積色較多的穿搭永遠排在前面
-      return { look, dist: COLOR_MATCH_MAX, tier: 'wear', score: (good - bad) / els.length, h: hashString(rotateKey + '|w|' + look.id),
+      // 排序：先依代表色在「宜」清單的順序（和頁面上宜色排列一致），同一色內再看宜用色比例，最後每日輪替
+      return { look, dist: COLOR_MATCH_MAX, tier: 'wear', rank: wearEls.indexOf(elOf(key)), score: (good - bad) / els.length, h: hashString(rotateKey + '|w|' + look.id),
                colorRef: { id: key, name: b.zh, hex: b.hex, el: w.el, tag: w.tag } };
     })
     .filter(Boolean)
-    .sort((a, b) => b.score - a.score || a.h - b.h);
+    .sort((a, b) => a.rank - b.rank || b.score - a.score || a.h - b.h);
   const out = mainMatches.concat(wearMatches).slice(0, n);
   if (out.length) return out;
   // 兩種都沒有時，退回「氣色最接近的一組」，但同樣不選含忌色的穿搭
