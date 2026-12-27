@@ -5,7 +5,7 @@
  * This does NOT add push notifications — see the app's own notes for why that needs a
  * separate, deliberate decision (a third-party push service or your own scheduled backend).
  */
-const CACHE_VERSION = 'daily-color-v19';
+const CACHE_VERSION = 'daily-color-v20';
 const CORE_ASSETS = [
   './',
   './index.html',

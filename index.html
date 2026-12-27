@@ -1542,6 +1542,13 @@ function renderOB_Photo(){
   </div>`;
 }
 
+// 結果頁上的次要季型說明（介於兩季之間時才顯示）
+function secondaryLine(season2){
+  const m = SEASON_META[season2];
+  if (!m) return '';
+  return `<p class="inline-block text-[12px] px-3 py-1 rounded-full bg-accentSoft/60 text-charcoal/70 mb-3">次要季型：${m.emoji} ${m.label}</p><p class="text-[11px] text-charcoal/45 -mt-1.5 mb-3">你介於兩季之間，兩季的顏色都適合</p>`;
+}
+
 function renderOB_PhotoResult(){
   const r = state.photo.result;
   const seasonMeta = SEASON_META[r.season];
@@ -1556,6 +1563,7 @@ function renderOB_PhotoResult(){
       <span class="text-4xl">${seasonMeta.emoji}</span>
       <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
       <p class="text-[12px] text-charcoal/50 mb-3">${seasonMeta.sub} · ${TONE_LABEL[r.tone]}</p>
+      ${secondaryLine(r.season2)}
       <p class="text-[13px] text-charcoal/60 leading-relaxed">${seasonMeta.desc}</p>
     </div>
 
@@ -1630,7 +1638,24 @@ function computeQuizResult(){
   else depthBucket = 'soft';
   const tone = `${temp}_${depthBucket}`;
   const season = TONE_TO_SEASON[tone];
-  return { tone, season };
+  // 只有一軸是 2:1、其他兩軸都 3:0 時，才算「介於兩季之間」，把那一軸翻過來得到次要季型。
+  // （三軸都猶豫代表整體不確定，不硬給次要季型）
+  const weak = ['temp','chroma','value'].filter(ax => { const v = Object.values(tally[ax]); return Math.abs(v[0] - v[1]) <= 1; });
+  return { tone, season, season2: weak.length === 1 ? secondarySeason({ temp, value, chroma }, weak, season) : null };
+}
+
+// 介於兩季之間：依「最不確定」的軸依序試著翻轉，第一個會換到別的季節的結果就當次要季型。
+function toneFromAxes(a){
+  const depth = a.value === 'light' ? (a.chroma === 'clear' ? 'bright' : 'light') : (a.chroma === 'clear' ? 'deep' : 'soft');
+  return `${a.temp}_${depth}`;
+}
+function secondarySeason(axes, weakAxes, season){
+  const flip = { temp:{warm:'cool',cool:'warm'}, value:{light:'deep',deep:'light'}, chroma:{clear:'muted',muted:'clear'} };
+  for (const ax of weakAxes) {
+    const s2 = TONE_TO_SEASON[toneFromAxes({ ...axes, [ax]: flip[ax][axes[ax]] })];
+    if (s2 && s2 !== season) return s2;
+  }
+  return null;
 }
 
 /* ============================================================
@@ -1721,7 +1746,10 @@ function analyzeSelfiePhoto(dataUrl){
 
         const tone = `${temp}_${depthBucket}`;
         const season = TONE_TO_SEASON[tone];
-        resolve({ tone, season });
+        // 數值很接近分界線的軸算「介於兩者之間」，越接近越優先翻轉
+        const near = [['temp', Math.abs(h - 20) / 3], ['value', Math.abs(l - 0.62) / 0.03], ['chroma', Math.abs(s - 0.28) / 0.03]]
+          .filter(x => x[1] < 1).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+        resolve({ tone, season, season2: secondarySeason({ temp, value, chroma }, near, season) });
       } catch (e) { reject(e); }
     };
     img.onerror = reject;
@@ -1743,6 +1771,7 @@ function renderOB_Result(){
       <span class="text-4xl">${seasonMeta.emoji}</span>
       <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
       <p class="text-[12px] text-charcoal/50 mb-3">${seasonMeta.sub} · ${TONE_LABEL[p.tone]}</p>
+      ${secondaryLine(p.season2)}
       <p class="text-[13px] text-charcoal/60 leading-relaxed mb-5">${seasonMeta.desc}</p>` : `
       <span class="text-4xl">🎨</span>
       <h3 class="font-serif text-xl font-semibold mt-2">四季色彩型：稍後再選</h3>
@@ -2690,8 +2719,8 @@ function bindEvents(){
     }, 50);
   });
   app.querySelector('#btn-photo-confirm')?.addEventListener('click', () => {
-    const { tone, season } = state.photo.result;
-    finalizeProfile(season, tone);
+    const { tone, season, season2 } = state.photo.result;
+    finalizeProfile(season, tone, season2 || null);
   });
   app.querySelector('#btn-photo-retake')?.addEventListener('click', () => {
     state.photo = { dataUrl:null, status:'idle', result:null };
@@ -2719,8 +2748,8 @@ function bindEvents(){
     const qIndex = state.onboardingStep - 4;
     if (state.quizAnswers[qIndex] === undefined) return;
     if (qIndex === QUIZ.length - 1) {
-      const { tone, season } = computeQuizResult();
-      finalizeProfile(season, tone);
+      const { tone, season, season2 } = computeQuizResult();
+      finalizeProfile(season, tone, season2 || null);
     } else {
       state.onboardingStep += 1; mount();
     }
@@ -2817,7 +2846,7 @@ function bindEvents(){
   }));
 }
 
-function finalizeProfile(season, tone){
+function finalizeProfile(season, tone, season2){
   const d = state.formDraft;
   state.profile = buildProfile({
     id: state.editingProfileId || ('p' + Date.now().toString(36)),
@@ -2827,7 +2856,8 @@ function finalizeProfile(season, tone){
     hour: d.hour,
     season, tone,
     // 重新測驗時保留原本的次要季型（若和新的主要季型相同，buildProfile 會自動清掉）
-    season2: (state.editingProfileId && state.profile?.id === state.editingProfileId) ? state.profile.season2 : null,
+    // 測驗或拍照會直接給出次要季型（或明確給 null）；手動選季型時保留原本的次要季型
+    season2: season2 !== undefined ? season2 : ((state.editingProfileId && state.profile?.id === state.editingProfileId) ? state.profile.season2 : null),
   });
   state.editingProfileId = null;
   upsertProfileRecord(state.profile);
