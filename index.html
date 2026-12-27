@@ -391,15 +391,26 @@ function findDailyLooks(rec, rotateKey, limit, warmth){
   if (exact.length) return exact;
   const near = [WARMTH_LEVELS[i-1], warmth, WARMTH_LEVELS[i+1]].filter(Boolean);
   const relaxed = findDailyLooksIn(rec, rotateKey, limit, look => !look.warmth || look.warmth.some(w => near.includes(w)));
-  return relaxed; // 再沒有就不推（不拿不合氣溫的穿搭硬湊），首頁會顯示提示
+  if (relaxed.length || warmth !== 'cold') return relaxed; // 再沒有就不推（不拿不合氣溫的穿搭硬湊），首頁會顯示提示
+  // 寒冷天的最後手段：冬裝幾乎都有大面積的黑或白，若黑、白剛好是忌色，會一套都推不出來。
+  // 這時放行「忌色只有黑或白」的穿搭（其他忌色仍然排除），氣溫一樣要相符。
+  const fitsCold = look => !look.warmth || look.warmth.some(w => near.includes(w));
+  return findDailyLooksIn(rec, rotateKey, limit, fitsCold, true);
 }
-function findDailyLooksIn(rec, rotateKey, limit, fitsWeather){
+// 接近黑或白的中性色（彩度很低、很暗或很亮）
+function isBlackOrWhite(key){
+  const b = BRAND_PALETTE[key]; if (!b) return false;
+  const [L, A, B] = hexToLab(b.hex);
+  // 很暗且幾乎無彩度＝黑；很亮且幾乎無彩度＝白。深藏青、淡紫、淡粉等仍算有顏色，不放行。
+  return Math.hypot(A, B) < 8 && (L < 22 || L > 90);
+}
+function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
   const n = limit || HOME_LOOK_LIMIT;
   const wearEls = rec.wearList.map(w => w.el);
   const avoidEls = rec.avoidList.map(a => a.el);
   const elOf = k => (nearestColorInfo(k) || {}).element;
   // 只要穿搭裡有任何一個大面積顏色屬於今日「忌」的五行，就整套不推（含轉運色的也一樣）
-  const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(k => avoidEls.includes(elOf(k))); // 不合氣溫的也一併排除
+  const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(k => avoidEls.includes(elOf(k)) && !(allowBW && isBlackOrWhite(k))); // 不合氣溫的也一併排除
   const mainMatches = findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
     .filter(m => !m.fallback && !hasAvoid(m.look))
     .slice(0, 5);
