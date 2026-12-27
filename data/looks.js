@@ -110,6 +110,10 @@ const BRAND_PALETTE = {
   BurntSienna: { en:'Burnt Sienna', zh:'焦赭紅', hex:'#C0604A', near:'c02' },
   Otter: { en:'Otter', zh:'水獺棕', hex:'#88745F', near:'c42' },
   LilacGray: { en:'Lilac Gray', zh:'丁香灰', hex:'#C2BDC6', near:'c46' },
+  DriedHerb: { en:'Dried Herb', zh:'乾燥香草綠', hex:'#8E8453', near:'c28' },
+  DarkestSpruce: { en:'Darkest Spruce', zh:'深雲杉綠', hex:'#303D3C', near:'c28' },
+  GoldenBrown: { en:'Golden Brown', zh:'金棕', hex:'#B47C38', near:'c39' },
+  ChineseRed: { en:'Chinese Red', zh:'中國紅', hex:'#BE2B2E', near:'c02' },
 };
 
 const LOOK_CARDS = [
@@ -162,4 +166,9 @@ const LOOK_CARDS = [
   { id:'look46', img:'images/look46.jpg', title:'菊苣咖啡羊羔毛外套 × 墨黑直筒褲', desc:'菊苣咖啡色羊羔毛短外套內搭喀什米爾藍長版襯衫，配墨黑直筒褲與樂福鞋，杏黃色托特包增添休閒感。', colors:['ChicoryCoffee','CashmereBlue','JetBlack','AlmondBuff'], areas:[0.404,0.202,0.303,0.091], warmth:['cold','cool'] },
   { id:'look47', img:'images/look47.jpg', title:'焦吐司色短袖針織 × 水獺棕扭結長裙', desc:'焦吐司色短袖針織衫搭水獺棕扭結窄長裙，豆腐白短靴與珠珠提包點亮整體，溫柔大地色系。', colors:['Toast','Otter','Tofu'], areas:[0.361,0.541,0.098], warmth:['mild','cool'] },
   { id:'look48', img:'images/look48.jpg', title:'墨黑背心洋裝 × 丁香灰透膚上衣', desc:'墨黑方領背心長洋裝疊穿丁香灰透膚長袖上衣，綁帶頸鍊與碎花襪點綴，簡約又帶點文藝氣息。', colors:['LilacGray','JetBlack'], areas:[0.265,0.735], warmth:['cool','mild'] },
+  { id:'look49', img:'images/look49.jpg', title:'豆腐白西裝外套 × 墨黑迷你裙', desc:'豆腐白寬版西裝外套內搭印花T恤，配墨黑A字迷你裙，錫蘭黃堆堆襪與德訓鞋增添玩心，率性又俐落。', colors:['Tofu','JetBlack','CeylonYellow'], areas:[0.577,0.321,0.103], warmth:['cool','mild'] },
+  { id:'look50', img:'images/look50.jpg', title:'乾燥香草綠鋪棉外套 × 深雲杉綠百褶長裙', desc:'乾燥香草綠菱格鋪棉外套配羊羔毛領，內搭韭菜蔥綠毛海針織，深雲杉綠細條紋百褶長裙與椰奶白短靴，溫暖森林系。', colors:['DriedHerb','Chive','DarkestSpruce','CoconutMilk'], areas:[0.318,0.182,0.409,0.091], warmth:['cold','cool'] },
+  { id:'look51', img:'images/look51.jpg', title:'菊苣咖啡西裝外套 × 香草卡士達長裙', desc:'菊苣咖啡色西裝外套搭香草卡士達襯衫與開衩長裙，褪色丹寧棒球帽配黑襪樂福鞋，學院風又溫柔。', colors:['FadedDenim','ChicoryCoffee','VanillaCustard','JetBlack'], areas:[0.084,0.37,0.462,0.084], warmth:['cool','mild'] },
+  { id:'look52', img:'images/look52.jpg', title:'水獺棕皮革外套 × 金棕針織背心', desc:'水獺棕羊毛領皮革外套，內搭椰奶白針織衫與金棕針織背心，椰奶白寬褲大氣又溫暖。', colors:['Otter','GoldenBrown','CoconutMilk'], areas:[0.364,0.182,0.455], warmth:['cold','cool'] },
+  { id:'look53', img:'images/look53.jpg', title:'豆腐白麵包外套 × 中國紅長裙', desc:'豆腐白寬版麵包外套內搭甜玉米色麻花開衫，中國紅窄長裙搶眼又有朝氣，格紋提袋與毛毛包增添俏皮。', colors:['Tofu','SweetCorn','ChineseRed'], areas:[0.429,0.143,0.429], warmth:['cold','cool'] },
 ];
