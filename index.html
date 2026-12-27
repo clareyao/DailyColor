@@ -381,23 +381,14 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
 // 宜用色以五行判斷：穿搭色票對應的色庫顏色（near）屬於今日「宜」的五行就算；
 // 若一套穿搭裡屬於「忌」五行的顏色比「宜」的還多，就不推。宜用穿搭每天依日期輪替。
 const HOME_LOOK_LIMIT = 8;
-// 依氣溫篩選穿搭：只挑標註適合這個溫度（cold/cool/mild/hot）的穿搭，例如天冷就不出現夏裝。
-// 若嚴格篩選後一套都沒有，放寬到相鄰溫度（例如寒冷也可用涼爽的穿搭）；再沒有就不推。
+// 目前不依氣溫篩選穿搭（篩選後每天可用的穿搭太少）。warmth 參數保留但不使用，之後要恢復可在這裡加回。
 const WARMTH_LEVELS = ['cold','cool','mild','hot'];
 function findDailyLooks(rec, rotateKey, limit, warmth){
-  const i = WARMTH_LEVELS.indexOf(warmth);
-  if (i < 0) return findDailyLooksIn(rec, rotateKey, limit, () => true);
-  const exact = findDailyLooksIn(rec, rotateKey, limit, look => !look.warmth || look.warmth.includes(warmth));
-  if (exact.length) return exact;
-  const near = [WARMTH_LEVELS[i-1], warmth, WARMTH_LEVELS[i+1]].filter(Boolean);
-  const relaxed = findDailyLooksIn(rec, rotateKey, limit, look => !look.warmth || look.warmth.some(w => near.includes(w)));
-  if (relaxed.length || warmth !== 'cold') return relaxed; // 再沒有就不推（不拿不合氣溫的穿搭硬湊），首頁會顯示提示
-  // 寒冷天的最後手段：冬裝幾乎都有大面積的黑或白，若黑、白剛好是忌色，會一套都推不出來。
-  // 這時放行「忌色只有黑或白」的穿搭（其他忌色仍然排除），氣溫一樣要相符。
-  const fitsCold = look => !look.warmth || look.warmth.some(w => near.includes(w));
-  return findDailyLooksIn(rec, rotateKey, limit, fitsCold, true);
-}
-// 接近黑或白的中性色（彩度很低、很暗或很亮）
+  const all = findDailyLooksIn(rec, rotateKey, limit, () => true);
+  if (all.length) return all;
+  // 最後手段：一套都推不出來時（多半是黑、白剛好是忌色），放行「忌色只有黑或白」的穿搭，其他忌色仍然排除。
+  return findDailyLooksIn(rec, rotateKey, limit, () => true, true);
+}// 接近黑或白的中性色（彩度很低、很暗或很亮）
 function isBlackOrWhite(key){
   const b = BRAND_PALETTE[key]; if (!b) return false;
   const [L, A, B] = hexToLab(b.hex);
