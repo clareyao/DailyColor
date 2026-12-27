@@ -137,6 +137,9 @@ const BRAND_PALETTE = {
   Hydro: { en:'Hydro', zh:'水域藍綠', hex:'#375E6D', near:'c25' },
   ApricotNectar: { en:'Apricot Nectar', zh:'杏桃蜜', hex:'#F7AE80', near:'c08' },
   Mushroom: { en:'Mushroom', zh:'蘑菇灰', hex:'#C4AFA1', near:'c09' },
+  GlacierGray: { en:'Glacier Gray', zh:'冰川灰', hex:'#CDCCCC', near:'c45' },
+  Quarry: { en:'Quarry', zh:'採石灰藍', hex:'#BBC3C8', near:'c46' },
+  LavenderFog: { en:'Lavender Fog', zh:'薰衣草霧', hex:'#D9CBE1', near:'c11' },
 };
 
 const LOOK_CARDS = [
@@ -228,4 +231,7 @@ const LOOK_CARDS = [
   { id:'look85', img:'images/look85.jpg', title:'杏桃蜜毛海毛衣 × 雲雀色A字裙', desc:'杏桃蜜毛海V領寬版毛衣，雲雀色A字短裙配棕色皮帶，豹紋報童帽與咖啡短靴，活潑溫暖。', colors:['ApricotNectar','Lark'], areas:[0.556,0.444], warmth:['cold','cool'] },
   { id:'look86', img:'images/look86.jpg', title:'蘑菇灰大學T × 椰奶白長裙', desc:'蘑菇灰寬版刷毛大學T，椰奶白百褶長裙，黑白條紋圍巾、米色手套與黑色手提包，冬日溫柔休閒。', colors:['Mushroom','JetBlack','CoconutMilk'], areas:[0.435,0.13,0.435], warmth:['cold','cool'] },
   { id:'look87', img:'images/look87.jpg', title:'芭蕾舞鞋粉紅開衫 × 菊苣咖啡長裙', desc:'芭蕾舞鞋粉紅V領針織開衫配珍珠項鍊，菊苣咖啡緞面抽褶長裙與深咖啡短靴，甜美優雅。', colors:['BalletSlipper','ChicoryCoffee'], areas:[0.4,0.6], warmth:['cool','mild'] },
+  { id:'look88', img:'images/look88.jpg', title:'墨黑繞頸背心 × 冰川灰打褶寬褲', desc:'墨黑繞頸西裝背心疊穿椰奶白長袖上衣，冰川灰打褶反摺寬褲配黑色夾腳涼鞋，簡約中性。', colors:['CoconutMilk','JetBlack','GlacierGray'], areas:[0.24,0.28,0.48], warmth:['mild','cool'] },
+  { id:'look89', img:'images/look89.jpg', title:'採石灰藍大學T × 墨黑蕾絲層次長裙', desc:'採石灰藍寬版大學T以石板路褐寬皮帶收腰，墨黑蕾絲荷葉層次長裙，甜酷混搭。', colors:['Quarry','RockyRoad','JetBlack'], areas:[0.41,0.099,0.492], warmth:['cool','mild'] },
+  { id:'look90', img:'images/look90.jpg', title:'薰衣草霧斜肩毛衣 × 阿拉伯香料紅窄裙', desc:'薰衣草霧斜肩毛海毛衣，阿拉伯香料紅明線開衩窄裙，雲雀色托特包搭粉紫格紋圍巾，配黑色繫踝鞋，柔美知性。', colors:['LavenderFog','ArabianSpice','Lark'], areas:[0.375,0.5,0.125], warmth:['cold','cool'] },
 ];
