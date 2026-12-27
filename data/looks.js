@@ -132,6 +132,7 @@ const BRAND_PALETTE = {
   MistedYellow: { en:'Misted Yellow', zh:'薄霧黃', hex:'#DAB965', near:'c32' },
   CallisteGreen: { en:'Calliste Green', zh:'卡利斯特綠', hex:'#808A56', near:'c29' },
   ArabianSpice: { en:'Arabian Spice', zh:'阿拉伯香料紅', hex:'#894631', near:'c41' },
+  ClearlyAqua: { en:'Clearly Aqua', zh:'清澈水綠', hex:'#D6E5E0', near:'c46' },
 };
 
 const LOOK_CARDS = [
@@ -214,4 +215,9 @@ const LOOK_CARDS = [
   { id:'look76', img:'images/look76.jpg', title:'黃豆色羊羔毛外套 × 椰奶白直筒褲', desc:'黃豆色短版羊羔毛外套疊穿花崗岩褐針織背心，椰奶白直筒褲配深咖啡樂福鞋與斜背包，溫暖學院風。', colors:['Soybean','BrownGranite','CoconutMilk'], areas:[0.417,0.167,0.417], warmth:['cold','cool'] },
   { id:'look77', img:'images/look77.jpg', title:'丁香灰透膚襯衫 × 藻海藍長裙', desc:'丁香灰光澤透膚泡泡袖襯衫疊穿鴿子灰繡花小可愛，藻海藍百褶長裙配黑色尖頭平底鞋，優雅低調。', colors:['LilacGray','Paloma','SargassoSea'], areas:[0.357,0.107,0.536], warmth:['cool','mild'] },
   { id:'look78', img:'images/look78.jpg', title:'阿拉伯香料紅西裝 × 鹿皮棕風衣裙', desc:'阿拉伯香料紅西裝外套披肩，焦赭紅碎花襯衫，鹿皮棕雙排扣風衣長裙，配咖啡色雕花牛津鞋與皮革公事包，秋意濃厚。', colors:['ArabianSpice','BurntSienna','Buckskin'], areas:[0.417,0.167,0.417], warmth:['cool','mild'] },
+  { id:'look79', img:'images/look79.jpg', title:'藻海藍雙排扣大衣 × 豆腐白寬褲', desc:'藻海藍長版雙排扣羊毛大衣內搭豆腐白高領，同色寬褲配黑色厚底樂福鞋與皮革托特包，俐落都會風。', colors:['SargassoSea','Tofu'], areas:[0.667,0.333], warmth:['cold','cool'] },
+  { id:'look80', img:'images/look80.jpg', title:'豆腐白針織背心 × 杏黃色窄裙', desc:'豆腐白羅紋V領針織背心疊穿峰石褐高領，杏黃色長窄裙配咖啡褲襪與黑色瑪莉珍鞋，溫柔知性。', colors:['Tofu','Emperador','AlmondBuff'], areas:[0.304,0.174,0.522], warmth:['cold','cool'] },
+  { id:'look81', img:'images/look81.jpg', title:'水獺棕短版西裝套裝 × 喀什米爾藍背心', desc:'水獺棕短版西裝外套與打褶寬褲，內搭喀什米爾藍針織背心、白襯衫與鯊魚灰格紋領帶，學院中性風。', colors:['Otter','CashmereBlue','Sharkskin'], areas:[0.688,0.215,0.097], warmth:['cool','mild'] },
+  { id:'look82', img:'images/look82.jpg', title:'清澈水綠寬版襯衫 × 水獺棕寬褲', desc:'清澈水綠寬版襯衫隨性捲袖，水獺棕打褶寬褲配黑色樂福鞋與小肩背包，簡約輕鬆。', colors:['ClearlyAqua','Otter','JetBlack'], areas:[0.446,0.446,0.107], warmth:['mild','hot'] },
+  { id:'look83', img:'images/look83.jpg', title:'杏黃色綁帶開衫 × 菸草棕牛仔長裙', desc:'杏黃色綁帶短版開衫內搭白色背心，菸草棕直筒牛仔長裙，米白小包配鉚釘瑪莉珍鞋，溫暖慵懶。', colors:['AlmondBuff','CoconutMilk','TobaccoBrown'], areas:[0.348,0.13,0.522], warmth:['mild','cool'] },
 ];
