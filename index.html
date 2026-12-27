@@ -936,7 +936,7 @@ const ZODIAC_THEME = {
   fuyin:  { title:'伏吟守成日', mood:'守成・複盤・不急躁', icon:'shield', tip:'今天與值日同支，事情易反覆，穿能破局的顏色換換心情。' },
 };
 
-function scoreColor(color, element, tone, season){
+function scoreColor(color, element, tone, season, season2){
   if (color.element !== element) return -999;
   let score = 0;
   // 還沒設定四季型時 tone/season 為 null：不加減分，從該五行的全部顏色裡挑
@@ -945,6 +945,7 @@ function scoreColor(color, element, tone, season){
     else if (color.tone.split('_')[0] === tone.split('_')[0]) score += 1; // same warm/cool
   }
   if (season && color.seasons.includes(season)) score += 2;
+  else if (season2 && color.seasons.includes(season2)) score += 1; // 次要季型：加分較少
   return score;
 }
 
@@ -962,11 +963,11 @@ function seededRotate(arr, seedStr){
   return arr.slice(offset).concat(arr.slice(0, offset));
 }
 
-function pickTopColors(element, tone, season, count, excludeIds, seed){
+function pickTopColors(element, tone, season, count, excludeIds, seed, season2){
   excludeIds = excludeIds || [];
   const scored = COLOR_DATABASE
     .filter(c => c.element === element && !excludeIds.includes(c.id))
-    .map(c => ({ c, s: scoreColor(c, element, tone, season) }))
+    .map(c => ({ c, s: scoreColor(c, element, tone, season, season2) }))
     .sort((a,b) => b.s - a.s);
   if (!seed || !scored.length) return scored.slice(0, count).map(x => x.c);
   // Only rotate among candidates within QUALITY_TOLERANCE points of the best score, so a low-
@@ -999,16 +1000,19 @@ const SEASON_COLOR_BY_ELEMENT = {
   '水': { spring: ['c22','c18','c21'], summer: ['c19','c21'], autumn: ['c15','c16'], winter: ['c18','c17'] },
 };
 
-function seasonColorPool(recEl, season){
+function seasonColorPool(recEl, season, season2){
   const row = SEASON_COLOR_BY_ELEMENT[recEl];
-  const ids = (row && row[season]) || [];
+  const a = (row && row[season]) || [], b = (season2 && row && row[season2]) || [];
+  // 有次要季型時兩季色池交錯排列（主要季型在前），轉運色會在兩季之間輪替
+  const ids = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) [a[i], b[i]].forEach(id => { if (id && !ids.includes(id)) ids.push(id); });
   return ids.map(id => COLOR_DATABASE.find(c => c.id === id)).filter(Boolean);
 }
 
 function colorForElement(el, profile, idx){
-  const pool = seasonColorPool(el, profile.season);
+  const pool = seasonColorPool(el, profile.season, profile.season2);
   return (pool.length ? pool[(idx || 0) % pool.length] : null)
-    || pickTopColors(el, profile.tone, profile.season, 1, [])[0]
+    || pickTopColors(el, profile.tone, profile.season, 1, [], null, profile.season2)[0]
     || COLOR_DATABASE.find(c => c.element === el);
 }
 
@@ -1058,12 +1062,12 @@ function computeDailyRecommendation(profile, dateObj){
 
   // 今日轉運色：在推薦五行 × 四季色彩型的色池裡，依「本命日主與當日天干的陰陽是否相同」選第 1 或第 2 色，
   // 讓同生肖、同色彩型的兩個人仍會因日主不同而看到不同顏色。
-  const seasonPool = seasonColorPool(recEl, profile.season);
+  const seasonPool = seasonColorPool(recEl, profile.season, profile.season2);
   const dmYinYang = GAN_YINYANG[profile.dayMasterGan];
   const todayYinYang = GAN_YINYANG[todayGan];
   const poolIdx = (dmYinYang === undefined || dmYinYang === todayYinYang) ? 0 : 1;
   const main = (seasonPool.length ? seasonPool[poolIdx % seasonPool.length] : null)
-    || pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl)[0]
+    || pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl, profile.season2)[0]
     || COLOR_DATABASE.find(c => c.element === recEl);
 
   // Pick today's "avoid" color from the avoid element, but skip past any candidate that's really
@@ -2154,7 +2158,7 @@ function renderProfile(){
         ${elementBadge(p.dayMasterElement,'lg')}
         <p class="font-mast text-3xl font-semibold">${p.dayMasterGan}${p.dayMasterElement}　日主</p>
       </div>
-      <p class="text-[12px] text-charcoal/50">${seasonMeta ? `${seasonMeta.emoji} ${seasonMeta.label} · ${TONE_LABEL[p.tone]}` : '🎨 四季色彩型尚未設定'}</p>
+      <p class="text-[12px] text-charcoal/50">${seasonMeta ? `${seasonMeta.emoji} ${seasonLabel(p)} · ${TONE_LABEL[p.tone]}` : '🎨 四季色彩型尚未設定'}</p>
     </div>
 
     <div class="rounded-2xl border border-line bg-white p-4 mb-5">
@@ -2214,15 +2218,25 @@ function renderProfile(){
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季色彩型 · 點選直接更換</p>
-    <div class="grid grid-cols-4 gap-2 mb-5">
-      ${['spring','summer','autumn','winter'].map(k => {
-        const m = SEASON_META[k]; const on = p.season === k;
-        return `<button data-quick-season="${k}" class="tap-scale rounded-2xl border py-2.5 text-center ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-white'}">
-          <span class="block text-[18px] leading-none mb-1">${m.emoji}</span>
-          <span class="block text-[12px] ${on ? 'font-semibold' : 'text-charcoal/65'}">${m.label}</span>
-        </button>`; }).join('')}
+    <div class="rounded-2xl border border-line bg-white p-3 mb-5">
+      <p class="text-[11px] text-charcoal/45 mb-1.5">主要季型</p>
+      <div class="grid grid-cols-4 gap-2 mb-3">
+        ${['spring','summer','autumn','winter'].map(k => {
+          const m = SEASON_META[k]; const on = p.season === k;
+          return `<button data-quick-season="${k}" class="tap-scale rounded-xl border py-2 text-center ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-paper'}">
+            <span class="block text-[17px] leading-none mb-1">${m.emoji}</span>
+            <span class="block text-[12px] ${on ? 'font-semibold' : 'text-charcoal/65'}">${m.label}</span>
+          </button>`; }).join('')}
+      </div>
+      <p class="text-[11px] text-charcoal/45 mb-1.5">次要季型 <span class="text-charcoal/35">（覺得也像另一季時選，可不選；再點一次取消）</span></p>
+      <div class="grid grid-cols-4 gap-2">
+        ${['spring','summer','autumn','winter'].map(k => {
+          const m = SEASON_META[k]; const on = p.season2 === k; const off = !p.season || p.season === k;
+          return `<button data-quick-season2="${k}" ${off ? 'disabled' : ''} class="tap-scale rounded-xl border py-1.5 text-center ${off ? 'opacity-30 border-line bg-paper' : on ? 'border-accent/70 bg-accentSoft/40' : 'border-dashed border-line bg-white'}">
+            <span class="block text-[11.5px] ${on ? 'font-semibold' : 'text-charcoal/60'}">${m.emoji} ${m.label.replace('型','')}</span>
+          </button>`; }).join('')}
+      </div>
     </div>
-
     ${seasonMeta ? `
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">色彩基調說明</p>
     <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[13px] text-charcoal/65 leading-relaxed">
@@ -2230,7 +2244,7 @@ function renderProfile(){
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季標準色卡（參考用）</p>
-    ${renderSeasonReferenceCard(p.season)}` : renderSeasonReminder()}
+    ${renderSeasonReferenceCard(p.season)}${p.season2 ? renderSeasonReferenceCard(p.season2) : '' }` : renderSeasonReminder()}
 
     <div class="flex gap-3 mb-3">
       <button id="btn-retake-quiz" class="tap-scale flex-1 border border-line rounded-full py-3 text-[13.5px]">${seasonMeta ? '重新測驗色彩型' : '做色彩小測驗'}</button>
@@ -2760,6 +2774,13 @@ function bindEvents(){
     upsertProfileRecord(state.profile);
     mount();
   }));
+  app.querySelectorAll('[data-quick-season2]').forEach(b => b.addEventListener('click', () => {
+    const k = b.getAttribute('data-quick-season2');
+    const season2 = state.profile.season2 === k ? null : k;
+    state.profile = buildProfile({ ...state.profile, season2 });
+    upsertProfileRecord(state.profile);
+    mount();
+  }));
   app.querySelector('#btn-edit-birthdate')?.addEventListener('click', () => {
     editCurrent();
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
@@ -2795,6 +2816,8 @@ function finalizeProfile(season, tone){
     hourKnown: d.hourKnown,
     hour: d.hour,
     season, tone,
+    // 重新測驗時保留原本的次要季型（若和新的主要季型相同，buildProfile 會自動清掉）
+    season2: (state.editingProfileId && state.profile?.id === state.editingProfileId) ? state.profile.season2 : null,
   });
   state.editingProfileId = null;
   upsertProfileRecord(state.profile);
@@ -2836,13 +2859,17 @@ function buildProfile(r){
     dayMasterGan,
     dayMasterElement: GAN_ELEMENT[dayMasterGan] || '木',
     season: r.season || null,   // null＝使用者先略過四季型，之後再選
+    season2: (r.season && r.season2 && r.season2 !== r.season) ? r.season2 : null, // 次要季型（介於兩季之間的人）
     tone: r.tone || null,
     seasonPending: !r.season,
   };
 }
 
 function seasonLabel(p){
-  return SEASON_META[p?.season]?.label || '四季型未設定';
+  const a = SEASON_META[p?.season]?.label;
+  if (!a) return '四季型未設定';
+  const b = SEASON_META[p?.season2]?.label;
+  return b ? a + '・' + b : a;
 }
 
 // 略過四季型的人：首頁與「我的」頁面都會出現這張提醒卡，直到補選為止。
@@ -2860,7 +2887,7 @@ function renderSeasonReminder(){
 
 function upsertProfileRecord(p){
   const s = loadProfileStore();
-  const rec = { id:p.id, name:p.name, birthdateStr:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour, season:p.season, tone:p.tone, savedAt:Date.now() };
+  const rec = { id:p.id, name:p.name, birthdateStr:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour, season:p.season, season2:p.season2 || null, tone:p.tone, savedAt:Date.now() };
   const i = s.list.findIndex(x => x.id === p.id);
   if (i >= 0) s.list[i] = rec; else s.list.push(rec);
   s.activeId = p.id;
