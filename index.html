@@ -381,13 +381,25 @@ function findLookMatches(mainColor, secondaryColors, limit, rotateKey){
 // 宜用色以五行判斷：穿搭色票對應的色庫顏色（near）屬於今日「宜」的五行就算；
 // 若一套穿搭裡屬於「忌」五行的顏色比「宜」的還多，就不推。宜用穿搭每天依日期輪替。
 const HOME_LOOK_LIMIT = 8;
-function findDailyLooks(rec, rotateKey, limit){
+// 依氣溫篩選穿搭：只挑標註適合這個溫度（cold/cool/mild/hot）的穿搭，例如天冷就不出現夏裝。
+// 若嚴格篩選後一套都沒有，放寬到相鄰溫度（例如寒冷也可用涼爽的穿搭）；再沒有就不推。
+const WARMTH_LEVELS = ['cold','cool','mild','hot'];
+function findDailyLooks(rec, rotateKey, limit, warmth){
+  const i = WARMTH_LEVELS.indexOf(warmth);
+  if (i < 0) return findDailyLooksIn(rec, rotateKey, limit, () => true);
+  const exact = findDailyLooksIn(rec, rotateKey, limit, look => !look.warmth || look.warmth.includes(warmth));
+  if (exact.length) return exact;
+  const near = [WARMTH_LEVELS[i-1], warmth, WARMTH_LEVELS[i+1]].filter(Boolean);
+  const relaxed = findDailyLooksIn(rec, rotateKey, limit, look => !look.warmth || look.warmth.some(w => near.includes(w)));
+  return relaxed; // 再沒有就不推（不拿不合氣溫的穿搭硬湊），首頁會顯示提示
+}
+function findDailyLooksIn(rec, rotateKey, limit, fitsWeather){
   const n = limit || HOME_LOOK_LIMIT;
   const wearEls = rec.wearList.map(w => w.el);
   const avoidEls = rec.avoidList.map(a => a.el);
   const elOf = k => (nearestColorInfo(k) || {}).element;
   // 只要穿搭裡有任何一個大面積顏色屬於今日「忌」的五行，就整套不推（含轉運色的也一樣）
-  const hasAvoid = look => lookMajorColors(look).some(k => avoidEls.includes(elOf(k)));
+  const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(k => avoidEls.includes(elOf(k))); // 不合氣溫的也一併排除
   const mainMatches = findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
     .filter(m => !m.fallback && !hasAvoid(m.look))
     .slice(0, 5);
@@ -1753,7 +1765,9 @@ function renderHome(){
   const dmMeta = ELEMENT_META[p.dayMasterElement];
   const todayMeta = ELEMENT_META[rec.todayEl];
   // 只用今日轉運色去配穿搭圖卡，不再混入搭配色，卡片數量會比之前少、也更聚焦在今天真正推薦的顏色上。
-  const lookMatches = findDailyLooks(rec, viewDate.toDateString());
+  // 氣溫：今天用定位到的實際氣溫，抓不到（或看其他天）時用月份估計
+  const dayWarmth = state.weather.warmth || warmthFromMonth(viewDate.getMonth());
+  const lookMatches = findDailyLooks(rec, viewDate.toDateString(), undefined, dayWarmth);
 
   // Check-ins only ever get written for the real today — previewing tomorrow/day-after must never
   // log a future date as "visited". Streak still reads the real log either way, so the badge stays
@@ -1806,11 +1820,11 @@ function renderHome(){
       `).join('')}
     </div>
 
-    ${isToday ? '' : `
+    ${offset < 0 ? `
     <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-2">
-      <i data-lucide="${offset < 0 ? 'history' : 'info'}" style="width:11px;height:11px" class="flex-none"></i>
-      <span>${offset < 0 ? `這是${dayWord}的穿搭建議紀錄` : '先讓你預覽，實際穿搭厚薄請依當天天氣調整'}</span>
-    </div>`}
+      <i data-lucide="history" style="width:11px;height:11px" class="flex-none"></i>
+      <span>這是${dayWord}的穿搭建議紀錄</span>
+    </div>` : ''}
 
     ${/* 轉運色色塊：左邊大字日期，右邊轉運色名稱 */''}
     <div id="hero-card" class="rounded-[18px] px-4 py-3 mb-2.5 shadow-card relative overflow-hidden flex items-center gap-3.5" style="background:${rec.main.hex}">
@@ -1863,7 +1877,11 @@ function renderHome(){
     </div>
 
     ${/* 天氣只有當天的資料，所以只在「今天」顯示，放在穿搭圖上方當作穿衣厚薄參考 */''}
-    ${isToday ? `<div class="mb-1.5">${renderWeatherChip()}</div>` : ''}
+    ${isToday ? `<div class="mb-1.5">${renderWeatherChip()}</div>` : offset > 0 ? `
+    <div class="flex items-center gap-1.5 text-[10.5px] text-charcoal/40 mb-1.5">
+      <i data-lucide="info" style="width:11px;height:11px" class="flex-none"></i>
+      <span>先讓你預覽，實際穿搭厚薄請依當天天氣調整</span>
+    </div>` : ''}
     ${lookMatches.length ? `
     <p class="text-[11px] tracking-wide text-charcoal/45 mb-2">今日穿搭靈感 · Styled For You${lookMatches.length > 1 ? '　左右滑動看更多' : ''}</p>
     <div class="flex gap-2.5 overflow-x-auto pb-1 mb-1 -mx-5 px-5">
@@ -1881,7 +1899,7 @@ function renderHome(){
       `).join('')}
     </div>
     ` : `
-    <p class="text-[11px] text-charcoal/45 mb-3">今日穿搭靈感 · 今天圖鑑裡的穿搭都含有忌色，先不推薦，照上方「宜」的顏色搭配就好。</p>
+    <p class="text-[11px] text-charcoal/45 mb-3">今日穿搭靈感 · 今天圖鑑裡沒有同時避開忌色、又適合這個氣溫的穿搭，先照上方「宜」的顏色搭配就好。</p>
     `}
 
     <p class="font-mast text-[12.5px] text-center italic text-charcoal/50 leading-snug mb-1 px-3 line-clamp-2">"${rec.quote}"</p>
@@ -2410,7 +2428,7 @@ function handleShare(){
   const today = new Date();
   const rec = computeDailyRecommendation(state.profile, today);
   // 圖卡用首頁今日穿搭的第一套，兩邊一致，也不會選到含忌色的穿搭
-  const lookMatch = findDailyLooks(rec, today.toDateString())[0] || { look:null };
+  const lookMatch = findDailyLooks(rec, today.toDateString(), undefined, state.weather.warmth || warmthFromMonth(today.getMonth()))[0] || { look:null };
   state.showShareSheet = true;
   state.shareCard = { status:'generating', dataUrl:null, blob:null };
   renderModal();
