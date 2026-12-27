@@ -2139,16 +2139,22 @@ function renderProfile(){
     ${natal ? `
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">八字喜忌（每日命定色會一併參考）</p>
     <div class="rounded-2xl border border-line bg-white p-4 mb-5">
-      <div class="grid grid-cols-2 gap-2 mb-3">
-        ${[['用神', natal.use, true], ['喜神', natal.like, true], ['忌神', natal.avoid, false], ['仇神', natal.enemy, false]].map(([label, el, good]) => `
-        <div class="flex items-center gap-2 rounded-xl px-2.5 py-2 ${good ? 'bg-accentSoft/60' : 'bg-paper'}">
-          ${elementBadge(el)}
-          <div class="min-w-0">
-            <p class="text-[11px] ${good ? 'text-charcoal/70 font-medium' : 'text-charcoal/45'}">${label}</p>
-            <p class="text-[10.5px] text-charcoal/50 truncate ${good ? '' : 'line-through decoration-charcoal/25'}">${ELEMENT_COLOR_WORDS[el]}</p>
-          </div>
-        </div>`).join('')}
-      </div>
+      ${/* 一般命盤網站只分「喜用神」與「忌神」：用神＋喜神合為喜用神，忌神＋仇神合為忌神（前者較忌）。 */''}
+      ${[['喜用神', [natal.use, natal.like], true], ['忌神', [natal.avoid, natal.enemy], false]].map(([label, els, good]) => `
+      <div class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 mb-2 ${good ? 'bg-accentSoft/60' : 'bg-paper'}">
+        <p class="text-[11.5px] w-12 flex-none ${good ? 'text-charcoal/75 font-medium' : 'text-charcoal/50'}">${label}</p>
+        <div class="grid grid-cols-2 gap-2 flex-1 min-w-0">
+          ${els.map(el => `
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${elementBadge(el)}
+            <div class="min-w-0">
+              <p class="text-[11px] ${good ? 'text-charcoal/70' : 'text-charcoal/45'}">${el}</p>
+              <p class="text-[10.5px] text-charcoal/50 truncate ${good ? '' : 'line-through decoration-charcoal/25'}">${ELEMENT_COLOR_WORDS[el]}</p>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>`).join('')}
+      <div class="mb-1"></div>
       <p class="text-[11.5px] text-charcoal/55 leading-relaxed">${natal.reason}${natal.climate ? `（調候喜${natal.climate}：${ELEMENT_COLOR_WORDS[natal.climate]}）` : ''}。</p>
       ${!natal.hourKnown ? `<p class="text-[11px] text-accent/80 mt-1.5">目前未填時辰，只用三柱估算；補填時辰會更準。</p>` : ''}
       <p class="text-[10px] text-charcoal/35 mt-1.5">簡化推算（扶抑＋調候，地支取本氣），僅供穿搭參考。</p>
@@ -2673,8 +2679,11 @@ function bindEvents(){
     state.quizIndex = 0; state.quizAnswers = {}; state.onboardingStep = 2; state.screen = 'onboarding'; mount(); window.scrollTo(0,0);
   }));
   app.querySelector('#btn-add-hour')?.addEventListener('click', () => {
-    editCurrent({ hourKnown:true, hour:12 });
+    // 不預設任何時辰（以前會悄悄填成午時），回到表單讓使用者自己選。
+    editCurrent();
     state.onboardingStep = 1; state.screen = 'onboarding'; mount();
+    const sel = document.getElementById('input-hour');
+    if (sel) { sel.scrollIntoView({ block:'center' }); sel.focus(); sel.classList.add('ring-2', 'ring-accent'); }
   });
 
   // 已儲存紀錄：歡迎頁清單、首頁／命盤頁的切換按鈕
