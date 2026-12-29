@@ -143,6 +143,7 @@ const BRAND_PALETTE = {
   AmparoBlue: { en:'Amparo Blue', zh:'安帕羅藍', hex:'#5B5FBB', near:'c13' },
   Arcadia: { en:'Arcadia', zh:'阿卡迪亞綠', hex:'#3F9A82', near:'c19' },
   MagentaPurple: { en:'Magenta Purple', zh:'洋紅紫', hex:'#5F1D41', near:'c41' },
+  MosaicBlue: { en:'Mosaic Blue', zh:'馬賽克藍', hex:'#00758F', near:'c20' },
 };
 
 const LOOK_CARDS = [
@@ -254,4 +255,9 @@ const LOOK_CARDS = [
   { id:'look106', img:'images/look106.jpg', title:'芭蕾舞鞋粉毛絨西裝 × 清澈水綠寬褲', desc:'芭蕾舞鞋粉毛絨西裝外套內搭萊姆潘趣綠針織開衫，清澈水綠寬版牛仔褲配粉色手提包與萊姆綠球鞋，糖果色好心情。', colors:['BalletSlipper','LimePunch','ClearlyAqua'], areas:[0.417,0.208,0.375], warmth:['cool'] },
   { id:'look107', img:'images/look107.jpg', title:'金香料黃襯衫外套 × 墨黑短裙', desc:'金香料黃寬版襯衫外套內搭椰奶白短版針織，墨黑短裙配採石灰藍手提包、徽章藍棒球帽與老爹鞋，休閒又有型。', colors:['InsigniaBlue','CoconutMilk','GoldenSpice','JetBlack','Quarry'], areas:[0.077,0.181,0.453,0.181,0.109], warmth:['cool','mild'] },
   { id:'look108', img:'images/look108.jpg', title:'乾燥玫瑰條紋襯衫 × 褪色丹寧寬褲', desc:'乾燥玫瑰細條紋寬版襯衫紮進褪色丹寧反摺寬褲，搭黑色皮帶與喀什米爾藍口金包，優雅中帶點隨性。', colors:['PressedRose','CashmereBlue','FadedDenim'], areas:[0.381,0.143,0.476], warmth:['cool','mild'] },
+  { id:'look109', img:'images/look109.jpg', title:'冰川灰衛衣 × 墨黑坑條長裙', desc:'冰川灰衛衣疊穿白襯衫，石像灰西裝外套隨性披肩，配墨黑坑條長裙與伊甸園綠後背包，學院感通勤。', colors:['Gargoyle','GlacierGray','JetBlack','Eden'], areas:[0.289,0.289,0.337,0.086], warmth:['cool','cold'] },
+  { id:'look110', img:'images/look110.jpg', title:'煙燻淡紫透膚襯衫 × 浮木灰坑條長裙', desc:'煙燻淡紫薄紗襯衫內搭白色高領，配浮木灰坑條長裙與花崗岩褐肩背包，溫柔低調的秋日穿搭。', colors:['BurnishedLilac','Driftwood','BrownGranite'], areas:[0.388,0.517,0.094], warmth:['cool','mild'] },
+  { id:'look111', img:'images/look111.jpg', title:'嬰兒藍丹寧連身褲 × 椰奶白短外套', desc:'嬰兒藍丹寧連身褲繫上駝絨棕皮帶，外搭椰奶白短版外套，清爽又俐落。', colors:['CoconutMilk','Camel','BabyBlue'], areas:[0.309,0.136,0.556], warmth:['cool','mild'] },
+  { id:'look112', img:'images/look112.jpg', title:'香草卡士達格紋短外套 × 椰奶白寬褲', desc:'香草卡士達格紋短外套疊白色內搭，配椰奶白打褶寬褲與黑皮帶，甜美又有精神。', colors:['VanillaCustard','CoconutMilk'], areas:[0.429,0.571], warmth:['mild'] },
+  { id:'look113', img:'images/look113.jpg', title:'馬賽克藍無袖上衣 × 椰奶白蕾絲長裙', desc:'馬賽克藍傘擺無袖上衣配椰奶白蕾絲窄裙與峰石褐拖鞋，夏日優雅又透氣。', colors:['MosaicBlue','CoconutMilk','Emperador'], areas:[0.418,0.488,0.093], warmth:['hot','mild'] },
 ];
