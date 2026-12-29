@@ -141,6 +141,8 @@ const BRAND_PALETTE = {
   Quarry: { en:'Quarry', zh:'採石灰藍', hex:'#BBC3C8', near:'c46' },
   LavenderFog: { en:'Lavender Fog', zh:'薰衣草霧', hex:'#D9CBE1', near:'c11' },
   AmparoBlue: { en:'Amparo Blue', zh:'安帕羅藍', hex:'#5B5FBB', near:'c13' },
+  Arcadia: { en:'Arcadia', zh:'阿卡迪亞綠', hex:'#3F9A82', near:'c19' },
+  MagentaPurple: { en:'Magenta Purple', zh:'洋紅紫', hex:'#5F1D41', near:'c41' },
 };
 
 const LOOK_CARDS = [
@@ -247,4 +249,6 @@ const LOOK_CARDS = [
   { id:'look101', img:'images/look101.jpg', title:'莊園藍條紋西裝 × 甜玉米寬褲', desc:'莊園藍細條紋寬版西裝外套，配甜玉米色寬褲與白色平底鞋，櫻桃番茄紅馬鞍小包點亮整體，俐落又有精神。', colors:['EstateBlue','CherryTomato','SweetCorn'], areas:[0.431,0.138,0.431], warmth:['cool','mild'] },
   { id:'look102', img:'images/look102.jpg', title:'芭蕾舞鞋粉紗質上衣 × 花崗岩褐打褶寬褲', desc:'芭蕾舞鞋粉抓皺紗質上衣疊穿小丑紅高領，花崗岩褐打褶寬褲配椰奶白蝴蝶結托特包，甜美中帶點成熟。', colors:['JesterRed','BalletSlipper','BrownGranite','CoconutMilk'], areas:[0.137,0.316,0.421,0.126], warmth:['cold','cool'] },
   { id:'look104', img:'images/look104.jpg', title:'採石灰藍毛呢背心 × 石像灰條紋長裙', desc:'椰奶白長袖上衣外搭採石灰藍短版毛呢背心，石像灰細條紋百褶長裙，配鴿子灰手提包與瑪莉珍鞋，低調又知性。', colors:['Quarry','CoconutMilk','Paloma','Gargoyle'], areas:[0.138,0.23,0.172,0.46], warmth:['cool'] },
+  { id:'look103', img:'images/look103.jpg', title:'阿卡迪亞綠千鳥格外套 × 徽章藍寬牛仔褲', desc:'阿卡迪亞綠千鳥格短外套配徽章藍反摺寬版牛仔褲，貓鼬褐大托特包與石榴紅芭蕾平底鞋，復古又有活力。', colors:['Arcadia','Meerkat','InsigniaBlue','Grenadine'], areas:[0.328,0.205,0.369,0.098], warmth:['cool'] },
+  { id:'look105', img:'images/look105.jpg', title:'洋紅紫高領毛衣 × 椰奶白印花寬褲', desc:'洋紅紫寬版高領毛衣配椰奶白水彩印花寬褲，墨黑翻蓋小包、黑色手套與金色樂福鞋，藝術感十足。', colors:['MagentaPurple','CoconutMilk','JetBlack'], areas:[0.467,0.421,0.112], warmth:['cold','cool'] },
 ];
