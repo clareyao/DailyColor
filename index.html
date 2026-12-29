@@ -387,7 +387,21 @@ function findDailyLooks(rec, rotateKey, limit, warmth){
   if (all.length) return all;
   // 最後手段：一套都推不出來時（多半是黑、白剛好是忌色），放行「忌色只有黑或白」的穿搭，其他忌色仍然排除。
   return findDailyLooksIn(rec, rotateKey, limit, () => true, true);
-}// 接近黑或白的中性色（彩度很低、很暗或很亮）
+}
+// 看起來是紅、粉、紫的顏色。五行是照「最接近的網站色」判斷的，淡粉（芭蕾舞鞋粉）會被歸到淺灰（金），
+// 深紫（帝王紫、葡萄醬）歸到水，但畫面上忌色寫的是「紅・粉・紫」，所以忌火的日子這些也要一起擋掉。
+function looksFireFamily(key){
+  const b = BRAND_PALETTE[key]; if (!b) return false;
+  const [L, A, B] = hexToLab(b.hex);
+  const C = Math.hypot(A, B);
+  let H = Math.atan2(B, A) * 180 / Math.PI; if (H < 0) H += 360;
+  if (C < 10) return false;               // 近乎無彩的灰、米白不算
+  if (H >= 300) return true;              // 粉紫、紫、洋紅
+  if (H >= 285) return C >= 45;           // 藍紫（深藏青不算）
+  if (H < 45) return C >= 25 || L >= 65;  // 紅、粉；巧克力這類暗紅棕不算
+  return false;
+}
+// 接近黑或白的中性色（彩度很低、很暗或很亮）
 function isBlackOrWhite(key){
   const b = BRAND_PALETTE[key]; if (!b) return false;
   const [L, A, B] = hexToLab(b.hex);
@@ -428,7 +442,9 @@ function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
   const avoidEls = rec.avoidList.map(a => a.el);
   const elOf = k => (nearestColorInfo(k) || {}).element;
   // 只要穿搭裡有任何一個大面積顏色屬於今日「忌」的五行，就整套不推（含轉運色的也一樣）
-  const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(k => avoidEls.includes(elOf(k)) && !(allowBW && isBlackOrWhite(k))); // 不合氣溫的也一併排除
+  const avoidFire = avoidEls.includes('火');
+  const isAvoidColor = k => (avoidEls.includes(elOf(k)) || (avoidFire && looksFireFamily(k))) && !(allowBW && isBlackOrWhite(k));
+  const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(isAvoidColor); // 不合氣溫的也一併排除
   const owned = rec.owned || null;
   const ownLvl = look => lookOwnedLevel(look, owned);
   // 有設定衣櫃時，同一層裡「衣櫃都有」的穿搭排前面（原本的順序當作次要排序）
