@@ -960,6 +960,15 @@ function natalTag(nat, el){
   return '';
 }
 
+// 每日說明加一句「轉運色的五行能量適合做什麼」，讓使用者知道今天穿這個顏色可以怎麼用。
+const ELEMENT_EFFECT = {
+  '木': '木主生長與創意，適合開啟新計畫、學習新東西或主動表達想法',
+  '火': '火主熱情與表現力，適合簡報、社交聚會等需要被看見的場合',
+  '土': '土主穩重與信任，適合談合作、做承諾，處理需要耐心的瑣事',
+  '金': '金主決斷與條理，適合做決定、整理收尾，或談條件、定規則',
+  '水': '水主智慧與流動，適合思考規劃、溝通協調，也有助轉換心情',
+};
+
 const ZODIAC_THEME = {
   liuhe:  { title:'六合貴人日', mood:'貴人・合作・人緣佳', icon:'handshake', tip:'今天與日支相合，順勢穿大吉色，貴人運最旺。' },
   sanhe:  { title:'三合借勢日', mood:'借勢・順遂・財勢旺', icon:'sparkles',  tip:'今天與日支三合成局，穿大吉色把好運放大。' },
@@ -1142,7 +1151,7 @@ function computeDailyRecommendation(profile, dateObj){
   const zt = ZODIAC_THEME[relation] || ZODIAC_THEME.none;
   const theme = {
     title: zr.label ? `${zr.label} · ${zt.title}` : zt.title,
-    desc: `${day.reason}。屬${animal}：${zt.tip}` + (nat
+    desc: `${day.reason}。屬${animal}：${zt.tip}今天穿${main.name}，${ELEMENT_EFFECT[recEl] || ''}。` + (nat
       ? (natalSwitched
           ? `你的八字${natalTag(nat, recEl) ? '以' + recEl + '為' + natalTag(nat, recEl) : '忌' + dailyRec}，轉運色改取${recEl}。`
           : (natalScore(nat, recEl) > 0 ? `今天的${recEl}正是你八字的${natalTag(nat, recEl)}，加倍有利。` : ''))
