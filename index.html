@@ -1586,7 +1586,7 @@ function renderOB_Photo(){
     <button id="btn-photo-analyze" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
       分析我的色彩型
     </button>
-    <p class="text-center text-[11px] text-charcoal/35 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「我的」重新測驗或重拍</p>
+    <p class="text-center text-[11px] text-charcoal/35 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「命盤」頁面重新測驗或重拍</p>
   </div>`;
 }
 
@@ -1823,7 +1823,7 @@ function renderOB_Result(){
       <p class="text-[13px] text-charcoal/60 leading-relaxed mb-5">${seasonMeta.desc}</p>` : `
       <span class="text-4xl">🎨</span>
       <h3 class="font-serif text-xl font-semibold mt-2">四季色彩型：稍後再選</h3>
-      <p class="text-[12.5px] text-charcoal/55 leading-relaxed mt-2 mb-2">先用五行通用色系推薦；之後在首頁或「我的」頁面補選，顏色就會更貼合你的膚色。</p>`}
+      <p class="text-[12.5px] text-charcoal/55 leading-relaxed mt-2 mb-2">先用五行通用色系推薦；之後在首頁或「命盤」頁面補選，顏色就會更貼合你的膚色。</p>`}
       <div class="divider-dash w-full my-4"></div>
       <div class="flex items-center justify-center gap-3">
         ${elementBadge(p.dayMasterElement, 'lg')}
@@ -1843,7 +1843,7 @@ function renderOB_Result(){
   </div>`;
 }
 
-// 衣櫃顏色勾選頁：算出四季型後先秀出推薦色彩，讓使用者勾選已經有的衣服顏色（之後可在「我的」頁面修改）。
+// 衣櫃顏色勾選頁：算出四季型後先秀出推薦色彩，讓使用者勾選已經有的衣服顏色（之後可在「命盤」頁面修改）。
 function wardrobeChip(c, on){
   return `
   <button data-wd-color="${c.id}" aria-pressed="${on}" class="wd-chip tap-scale flex flex-col items-center gap-1 pt-2 pb-1.5 rounded-2xl border ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-white'}">
@@ -1866,7 +1866,7 @@ function renderOB_Wardrobe(){
     <button id="wd-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
     <p class="text-[11px] tracking-[0.3em] text-charcoal/40 mb-2">MY WARDROBE</p>
     <h2 class="font-serif text-[22px] font-semibold mb-2">你的衣櫃裡有哪些顏色？</h2>
-    <p class="text-[12.5px] text-charcoal/55 leading-relaxed mb-5">勾選你已經有的衣服顏色，每日轉運色和穿搭推薦會優先挑你穿得出門的組合。之後隨時可以在「我的」頁面修改。</p>
+    <p class="text-[12.5px] text-charcoal/55 leading-relaxed mb-5">勾選你已經有的衣服顏色，每日轉運色和穿搭推薦會優先挑你穿得出門的組合。之後隨時可以在「命盤」頁面修改。</p>
 
     ${rec.length ? `
     <p class="text-[12px] font-medium text-charcoal/70 mb-1">推薦給你的顏色</p>
@@ -1910,7 +1910,7 @@ function closeWardrobeEditor(save){
   mount(); window.scrollTo(0, 0);
 }
 
-// 「我的」頁面與首頁共用：目前衣櫃顏色的小圓點
+// 「命盤」頁面與首頁共用：目前衣櫃顏色的小圓點
 function wardrobeColorInfo(id){ return WARDROBE_BASICS.find(b => b.id === id) || COLOR_DATABASE.find(c => c.id === id); }
 
 function obHeader(step, total, label){
@@ -1999,16 +1999,20 @@ function renderHome(){
       </div>
     </div>` : ''}
 
-    <p class="text-[10px] tracking-wide text-charcoal/35 mb-1.5">前兩天紀錄 · 未來一週轉運色 · 點選切換</p>
-    <div class="flex gap-2 overflow-x-auto pb-1 mb-2.5 -mx-5 px-5">
+    ${/* 日期列不放說明文字，用樣式區分：過去兩天＝虛線框＋淡化，今天前有分隔線，右側漸層暗示可以往右滑 */''}
+    <div class="relative mb-2.5 -mx-5">
+    <div class="flex gap-2 overflow-x-auto pb-1 px-5">
       ${weekStrip.map(w => `
         ${w.offset === 0 ? '<span class="flex-none w-px self-stretch bg-line my-2" aria-hidden="true"></span>' : ''}
-        <button data-day-offset="${w.offset}" class="tap-scale flex-none w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper' : 'border-line bg-white'}">
+        <button data-day-offset="${w.offset}" title="${w.offset < 0 ? w.label + '的建議紀錄' : '看' + w.label + '的轉運色'}" class="tap-scale flex-none w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper opacity-60' : 'border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}">
           <span class="text-[10px] ${offset===w.offset ? 'text-accent font-medium' : 'text-charcoal/45'}">${w.label}</span>
           <span class="w-6 h-6 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
           <span class="text-[9px] w-full text-center truncate px-0.5 ${offset===w.offset ? 'text-accent' : 'text-charcoal/40'}">${w.main.name}</span>
         </button>
       `).join('')}
+      <span class="flex-none w-3" aria-hidden="true"></span>
+    </div>
+    <div class="pointer-events-none absolute right-0 top-0 bottom-1 w-8" style="background:linear-gradient(90deg, rgba(250,248,245,0), #FAF8F5)" aria-hidden="true"></div>
     </div>
 
     ${offset < 0 ? `
@@ -2317,7 +2321,7 @@ function renderProfile(){
   return `
   <div class="px-6 pt-12">
     <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">MY CHART</p>
-    <h2 class="font-serif text-[21px] font-semibold mb-6">我的命盤</h2>
+    <h2 class="font-serif text-[21px] font-semibold mb-6">命盤</h2>
 
     <div class="rounded-[24px] border border-line p-6 mb-5 text-center" style="background:linear-gradient(155deg, ${meta.color}12, transparent 60%), #FFFFFF">
       <p class="text-[13px] text-charcoal/50 mb-1">${p.name || '朋友'}</p>
@@ -2385,7 +2389,7 @@ function renderProfile(){
     </div>
 
     <div class="flex items-center justify-between mb-2">
-      <p class="text-[12px] tracking-wide text-charcoal/45">我的衣櫃顏色 · 每日推薦會優先挑這些</p>
+      <p class="text-[12px] tracking-wide text-charcoal/45">衣櫃顏色 · 每日推薦會優先挑這些</p>
       <button data-edit-wardrobe="profile" class="tap-scale text-[12px] text-accent flex items-center gap-1"><i data-lucide="pencil" style="width:12px;height:12px"></i>編輯</button>
     </div>
     <div class="rounded-2xl border border-line bg-white p-3.5 mb-5">
@@ -2456,7 +2460,7 @@ function renderBottomNav(){
   const items = [
     { key:'home', icon:'sparkle', label:'今日' },
     { key:'palette', icon:'palette', label:'色票' },
-    { key:'profile', icon:'user-round', label:'我的' },
+    { key:'profile', icon:'compass', label:'命盤' },
     { key:'friends', icon:'users', label:'親友', sheet:true }, // 打開「我與親友的紀錄」：切換或新增親友
   ];
   return `
@@ -3095,7 +3099,7 @@ function seasonLabel(p){
   return b ? a + '・' + b : a;
 }
 
-// 略過四季型的人：首頁與「我的」頁面都會出現這張提醒卡，直到補選為止。
+// 略過四季型的人：首頁與「命盤」頁面都會出現這張提醒卡，直到補選為止。
 function renderSeasonReminder(){
   return `
   <div class="rounded-2xl border border-accent/40 bg-accentSoft/50 p-3.5 mb-3 flex items-center gap-3">
