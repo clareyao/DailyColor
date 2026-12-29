@@ -286,4 +286,9 @@ const LOOK_CARDS = [
   { id:'look136', img:'images/look136.jpg', title:'冰川灰碎花襯衫 × 海軍西裝藍寬褲', desc:'採石灰藍碎花泡袖襯衫疊石像灰針織背心，配海軍西裝藍寬褲、冰川灰毛球帽與銀色肩背包，冬日的文青感。', colors:['GlacierGray','Quarry','Gargoyle','NavyBlazer'], areas:[0.175,0.146,0.194,0.485], warmth:['cool','cold'] },
   { id:'look137', img:'images/look137.jpg', title:'鴿子灰菱格毛衣 × 墨黑寬版牛仔褲', desc:'鴿子灰菱格紋毛衣肩披暮藍針織，配墨黑寬版反摺牛仔褲與白球鞋，經典的學院風。', colors:['Paloma','EveningBlue','JetBlack','CoconutMilk'], areas:[0.316,0.145,0.452,0.087], warmth:['cool','cold'] },
   { id:'look138', img:'images/look138.jpg', title:'杏黃色鏤空毛衣 × 焦赭紅圓點裙', desc:'杏黃色寬版鏤空毛衣配焦赭紅圓點蕾絲邊長裙，黃豆色毛絨小包與白色帆布鞋，溫暖又可愛。', colors:['AlmondBuff','BurntSienna','Soybean'], areas:[0.633,0.253,0.114], warmth:['cool','mild'] },
+  { id:'look139', img:'images/look139.jpg', title:'焦赭紅短版針織 × 蘑菇灰長裙', desc:'焦赭紅短袖短版針織疊穿椰奶白高領，配蘑菇灰A字長裙、花崗岩褐小方包與菊苣咖啡短靴，溫柔的秋日層次。', colors:['BurntSienna','CoconutMilk','Mushroom','BrownGranite','ChicoryCoffee'], areas:[0.297,0.102,0.424,0.102,0.076], warmth:['cool','mild'] },
+  { id:'look140', img:'images/look140.jpg', title:'芭蕾舞鞋粉寬版襯衫 × 奶油蘭姆酒棕紙袋褲', desc:'芭蕾舞鞋粉寬版襯衫隨性敞開，配奶油蘭姆酒棕綁帶紙袋褲與焦吐司色流蘇包，黑色樂福鞋收尾，慵懶又俐落。', colors:['BalletSlipper','Butterum','Toast'], areas:[0.424,0.477,0.098], warmth:['mild','warm'] },
+  { id:'look141', img:'images/look141.jpg', title:'暖灰褐寬版西裝 × 柔粉豹紋洋裝', desc:'暖灰褐寬版西裝外套罩著柔粉豹紋短洋裝，椰奶白大後背包與瑪薩拉酒紅短靴，甜中帶酷。', colors:['WarmTaupe','MellowRose','CoconutMilk','Marsala'], areas:[0.488,0.244,0.146,0.122], warmth:['cool','mild'] },
+  { id:'look142', img:'images/look142.jpg', title:'月光白麻花背心 × 蘑菇灰短褲', desc:'月光白麻花V領背心疊椰奶白荷葉襯衫，配蘑菇灰打褶短褲、墨黑肩背包與甜玉米短靴，溫柔知性。', colors:['Moonbeam','CoconutMilk','JetBlack','Mushroom','SweetCorn'], areas:[0.323,0.215,0.108,0.269,0.086], warmth:['cool','mild'] },
+  { id:'look143', img:'images/look143.jpg', title:'鯊魚灰條紋洋裝 × 草編托特包', desc:'鯊魚灰細條紋無袖長洋裝搭配蕪菁甘藍草帽與紅提把草編包，夏日海邊的度假氣氛。', colors:['Rutabaga','Sharkskin'], areas:[0.241,0.759], warmth:['warm','hot'] },
 ];
