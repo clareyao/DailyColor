@@ -251,4 +251,7 @@ const LOOK_CARDS = [
   { id:'look104', img:'images/look104.jpg', title:'採石灰藍毛呢背心 × 石像灰條紋長裙', desc:'椰奶白長袖上衣外搭採石灰藍短版毛呢背心，石像灰細條紋百褶長裙，配鴿子灰手提包與瑪莉珍鞋，低調又知性。', colors:['Quarry','CoconutMilk','Paloma','Gargoyle'], areas:[0.138,0.23,0.172,0.46], warmth:['cool'] },
   { id:'look103', img:'images/look103.jpg', title:'阿卡迪亞綠千鳥格外套 × 徽章藍寬牛仔褲', desc:'阿卡迪亞綠千鳥格短外套配徽章藍反摺寬版牛仔褲，貓鼬褐大托特包與石榴紅芭蕾平底鞋，復古又有活力。', colors:['Arcadia','Meerkat','InsigniaBlue','Grenadine'], areas:[0.328,0.205,0.369,0.098], warmth:['cool'] },
   { id:'look105', img:'images/look105.jpg', title:'洋紅紫高領毛衣 × 椰奶白印花寬褲', desc:'洋紅紫寬版高領毛衣配椰奶白水彩印花寬褲，墨黑翻蓋小包、黑色手套與金色樂福鞋，藝術感十足。', colors:['MagentaPurple','CoconutMilk','JetBlack'], areas:[0.467,0.421,0.112], warmth:['cold','cool'] },
+  { id:'look106', img:'images/look106.jpg', title:'芭蕾舞鞋粉毛絨西裝 × 清澈水綠寬褲', desc:'芭蕾舞鞋粉毛絨西裝外套內搭萊姆潘趣綠針織開衫，清澈水綠寬版牛仔褲配粉色手提包與萊姆綠球鞋，糖果色好心情。', colors:['BalletSlipper','LimePunch','ClearlyAqua'], areas:[0.417,0.208,0.375], warmth:['cool'] },
+  { id:'look107', img:'images/look107.jpg', title:'金香料黃襯衫外套 × 墨黑短裙', desc:'金香料黃寬版襯衫外套內搭椰奶白短版針織，墨黑短裙配採石灰藍手提包、徽章藍棒球帽與老爹鞋，休閒又有型。', colors:['InsigniaBlue','CoconutMilk','GoldenSpice','JetBlack','Quarry'], areas:[0.077,0.181,0.453,0.181,0.109], warmth:['cool','mild'] },
+  { id:'look108', img:'images/look108.jpg', title:'乾燥玫瑰條紋襯衫 × 褪色丹寧寬褲', desc:'乾燥玫瑰細條紋寬版襯衫紮進褪色丹寧反摺寬褲，搭黑色皮帶與喀什米爾藍口金包，優雅中帶點隨性。', colors:['PressedRose','CashmereBlue','FadedDenim'], areas:[0.381,0.143,0.476], warmth:['cool','mild'] },
 ];
