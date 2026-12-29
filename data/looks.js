@@ -276,4 +276,9 @@ const LOOK_CARDS = [
   { id:'look126', img:'images/look126.jpg', title:'鴿子灰鏤空針織 × 水獺棕長裙', desc:'鴿子灰鏤空露肩針織疊在背心外，配水獺棕垂墜長裙與藻海藍丹寧手提包，白球鞋讓整體更輕鬆。', colors:['Paloma','Otter','SargassoSea'], areas:[0.353,0.529,0.118], warmth:['mild','cool'] },
   { id:'look127', img:'images/look127.jpg', title:'香草卡士達襯衫 × 鮮明白直筒褲', desc:'香草卡士達寬鬆襯衫紮進鮮明白直筒褲，菸草棕皮帶與奶油蘭姆酒棕水桶包，簡單乾淨的日常穿搭。', colors:['VanillaCustard','TobaccoBrown','BrilliantWhite','Butterum'], areas:[0.316,0.095,0.474,0.116], warmth:['mild','warm'] },
   { id:'look128', img:'images/look128.jpg', title:'嬰兒藍圍巾 × 水獺棕短大衣', desc:'嬰兒藍圍巾呼應大衣反摺袖口，配水獺棕寬版短大衣、花崗岩褐燈芯絨裙與日光黃手提包，冬天也很溫柔。', colors:['BabyBlue','Otter','BrownGranite','Sunlight','TobaccoBrown'], areas:[0.25,0.35,0.2,0.12,0.08], warmth:['cool','cold'] },
+  { id:'look129', img:'images/look129.jpg', title:'墨黑皮袖針織外套 × 黑白格紋喇叭褲', desc:'墨黑針織外套拼接皮革袖，配黑白格紋反摺喇叭褲與陳年波特酒褐西部短靴，率性的街頭感。', colors:['JetBlack','BrilliantWhite','TawnyPort'], areas:[0.745,0.128,0.128], warmth:['cool','cold'] },
+  { id:'look130', img:'images/look130.jpg', title:'黑白寬條紋上衣 × 墨黑圓點蛋糕裙', desc:'鮮明白寬條紋短袖上衣繫上金扣皮帶，配墨黑白點蛋糕長裙與尖頭穆勒鞋，黑白混搭圖案的優雅。', colors:['BrilliantWhite','JetBlack'], areas:[0.294,0.706], warmth:['mild','warm'] },
+  { id:'look131', img:'images/look131.jpg', title:'阿拉伯香料紅麂皮西裝 × 杏黃色短褲', desc:'阿拉伯香料紅麂皮西裝外套內搭菱格紋背心，配杏黃色短褲、墨黑可頌包與陶土棕樂福鞋，學院風的秋日。', colors:['ArabianSpice','Toast','AlmondBuff','JetBlack','PottersClay'], areas:[0.469,0.104,0.208,0.125,0.094], warmth:['mild','cool'] },
+  { id:'look132', img:'images/look132.jpg', title:'暖柔沙色長風衣 × 青石藍直筒牛仔褲', desc:'暖柔沙色寬版長風衣配嬰兒藍襯衫與青石藍直筒牛仔褲，墨黑水桶包加上中國紅襪子，低調中帶亮點。', colors:['WarmSand','BabyBlue','Bluestone','JetBlack','ChineseRed'], areas:[0.396,0.132,0.308,0.088,0.077], warmth:['cool','mild'] },
+  { id:'look133', img:'images/look133.jpg', title:'錫蘭黃無袖抽繩洋裝 × 草編紳士帽', desc:'錫蘭黃無袖抽繩長洋裝配香草卡士達草編紳士帽，墨黑小方包與綁帶涼鞋，盛夏的度假感。', colors:['VanillaCustard','CeylonYellow','JetBlack'], areas:[0.123,0.774,0.103], warmth:['warm','hot'] },
 ];
