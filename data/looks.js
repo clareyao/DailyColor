@@ -260,4 +260,8 @@ const LOOK_CARDS = [
   { id:'look111', img:'images/look111.jpg', title:'嬰兒藍丹寧連身褲 × 椰奶白短外套', desc:'嬰兒藍丹寧連身褲繫上駝絨棕皮帶，外搭椰奶白短版外套，清爽又俐落。', colors:['CoconutMilk','Camel','BabyBlue'], areas:[0.309,0.136,0.556], warmth:['cool','mild'] },
   { id:'look112', img:'images/look112.jpg', title:'香草卡士達格紋短外套 × 椰奶白寬褲', desc:'香草卡士達格紋短外套疊白色內搭，配椰奶白打褶寬褲與黑皮帶，甜美又有精神。', colors:['VanillaCustard','CoconutMilk'], areas:[0.429,0.571], warmth:['mild'] },
   { id:'look113', img:'images/look113.jpg', title:'馬賽克藍無袖上衣 × 椰奶白蕾絲長裙', desc:'馬賽克藍傘擺無袖上衣配椰奶白蕾絲窄裙與峰石褐拖鞋，夏日優雅又透氣。', colors:['MosaicBlue','CoconutMilk','Emperador'], areas:[0.418,0.488,0.093], warmth:['hot','mild'] },
+  { id:'look114', img:'images/look114.jpg', title:'橄欖石綠針織毛衣 × 喀什米爾藍刷破牛仔褲', desc:'橄欖石綠寬鬆針織毛衣，腰間綁上暖灰褐格紋襯衫，配喀什米爾藍刷破牛仔褲與黑色短靴，率性街頭風。', colors:['Peridot','WarmTaupe','CashmereBlue'], areas:[0.398,0.148,0.455], warmth:['cool','cold'] },
+  { id:'look115', img:'images/look115.jpg', title:'帝王紫羅紋高領 × 石像灰寬版牛仔褲', desc:'帝王紫羅紋高領毛衣下擺露出椰奶白荷葉襯裙，配石像灰寬版牛仔褲與黑色毛毛包，甜酷混搭。', colors:['ImperialPurple','CoconutMilk','Gargoyle'], areas:[0.389,0.167,0.444], warmth:['cool','cold'] },
+  { id:'look116', img:'images/look116.jpg', title:'玻璃盆栽苔綠飛行外套 × 石像灰長裙', desc:'玻璃盆栽苔綠飛行外套內搭矢車菊藍毛海高領，配石像灰長裙，香草卡士達色肩背包與平底鞋點亮整體。', colors:['TerrariumMoss','BachelorButton','Gargoyle','VanillaCustard'], areas:[0.312,0.156,0.417,0.115], warmth:['cool','cold'] },
+  { id:'look118', img:'images/look118.jpg', title:'豆腐白落肩毛衣 × 甜玉米傘擺長裙', desc:'豆腐白落肩毛衣疊穿採石灰藍襯衫，配甜玉米傘擺長裙與日光黃草編包，柔和的週末穿搭。', colors:['Tofu','Quarry','SweetCorn','Sunlight'], areas:[0.337,0.192,0.385,0.086], warmth:['cool','mild'] },
 ];
