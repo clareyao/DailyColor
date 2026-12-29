@@ -82,8 +82,6 @@
   .quiz-option:active { transform: scale(0.98); }
   .quiz-option.selected { border-color:#B5624A; background:#B5624A; color:#FAF8F5; }
 
-  .nav-item.active .nav-dot { opacity:1; }
-  .nav-item .nav-dot { opacity:0; }
 
   /* Outfit illustrations: always show the full figure, never crop. Works for any
      future image regardless of its exact aspect ratio (letterboxes on white if needed). */
@@ -1321,22 +1319,62 @@ function renderOnboarding(){
   return renderOB_Welcome();
 }
 
+// 入口首頁：依日期固定挑 3 張穿搭圖（同一天每次打開都一樣）
+function welcomeLooks(){
+  const n = LOOK_CARDS.length;
+  if (!n) return [];
+  const seed = hashString(dateKeyStr(new Date()) + '|welcome');
+  const picks = [];
+  for (let i = 0; picks.length < Math.min(3, n) && i < 50; i++) {
+    const l = LOOK_CARDS[(seed + i * 37) % n];
+    if (!picks.includes(l)) picks.push(l);
+  }
+  return picks;
+}
+
+// 入口首頁：今天大家通用的宜用色（還沒填生日也看得到）
+function welcomeToday(){
+  try {
+    const d = new Date();
+    const p = getDayPillars(d);
+    const day = computeDayTiers(p);
+    const el = day.tiers[0].el;
+    const dots = COLOR_DATABASE.filter(c => c.element === el).slice(0, 3).map(c => c.hex);
+    return { label: `${d.getMonth()+1}/${d.getDate()} ${p.dayGan}${p.dayZhi}日`, words: ELEMENT_COLOR_WORDS[el].replace(/、/g, '・'), dots };
+  } catch(e){ return null; }
+}
+
 function renderOB_Welcome(){
   const saved = loadProfileStore().list;
+  const looks = welcomeLooks();
+  const today = welcomeToday();
   return `
-  <div class="screen-enter min-h-screen flex flex-col justify-between px-8 py-14">
-    <div></div>
+  <div class="screen-enter min-h-screen flex flex-col justify-between px-8 pt-10 pb-12">
     <div class="text-center">
-      <div class="flex justify-center gap-1.5 mb-7">
-        <span class="w-9 h-9 rounded-full" style="background:#E34132"></span>
-        <span class="w-9 h-9 rounded-full -ml-3" style="background:#FFAC00"></span>
-        <span class="w-9 h-9 rounded-full -ml-3" style="background:#11589F"></span>
-      </div>
+      ${looks.length ? `
+      <div class="relative h-[210px] mb-6 select-none pointer-events-none" aria-hidden="true">
+        ${looks.map((l, i) => {
+          const pos = [
+            'left-1/2 -translate-x-[150%] rotate-[-7deg] top-4',
+            'left-1/2 -translate-x-1/2 top-0 z-10',
+            'left-1/2 translate-x-[50%] rotate-[7deg] top-4',
+          ][i];
+          return `<div class="look-frame absolute ${pos} w-[96px] aspect-[640/1244] rounded-xl overflow-hidden bg-white shadow-soft border border-line">
+            <img src="${l.img}" alt="" draggable="false" />
+          </div>`;
+        }).join('')}
+      </div>` : ''}
       <p class="tracking-[0.35em] text-[12px] text-charcoal/65 mb-2">D A I L Y &nbsp; C O L O R</p>
-      <h1 class="font-mast text-6xl leading-none mb-4" style="font-weight:600">每日命定<br/>穿搭色</h1>
-      <p class="text-[14px] text-charcoal/75 leading-relaxed">Your Daily Palette,<br/>Your Personal Energy.</p>
-      <div class="w-10 h-px bg-charcoal/20 mx-auto my-6"></div>
-      <p class="text-[14px] text-charcoal/70 leading-relaxed">四季色彩 × 每日五行氣場<br/>穿搭指南</p>
+      <h1 class="font-mast text-5xl leading-none mb-4" style="font-weight:600">每日命定<br/>穿搭色</h1>
+      <p class="text-[14px] text-charcoal/75 leading-relaxed">每天告訴你穿什麼顏色，<br/>並從<b class="font-medium text-accent">你衣櫃有的顏色</b>裡<br/>挑出 ${Math.floor(LOOK_CARDS.length / 10) * 10}+ 套手繪穿搭</p>
+      ${today ? `
+      <div class="inline-flex items-center gap-2 mt-5 rounded-full border border-line bg-white px-3.5 py-1.5">
+        <span class="text-[12px] text-charcoal/65">${today.label}</span>
+        <span class="w-px h-3 bg-line"></span>
+        <span class="flex">${today.dots.map((h, i) => `<span class="w-3.5 h-3.5 rounded-full border border-black/5 ${i ? '-ml-1' : ''}" style="background:${h}"></span>`).join('')}</span>
+        <span class="text-[12px] text-charcoal/80">宜 ${today.words}</span>
+      </div>
+      <p class="text-[11px] text-charcoal/55 mt-1.5">這是大家通用的宜用色，測完會得到專屬你的轉運色</p>` : ''}
     </div>
     <div>
       ${saved.length ? `
@@ -1350,7 +1388,7 @@ function renderOB_Welcome(){
       <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] tracking-wide shadow-soft">
         開始測算我的轉運色
       </button>
-      <p class="text-center text-[12px] text-charcoal/55 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>`}
+      <p class="text-center text-[12px] text-charcoal/55 mt-4">約 1 分鐘 · 生日 + 9 題小測驗</p>`}
     </div>
   </div>`;
 }
@@ -1366,9 +1404,9 @@ function renderOB_Intro(){
 
     <ol class="mb-7 select-none" aria-label="網站功能說明">
       ${[
-        ['今日轉運色', '依當日干支、沖煞與你的生肖，算出今天的開運色與忌色'],
-        ['穿搭圖鑑配對', '從手繪穿搭裡挑出符合今天顏色與天氣的示範'],
-        ['下載分享圖卡', '把今天的顏色存成一張圖，分享給朋友'],
+        ['今日轉運色', '依你的生日五行與當天干支，算出今天的開運色與忌色'],
+        ['適合你的四季色', '測出膚色型，在色票頁直接勾選衣櫃有的顏色'],
+        ['穿得出門的穿搭', '優先挑你衣櫃有的顏色，也能切換幫親友看'],
       ].map(([t, d], i) => `
       <li class="flex items-start gap-3 py-2.5 ${i ? 'border-t border-line/70' : ''}">
         <span class="font-mast text-[21px] leading-none text-accent/70 w-5 flex-none pt-0.5">${i+1}</span>
@@ -2015,7 +2053,7 @@ function renderHome(){
         ${w.offset === 0 ? '<span class="flex-none w-px self-stretch bg-line my-1.5" aria-hidden="true"></span>' : ''}
         <button data-day-offset="${w.offset}" title="${w.offset < 0 ? w.label + '的建議紀錄' : '看' + w.label + '的轉運色'}" class="tap-scale flex-none w-[44px] flex flex-col items-center gap-0.5 py-1.5 rounded-xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper opacity-60' : 'border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}">
           <span class="text-[11px] ${offset===w.offset ? 'text-accent font-medium' : 'text-charcoal/60'}">${w.label}</span>
-          <span class="w-4 h-4 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
+          <span class="w-5 h-5 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
           <span class="text-[10px] w-full text-center truncate px-0.5 ${offset===w.offset ? 'text-accent' : 'text-charcoal/55'}">${w.main.name}</span>
         </button>
       `).join('')}
@@ -2582,10 +2620,11 @@ function renderBottomNav(){
   <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-cream/95 backdrop-blur border-t border-line">
     <div class="flex items-stretch justify-around px-2" style="padding-bottom: env(safe-area-inset-bottom, 10px);">
       ${items.map(it => `
-        <button ${it.sheet ? 'data-open-profiles' : `data-nav="${it.key}"`} class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
-          <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'text-accent':'opacity-40'}"></i>
-          <span class="text-[11px] ${state.screen===it.key?'text-accent':'text-charcoal/55'}">${it.label}</span>
-          <span class="nav-dot w-1 h-1 rounded-full bg-accent"></span>
+        <button ${it.sheet ? 'data-open-profiles' : `data-nav="${it.key}"`} class="nav-item ${state.screen===it.key?'active':''} flex-1 flex justify-center py-1.5">
+          <span class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-2xl ${state.screen===it.key?'bg-accentSoft':''}">
+            <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'text-accent':'opacity-40'}"></i>
+            <span class="text-[11px] ${state.screen===it.key?'text-accent font-medium':'text-charcoal/55'}">${it.label}</span>
+          </span>
         </button>
       `).join('')}
     </div>
