@@ -145,6 +145,7 @@ const BRAND_PALETTE = {
   MagentaPurple: { en:'Magenta Purple', zh:'洋紅紫', hex:'#5F1D41', near:'c41' },
   MosaicBlue: { en:'Mosaic Blue', zh:'馬賽克藍', hex:'#00758F', near:'c20' },
   LettuceGreen: { en:'Lettuce Green', zh:'萵苣綠', hex:'#C6CF93', near:'c43' },
+  MauveOrchid: { en:'Mauve Orchid', zh:'蘭花紫', hex:'#B484AA', near:'c12' },
 };
 
 const LOOK_CARDS = [
@@ -295,4 +296,5 @@ const LOOK_CARDS = [
   { id:'look146', img:'images/look146.jpg', title:'日光黃麻花毛衣 × 墨黑百褶短裙', desc:'日光黃麻花高領毛衣紮進墨黑百褶短裙，配石像灰及膝襪與厚底樂福鞋，青春學院風。', colors:['Sunlight','JetBlack','Gargoyle'], areas:[0.541,0.338,0.122], warmth:['cool','mild'] },
   { id:'look147', img:'images/look147.jpg', title:'徽章藍雙排扣西裝套裝 × 嬰兒藍綁帶襯衫', desc:'徽章藍雙排扣西裝外套與同色寬褲，內搭嬰兒藍綁帶襯衫，俐落又帶點柔和。', colors:['BabyBlue','InsigniaBlue'], areas:[0.175,0.825], warmth:['cool','mild'] },
   { id:'look148', img:'images/look148.jpg', title:'杏黃色風衣 × 小丑紅格紋百褶裙', desc:'杏黃色經典風衣內搭苦甜巧克力高領毛衣，配小丑紅格紋百褶長裙與墨黑長靴，濃郁的冬日色調。', colors:['AlmondBuff','BitterChocolate','JesterRed','JetBlack'], areas:[0.408,0.18,0.327,0.085], warmth:['cold','cool'] },
+  { id:'look144', img:'images/look144.jpg', title:'椰奶白麻花針織洋裝 × 蘭花紫肩背包', desc:'椰奶白麻花針織長洋裝配葡萄醬褲襪與黑色瑪莉珍鞋，蘭花紫鍊帶小包點亮整體，溫柔的冬日甜美風。', colors:['CoconutMilk','MauveOrchid','GrapeCompote'], areas:[0.732,0.146,0.122], warmth:['cold','cool'] },
 ];
