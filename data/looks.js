@@ -266,4 +266,9 @@ const LOOK_CARDS = [
   { id:'look116', img:'images/look116.jpg', title:'玻璃盆栽苔綠飛行外套 × 石像灰長裙', desc:'玻璃盆栽苔綠飛行外套內搭矢車菊藍毛海高領，配石像灰長裙，香草卡士達色肩背包與平底鞋點亮整體。', colors:['TerrariumMoss','BachelorButton','Gargoyle','VanillaCustard'], areas:[0.312,0.156,0.417,0.115], warmth:['cool','cold'] },
   { id:'look118', img:'images/look118.jpg', title:'豆腐白落肩毛衣 × 甜玉米傘擺長裙', desc:'豆腐白落肩毛衣疊穿採石灰藍襯衫，配甜玉米傘擺長裙與日光黃草編包，柔和的週末穿搭。', colors:['Tofu','Quarry','SweetCorn','Sunlight'], areas:[0.337,0.192,0.385,0.086], warmth:['cool','mild'] },
   { id:'look117', img:'images/look117.jpg', title:'莊園藍針織毛衣 × 暖柔沙色長版風衣', desc:'莊園藍針織毛衣配鯊魚灰打褶寬褲，外罩暖柔沙色長版風衣，萵苣綠高領圍脖與同色系球鞋前後呼應。', colors:['LettuceGreen','WarmSand','EstateBlue','Sharkskin'], areas:[0.112,0.327,0.187,0.374], warmth:['cold'] },
+  { id:'look119', img:'images/look119.jpg', title:'藻海藍格紋西裝 × 芭蕾舞鞋粉荷葉長裙', desc:'藻海藍細格紋寬版西裝外套，配飄逸的芭蕾舞鞋粉荷葉長裙與黑色機車靴，甜美中帶點帥氣。', colors:['SargassoSea','BalletSlipper'], areas:[0.467,0.533], warmth:['cool','mild'] },
+  { id:'look120', img:'images/look120.jpg', title:'苦甜巧克力羅紋開襟衫 × 鮮明白直筒褲', desc:'苦甜巧克力羅紋短版開襟衫內搭白色背心，配鮮明白直筒褲與編織皮帶，陳年波特酒褐瑪莉珍鞋和小方包前後呼應。', colors:['BitterChocolate','BrilliantWhite','TawnyPort'], areas:[0.353,0.529,0.118], warmth:['mild','cool'] },
+  { id:'look121', img:'images/look121.jpg', title:'石板路褐麻花開襟衫 × 椰奶白寬褲', desc:'石板路褐粗麻花開襟衫內搭椰奶白高領與同色寬褲，奶油蘭姆酒棕小腰包與毛呢托特包，溫暖的秋冬大地色。', colors:['RockyRoad','CoconutMilk','Butterum'], areas:[0.35,0.55,0.1], warmth:['cool','cold'] },
+  { id:'look122', img:'images/look122.jpg', title:'小男孩藍羅紋開襟衫 × 暮藍格紋長裙', desc:'小男孩藍羅紋開襟衫配暮藍格紋直筒長裙，阿拉伯香料紅短靴增添復古感。', colors:['LittleBoyBlue','EveningBlue','ArabianSpice'], areas:[0.412,0.471,0.118], warmth:['cool','cold'] },
+  { id:'look123', img:'images/look123.jpg', title:'鮮明白翻領衛衣 × 褪色丹寧直筒褲', desc:'鮮明白翻領衛衣配褪色丹寧直筒牛仔褲，陳年波特酒褐托特包與綠色球鞋，悠閒的週末早晨。', colors:['BrilliantWhite','TawnyPort','FadedDenim'], areas:[0.402,0.138,0.46], warmth:['cool','mild'] },
 ];
