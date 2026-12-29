@@ -1332,25 +1332,25 @@ function renderOB_Welcome(){
         <span class="w-9 h-9 rounded-full -ml-3" style="background:#FFAC00"></span>
         <span class="w-9 h-9 rounded-full -ml-3" style="background:#11589F"></span>
       </div>
-      <p class="tracking-[0.35em] text-[13px] text-charcoal/65 mb-2">D A I L Y &nbsp; C O L O R</p>
+      <p class="tracking-[0.35em] text-[12px] text-charcoal/65 mb-2">D A I L Y &nbsp; C O L O R</p>
       <h1 class="font-mast text-6xl leading-none mb-4" style="font-weight:600">每日命定<br/>穿搭色</h1>
-      <p class="text-[15px] text-charcoal/75 leading-relaxed">Your Daily Palette,<br/>Your Personal Energy.</p>
+      <p class="text-[14px] text-charcoal/75 leading-relaxed">Your Daily Palette,<br/>Your Personal Energy.</p>
       <div class="w-10 h-px bg-charcoal/20 mx-auto my-6"></div>
-      <p class="text-[15px] text-charcoal/70 leading-relaxed">四季色彩 × 每日五行氣場<br/>穿搭指南</p>
+      <p class="text-[14px] text-charcoal/70 leading-relaxed">四季色彩 × 每日五行氣場<br/>穿搭指南</p>
     </div>
     <div>
       ${saved.length ? `
-      <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">已儲存的紀錄 · 點一下直接看今日穿搭</p>
+      <p class="text-[12px] tracking-wide text-charcoal/60 mb-2">已儲存的紀錄 · 點一下直接看今日穿搭</p>
       <div class="flex flex-col gap-2 mb-4 max-h-[38vh] overflow-y-auto">
         ${saved.map(r => profileListItem(r, false)).join('')}
       </div>
-      <button data-profile-new class="tap-scale w-full border border-line rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5">
+      <button data-profile-new class="tap-scale w-full border border-line rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5">
         <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增親友
       </button>` : `
-      <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] tracking-wide shadow-soft">
+      <button id="btn-start" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] tracking-wide shadow-soft">
         開始測算我的轉運色
       </button>
-      <p class="text-center text-[13px] text-charcoal/55 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>`}
+      <p class="text-center text-[12px] text-charcoal/55 mt-4">只需要 30 秒 · 生日 + 一份小測驗</p>`}
     </div>
   </div>`;
 }
@@ -1362,7 +1362,7 @@ function renderOB_Intro(){
     <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/65 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
 
     <h2 class="font-serif text-2xl font-semibold mt-4 mb-1">這個網站幫你<br/>做三件事</h2>
-    <p class="text-[15px] text-charcoal/65 mb-8 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
+    <p class="text-[14px] text-charcoal/65 mb-8 leading-relaxed">生日五行 × 四季膚色型，每天幫你做穿搭決定</p>
 
     <ol class="mb-7 select-none" aria-label="網站功能說明">
       ${[
@@ -1371,7 +1371,7 @@ function renderOB_Intro(){
         ['下載分享圖卡', '把今天的顏色存成一張圖，分享給朋友'],
       ].map(([t, d], i) => `
       <li class="flex items-start gap-3 py-2.5 ${i ? 'border-t border-line/70' : ''}">
-        <span class="font-mast text-[22px] leading-none text-accent/70 w-5 flex-none pt-0.5">${i+1}</span>
+        <span class="font-mast text-[21px] leading-none text-accent/70 w-5 flex-none pt-0.5">${i+1}</span>
         <div>
           <p class="text-[15.5px] font-serif font-semibold leading-snug">${t}</p>
           <p class="text-[13.5px] text-charcoal/65 leading-snug mt-0.5">${d}</p>
@@ -1389,16 +1389,16 @@ function renderOB_Intro(){
           <div class="look-frame w-full aspect-[640/1244] rounded-lg overflow-hidden opacity-90">
             <img src="${look.img}" loading="lazy" alt="" draggable="false" />
           </div>
-          <figcaption class="text-[12px] text-charcoal/60 mt-1">${m.label}</figcaption>
+          <figcaption class="text-[11px] text-charcoal/60 mt-1">${m.label}</figcaption>
         </figure>`;
       }).join('')}
     </div>
 
     <div class="flex-1"></div>
-    <button id="btn-intro-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] tracking-wide shadow-soft">
+    <button id="btn-intro-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] tracking-wide shadow-soft">
       開始填寫我的資料
     </button>
-    <p class="text-center text-[13px] text-charcoal/55 mt-4">只需要生日，資料只用於本機計算今日推薦</p>
+    <p class="text-center text-[12px] text-charcoal/55 mt-4">只需要生日，資料只用於本機計算今日推薦</p>
   </div>`;
 }
 
@@ -1408,36 +1408,36 @@ function renderOB_Form(){
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     ${obHeader(1, 4, '關於你')}
     <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">先認識你一下</h2>
-    <p class="text-[15px] text-charcoal/65 mb-8">你的生日將用來計算專屬命盤五行</p>
+    <p class="text-[14px] text-charcoal/65 mb-8">你的生日將用來計算專屬命盤五行</p>
 
-    <label class="block text-[14px] tracking-wide text-charcoal/75 mb-2">怎麼稱呼你</label>
+    <label class="block text-[13px] tracking-wide text-charcoal/75 mb-2">怎麼稱呼你</label>
     <input id="input-name" type="text" placeholder="例如：Ivy" value="${d.name}"
-      class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[17px] mb-6 focus:outline-none focus:border-charcoal/40" />
+      class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[16px] mb-6 focus:outline-none focus:border-charcoal/40" />
 
-    <label class="block text-[14px] tracking-wide text-charcoal/75 mb-2">出生日期（國曆）</label>
+    <label class="block text-[13px] tracking-wide text-charcoal/75 mb-2">出生日期（國曆）</label>
     <div class="grid grid-cols-3 gap-2 mb-6">
-      <select id="select-birth-year" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[17px] text-center focus:outline-none focus:border-charcoal/40">
+      <select id="select-birth-year" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[16px] text-center focus:outline-none focus:border-charcoal/40">
         ${yearOptions(d.birthYear)}
       </select>
-      <select id="select-birth-month" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[17px] text-center focus:outline-none focus:border-charcoal/40">
+      <select id="select-birth-month" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[16px] text-center focus:outline-none focus:border-charcoal/40">
         ${monthOptions(d.birthMonth)}
       </select>
-      <select id="select-birth-day" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[17px] text-center focus:outline-none focus:border-charcoal/40">
+      <select id="select-birth-day" class="w-full bg-paper border border-line rounded-2xl px-2 py-3.5 text-[16px] text-center focus:outline-none focus:border-charcoal/40">
         ${dayOptions(d.birthYear, d.birthMonth, d.birthDay)}
       </select>
     </div>
 
-    <label class="block text-[14px] tracking-wide text-charcoal/75 mb-2">出生時辰</label>
-    <select id="input-hour" class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[17px] mb-2 focus:outline-none focus:border-charcoal/40">
+    <label class="block text-[13px] tracking-wide text-charcoal/75 mb-2">出生時辰</label>
+    <select id="input-hour" class="w-full bg-paper border border-line rounded-2xl px-4 py-3.5 text-[16px] mb-2 focus:outline-none focus:border-charcoal/40">
       <option value="" ${!d.hourKnown ? 'selected' : ''}>不確定時辰</option>
       ${hourOptions(d.hourKnown ? d.hour : null)}
     </select>
-    <p class="text-[13px] text-charcoal/60 leading-relaxed mb-6">${d.hourKnown
+    <p class="text-[12px] text-charcoal/60 leading-relaxed mb-6">${d.hourKnown
       ? '有時辰就能用完整四柱推算你的八字喜忌，推薦會更準。'
       : '建議填寫：喜用神需要完整四柱才最準確；不確定的話，會先以年、月、日三柱估算。'}</p>
 
     <div class="flex-1"></div>
-    <button id="btn-form-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
+    <button id="btn-form-next" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] mt-4 disabled:opacity-30" ${!d.birthdate ? 'disabled' : ''}>
       下一步
     </button>
   </div>`;
@@ -1507,12 +1507,12 @@ function renderOB_Path(){
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     ${obHeader(2, 4, '色彩診斷')}
     <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">你了解自己的<br/>季節色彩型嗎？</h2>
-    <p class="text-[15px] text-charcoal/65 mb-8">選一種方式，找出最適合你的色彩基調</p>
+    <p class="text-[14px] text-charcoal/65 mb-8">選一種方式，找出最適合你的色彩基調</p>
 
     <div class="text-left border border-accent/40 rounded-2xl p-5 mb-4 bg-accentSoft/40">
       <div class="flex items-center gap-3 mb-1">
         <span class="w-9 h-9 rounded-full bg-white border border-line flex items-center justify-center flex-none"><i data-lucide="check-circle" style="width:16px;height:16px" class="text-accent"></i></span>
-        <span class="font-serif text-[18px] font-semibold">我已經知道我的季節型</span>
+        <span class="font-serif text-[17px] font-semibold">我已經知道我的季節型</span>
       </div>
       <p class="text-[14.5px] text-charcoal/70 leading-relaxed">點下面直接選，馬上完成設定</p>
     </div>
@@ -1522,7 +1522,7 @@ function renderOB_Path(){
         return `
         <button data-season="${key}" class="tap-scale season-card flex flex-col items-center gap-1 border border-line rounded-2xl py-3 bg-paper">
           <span class="text-xl">${m.emoji}</span>
-          <span class="text-[13px] font-serif font-semibold">${m.label.replace('型','')}</span>
+          <span class="text-[12px] font-serif font-semibold">${m.label.replace('型','')}</span>
         </button>`;
       }).join('')}
     </div>
@@ -1536,25 +1536,25 @@ function renderOB_Path(){
     <button data-path="quiz" class="tap-scale path-card text-left border border-line rounded-2xl p-5 mb-3 bg-paper">
       <div class="flex items-center gap-3 mb-2">
         <span class="w-9 h-9 rounded-full bg-accent text-cream flex items-center justify-center"><i data-lucide="sparkles" style="width:16px;height:16px"></i></span>
-        <span class="font-serif text-[18px] font-semibold">進行色彩小測驗</span>
+        <span class="font-serif text-[17px] font-semibold">進行色彩小測驗</span>
       </div>
-      <p class="text-[15px] text-charcoal/70 leading-relaxed">9 道輕鬆選擇題，30 秒判斷你的冷暖 × 明暗色彩基調（推薦）</p>
+      <p class="text-[14px] text-charcoal/70 leading-relaxed">9 道輕鬆選擇題，30 秒判斷你的冷暖 × 明暗色彩基調（推薦）</p>
     </button>
 
-    <p class="text-center text-[13px] text-charcoal/50 mb-3">或</p>
+    <p class="text-center text-[12px] text-charcoal/50 mb-3">或</p>
 
     <button data-path="photo" class="tap-scale path-card text-left border border-line rounded-2xl p-5 bg-paper">
       <div class="flex items-center gap-3 mb-2">
         <span class="w-9 h-9 rounded-full bg-accent text-cream flex items-center justify-center"><i data-lucide="camera" style="width:16px;height:16px"></i></span>
-        <span class="font-serif text-[18px] font-semibold">拍照快速估算</span>
+        <span class="font-serif text-[17px] font-semibold">拍照快速估算</span>
       </div>
-      <p class="text-[15px] text-charcoal/70 leading-relaxed">上傳一張自然光素顏照，AI 幫你抓個大概（僅供參考，可再用測驗校正）</p>
+      <p class="text-[14px] text-charcoal/70 leading-relaxed">上傳一張自然光素顏照，AI 幫你抓個大概（僅供參考，可再用測驗校正）</p>
     </button>
 
-    <button id="btn-skip-season" class="tap-scale mt-5 py-3 text-[15px] text-charcoal/70 underline underline-offset-4 decoration-charcoal/25">
+    <button id="btn-skip-season" class="tap-scale mt-5 py-3 text-[14px] text-charcoal/70 underline underline-offset-4 decoration-charcoal/25">
       先略過，之後再選
     </button>
-    <p class="text-center text-[13px] text-charcoal/55 -mt-1">先看今日穿搭，之後首頁會提醒你回來補選</p>
+    <p class="text-center text-[12px] text-charcoal/55 -mt-1">先看今日穿搭，之後首頁會提醒你回來補選</p>
   </div>`;
 }
 
@@ -1564,7 +1564,7 @@ function renderOB_Photo(){
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     ${obHeader(3, 4, '拍照估算')}
     <h2 class="font-serif text-2xl font-semibold mt-6 mb-1">拍一張自然光<br/>素顏照</h2>
-    <p class="text-[15px] text-charcoal/65 mb-6 leading-relaxed">請盡量在白天自然光、不戴濾鏡、不上妝的狀態下拍攝，臉部正對鏡頭並置中，光線越均勻，估算越準確。</p>
+    <p class="text-[14px] text-charcoal/65 mb-6 leading-relaxed">請盡量在白天自然光、不戴濾鏡、不上妝的狀態下拍攝，臉部正對鏡頭並置中，光線越均勻，估算越準確。</p>
 
     <div class="relative w-full mx-auto mb-5" style="max-width:260px;">
       <div class="relative rounded-[24px] overflow-hidden bg-paper border border-line" style="aspect-ratio:1/1;">
@@ -1576,29 +1576,29 @@ function renderOB_Photo(){
           <div style="width:62%;height:78%;border:2px dashed rgba(255,255,255,0.8);border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,0.18);"></div>
         </div>
       </div>
-      <p class="text-center text-[13px] text-charcoal/55 mt-2">請將臉部對齊虛線框內</p>
+      <p class="text-center text-[12px] text-charcoal/55 mt-2">請將臉部對齊虛線框內</p>
     </div>
 
     <!-- 兩個檔案欄位：有 capture 的會直接開相機；沒有 capture 的手機會開相簿（也可選拍照） -->
     <input id="photo-file-input" type="file" accept="image/*" capture="user" class="hidden photo-file" />
     <input id="photo-album-input" type="file" accept="image/*" class="hidden photo-file" />
     <div class="flex gap-3 mb-3">
-      <button id="btn-photo-pick" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5">
+      <button id="btn-photo-pick" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5">
         <i data-lucide="camera" style="width:16px;height:16px"></i>${ph.dataUrl ? '重新拍照' : '拍照'}
       </button>
-      <button id="btn-photo-album" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5">
+      <button id="btn-photo-album" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5">
         <i data-lucide="image" style="width:16px;height:16px"></i>從相簿選擇
       </button>
     </div>
 
-    ${ph.status === 'analyzing' ? `<p class="text-center text-[14px] text-charcoal/60 mb-2">分析中…</p>` : ''}
-    ${ph.status === 'error' ? `<p class="text-center text-[14px]" style="color:#B23A2E">照片讀取失敗，請換一張再試一次</p>` : ''}
+    ${ph.status === 'analyzing' ? `<p class="text-center text-[13px] text-charcoal/60 mb-2">分析中…</p>` : ''}
+    ${ph.status === 'error' ? `<p class="text-center text-[13px]" style="color:#B23A2E">照片讀取失敗，請換一張再試一次</p>` : ''}
 
     <div class="flex-1"></div>
-    <button id="btn-photo-analyze" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
+    <button id="btn-photo-analyze" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] disabled:opacity-30" ${!ph.dataUrl || ph.status==='analyzing' ? 'disabled' : ''}>
       分析我的色彩型
     </button>
-    <p class="text-center text-[13px] text-charcoal/50 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「命盤」頁面重新測驗或重拍</p>
+    <p class="text-center text-[12px] text-charcoal/50 mt-4 leading-relaxed">這是輕量級的顏色估算，光線、化妝、鏡頭色偏都會影響準確度<br/>僅供參考，之後隨時可以在「命盤」頁面重新測驗或重拍</p>
   </div>`;
 }
 
@@ -1606,7 +1606,7 @@ function renderOB_Photo(){
 function secondaryLine(season2){
   const m = SEASON_META[season2];
   if (!m) return '';
-  return `<p class="inline-block text-[14px] px-3 py-1 rounded-full bg-accentSoft/60 text-charcoal/70 mb-3">次要季型：${m.emoji} ${m.label}</p><p class="text-[13px] text-charcoal/60 -mt-1.5 mb-3">你介於兩季之間，兩季的顏色都適合</p>`;
+  return `<p class="inline-block text-[13px] px-3 py-1 rounded-full bg-accentSoft/60 text-charcoal/70 mb-3">次要季型：${m.emoji} ${m.label}</p><p class="text-[12px] text-charcoal/60 -mt-1.5 mb-3">你介於兩季之間，兩季的顏色都適合</p>`;
 }
 
 function renderOB_PhotoResult(){
@@ -1614,7 +1614,7 @@ function renderOB_PhotoResult(){
   const seasonMeta = SEASON_META[r.season];
   return `
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col items-center text-center">
-    <p class="text-[13px] tracking-[0.3em] text-charcoal/55 mb-3">PHOTO ESTIMATE</p>
+    <p class="text-[12px] tracking-[0.3em] text-charcoal/55 mb-3">PHOTO ESTIMATE</p>
     <h2 class="font-serif text-2xl font-semibold mb-6">照片估算結果</h2>
 
     <img src="${state.photo.dataUrl}" style="width:96px;height:96px;object-fit:cover;border-radius:9999px;" class="mb-5 border border-line" />
@@ -1622,15 +1622,15 @@ function renderOB_PhotoResult(){
     <div class="pop-in w-full rounded-[28px] p-7 mb-5 bg-white border border-line">
       <span class="text-4xl">${seasonMeta.emoji}</span>
       <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
-      <p class="text-[14px] text-charcoal/65 mb-3">${seasonMeta.sub} · ${TONE_LABEL[r.tone]}</p>
+      <p class="text-[13px] text-charcoal/65 mb-3">${seasonMeta.sub} · ${TONE_LABEL[r.tone]}</p>
       ${secondaryLine(r.season2)}
-      <p class="text-[15px] text-charcoal/75 leading-relaxed">${seasonMeta.desc}</p>
+      <p class="text-[14px] text-charcoal/75 leading-relaxed">${seasonMeta.desc}</p>
     </div>
 
     <p class="text-[13.5px] text-charcoal/55 mb-8 leading-relaxed">這是根據照片膚色粗略估算的結果，僅供參考<br/>如果覺得不準，可以改做 9 題測驗</p>
 
     <div class="flex-1"></div>
-    <button id="btn-photo-confirm" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] shadow-soft mb-3">使用這個結果</button>
+    <button id="btn-photo-confirm" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] shadow-soft mb-3">使用這個結果</button>
     <button id="btn-photo-retake" class="tap-scale w-full border border-line rounded-full py-3.5 text-[15.5px] mb-3">重新拍照或選照片</button>
     <button id="btn-photo-to-quiz" class="tap-scale w-full text-[14.5px] text-charcoal/60 py-2">改做 9 題色彩測驗</button>
   </div>`;
@@ -1641,8 +1641,8 @@ function renderOB_SeasonPick(){
     <button data-season="${key}" class="tap-scale season-card text-left border border-line rounded-2xl p-4 bg-paper flex items-center gap-4">
       <span class="text-2xl">${m.emoji}</span>
       <span>
-        <div class="font-serif text-[17px] font-semibold">${m.label} <span class="text-[13px] text-charcoal/55 font-sans">${m.sub}</span></div>
-        <div class="text-[14px] text-charcoal/70 mt-0.5">${m.desc}</div>
+        <div class="font-serif text-[16px] font-semibold">${m.label} <span class="text-[12px] text-charcoal/55 font-sans">${m.sub}</span></div>
+        <div class="text-[13px] text-charcoal/70 mt-0.5">${m.desc}</div>
       </span>
     </button>
   `).join('<div class="h-3"></div>');
@@ -1662,8 +1662,8 @@ function renderOB_Quiz(qIndex){
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col">
     ${obHeader(3 + Math.round(((qIndex+1)/total)), 4, `Q${qIndex+1} / ${total}`)}
     <div class="mt-8 mb-10">
-      <p class="text-[13px] tracking-widest text-charcoal/55 mb-3">QUESTION ${qIndex+1}</p>
-      <h2 class="font-serif text-[24px] font-semibold leading-snug">${q.text}</h2>
+      <p class="text-[12px] tracking-widest text-charcoal/55 mb-3">QUESTION ${qIndex+1}</p>
+      <h2 class="font-serif text-[23px] font-semibold leading-snug">${q.text}</h2>
     </div>
     <div class="space-y-3">
       ${q.options.map((opt,i) => `
@@ -1675,7 +1675,7 @@ function renderOB_Quiz(qIndex){
     <div class="flex-1"></div>
     <div class="flex gap-3 mt-6">
       ${qIndex > 0 ? `<button id="quiz-prev" class="tap-scale flex-none w-14 border border-line rounded-full flex items-center justify-center"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>` : ''}
-      <button id="quiz-next" class="tap-scale flex-1 bg-accent text-cream rounded-full py-4 text-[17px] disabled:opacity-30" ${!answered ? 'disabled' : ''}>
+      <button id="quiz-next" class="tap-scale flex-1 bg-accent text-cream rounded-full py-4 text-[16px] disabled:opacity-30" ${!answered ? 'disabled' : ''}>
         ${qIndex === total - 1 ? '查看我的命定色彩型' : '下一題'}
       </button>
     </div>
@@ -1823,16 +1823,16 @@ function renderOB_Result(){
   const seasonMeta = SEASON_META[p.season];
   return `
   <div class="screen-enter min-h-screen px-7 pt-14 pb-10 flex flex-col items-center text-center">
-    <p class="text-[13px] tracking-[0.3em] text-charcoal/55 mb-3">YOUR RESULT</p>
+    <p class="text-[12px] tracking-[0.3em] text-charcoal/55 mb-3">YOUR RESULT</p>
     <h2 class="font-serif text-2xl font-semibold mb-8">${seasonMeta ? '命定色彩型出爐了' : '命盤算好了'}</h2>
 
     <div class="pop-in w-full rounded-[28px] p-7 mb-5" style="background:linear-gradient(155deg, ${meta.color}14, transparent 60%), #FFFFFF; border:1px solid #E4DFD5;">
       ${seasonMeta ? `
       <span class="text-4xl">${seasonMeta.emoji}</span>
       <h3 class="font-mast text-4xl font-semibold mt-2">${seasonMeta.label}</h3>
-      <p class="text-[14px] text-charcoal/65 mb-3">${seasonMeta.sub} · ${TONE_LABEL[p.tone]}</p>
+      <p class="text-[13px] text-charcoal/65 mb-3">${seasonMeta.sub} · ${TONE_LABEL[p.tone]}</p>
       ${secondaryLine(p.season2)}
-      <p class="text-[15px] text-charcoal/75 leading-relaxed mb-5">${seasonMeta.desc}</p>` : `
+      <p class="text-[14px] text-charcoal/75 leading-relaxed mb-5">${seasonMeta.desc}</p>` : `
       <span class="text-4xl">🎨</span>
       <h3 class="font-serif text-xl font-semibold mt-2">四季色彩型：稍後再選</h3>
       <p class="text-[14.5px] text-charcoal/70 leading-relaxed mt-2 mb-2">先用五行通用色系推薦；之後在首頁或「命盤」頁面補選，顏色就會更貼合你的膚色。</p>`}
@@ -1840,16 +1840,16 @@ function renderOB_Result(){
       <div class="flex items-center justify-center gap-3">
         ${elementBadge(p.dayMasterElement, 'lg')}
         <div class="text-left">
-          <p class="text-[13px] text-charcoal/60">你的本命日主</p>
-          <p class="font-serif text-[19px] font-semibold">${p.dayMasterGan}${p.dayMasterElement}　<span class="text-[14px] font-sans text-charcoal/65">${meta.pinyin}</span></p>
+          <p class="text-[12px] text-charcoal/60">你的本命日主</p>
+          <p class="font-serif text-[18px] font-semibold">${p.dayMasterGan}${p.dayMasterElement}　<span class="text-[13px] font-sans text-charcoal/65">${meta.pinyin}</span></p>
         </div>
       </div>
     </div>
 
-    <p class="text-[14px] text-charcoal/60 mb-8 leading-relaxed">往後每天，我們會根據當日干支、沖煞<br/>與你的生肖（屬${ZHI_ANIMAL[p.zodiacZhi] || ''}），為你挑出今日轉運色<br/>這筆資料已自動儲存，下次打開就不用再輸入</p>
+    <p class="text-[13px] text-charcoal/60 mb-8 leading-relaxed">往後每天，我們會根據當日干支、沖煞<br/>與你的生肖（屬${ZHI_ANIMAL[p.zodiacZhi] || ''}），為你挑出今日轉運色<br/>這筆資料已自動儲存，下次打開就不用再輸入</p>
 
     <div class="flex-1"></div>
-    <button id="btn-enter-app" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[17px] shadow-soft">
+    <button id="btn-enter-app" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[16px] shadow-soft">
       ${p.wardrobe === null ? '下一步：勾選你衣櫃裡的顏色' : '進入 Daily Color'}
     </button>
   </div>`;
@@ -1876,30 +1876,30 @@ function renderOB_Wardrobe(){
   return `
   <div class="screen-enter min-h-screen px-6 pt-10 pb-36">
     <button id="wd-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/65 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
-    <p class="text-[13px] tracking-[0.3em] text-charcoal/55 mb-2">MY WARDROBE</p>
-    <h2 class="font-serif text-[24px] font-semibold mb-2">你的衣櫃裡有哪些顏色？</h2>
+    <p class="text-[12px] tracking-[0.3em] text-charcoal/55 mb-2">MY WARDROBE</p>
+    <h2 class="font-serif text-[23px] font-semibold mb-2">你的衣櫃裡有哪些顏色？</h2>
     <p class="text-[14.5px] text-charcoal/70 leading-relaxed mb-5">勾選你已經有的衣服顏色，每日轉運色和穿搭推薦會優先挑你穿得出門的組合。之後隨時可以在「命盤」頁面修改。</p>
 
     ${rec.length ? `
-    <p class="text-[14px] font-medium text-charcoal/70 mb-1">推薦給你的顏色</p>
-    <p class="text-[13px] text-charcoal/60 mb-2.5">${seasons.map(s => SEASON_META[s].emoji + ' ' + SEASON_META[s].label).join('・')}適合的顏色</p>
+    <p class="text-[13px] font-medium text-charcoal/70 mb-1">推薦給你的顏色</p>
+    <p class="text-[12px] text-charcoal/60 mb-2.5">${seasons.map(s => SEASON_META[s].emoji + ' ' + SEASON_META[s].label).join('・')}適合的顏色</p>
     ${grid(rec)}` : ''}
 
-    <p class="text-[14px] font-medium text-charcoal/70 mt-5 mb-2.5">基本色</p>
+    <p class="text-[13px] font-medium text-charcoal/70 mt-5 mb-2.5">基本色</p>
     <div class="grid grid-cols-4 gap-2">${WARDROBE_BASICS.map(c => wardrobeChip(c, picked.has(c.id))).join('')}</div>
 
     ${rec.length ? `
-    <button id="wd-toggle-others" class="tap-scale w-full mt-5 flex items-center justify-between text-[14px] text-charcoal/75 border border-line rounded-2xl px-4 py-3 bg-paper">
+    <button id="wd-toggle-others" class="tap-scale w-full mt-5 flex items-center justify-between text-[13px] text-charcoal/75 border border-line rounded-2xl px-4 py-3 bg-paper">
       <span>其他顏色 <span class="text-charcoal/55">（${others.length} 色${othersPicked ? `，已勾 ${othersPicked}` : ''}）</span></span>
       <i data-lucide="${state.wardrobeShowAll ? 'chevron-up' : 'chevron-down'}" style="width:16px;height:16px"></i>
     </button>
     ${state.wardrobeShowAll ? `<div class="mt-2.5">${grid(others)}</div>` : ''}` : `
-    <p class="text-[14px] font-medium text-charcoal/70 mt-5 mb-2.5">所有顏色</p>
+    <p class="text-[13px] font-medium text-charcoal/70 mt-5 mb-2.5">所有顏色</p>
     ${grid(others)}`}
   </div>
   <div class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
     <div class="w-full max-w-[430px] px-6 pt-3 pb-6 bg-cream/95 border-t border-line pointer-events-auto">
-      <button id="wd-done" class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[17px] shadow-soft">完成<span id="wd-count">${picked.size ? `（已選 ${picked.size} 色）` : ''}</span></button>
+      <button id="wd-done" class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[16px] shadow-soft">完成<span id="wd-count">${picked.size ? `（已選 ${picked.size} 色）` : ''}</span></button>
       <button id="wd-skip" class="tap-scale w-full mt-1.5 py-2 text-[14.5px] text-charcoal/65">${p.wardrobe === null ? '略過，之後再選' : '取消'}</button>
     </div>
   </div>`;
@@ -1930,7 +1930,7 @@ function obHeader(step, total, label){
   return `
   <div class="flex items-center justify-between mb-1">
     <button id="ob-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/65"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
-    <span class="text-[13px] tracking-wide text-charcoal/55">${label}</span>
+    <span class="text-[12px] tracking-wide text-charcoal/55">${label}</span>
     <span class="w-8"></span>
   </div>
   <div class="h-[3px] w-full progress-track rounded-full overflow-hidden">
@@ -1984,13 +1984,13 @@ function renderHome(){
       <div class="min-w-0">
         ${/* 最上方：用戶名（點一下切換身分）；天氣移到穿搭圖上方 */''}
         <button data-open-profiles title="切換身分（我與親友的紀錄）" class="tap-scale flex items-center gap-1 max-w-full min-w-0">
-          <span class="font-serif text-[22px] font-semibold leading-tight truncate">${p.name || '我'}</span>
+          <span class="font-serif text-[21px] font-semibold leading-tight truncate">${p.name || '我'}</span>
           <i data-lucide="chevron-down" style="width:15px;height:15px" class="text-accent flex-none"></i>
         </button>
         <p class="text-[13.5px] text-charcoal/70 mt-0.5">${p.dayMasterGan || ''}${p.dayMasterElement}日主 · 屬${rec.zodiacAnimal}</p>
       </div>
       <div class="flex items-center gap-1.5 flex-none">
-        ${streak >= 2 ? `<span class="flex items-center gap-1 text-[13px] font-medium text-accent px-2 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
+        ${streak >= 2 ? `<span class="flex items-center gap-1 text-[12px] font-medium text-accent px-2 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
       </div>
     </div>
 
@@ -2000,23 +2000,23 @@ function renderHome(){
       <span class="text-2xl flex-none">👚</span>
       <div class="flex-1 min-w-0">
         <p class="text-[14.5px] font-serif font-semibold">勾選你衣櫃裡的顏色</p>
-        <p class="text-[13px] text-charcoal/70 leading-snug">穿搭推薦會優先挑你穿得出門的組合</p>
+        <p class="text-[12px] text-charcoal/70 leading-snug">穿搭推薦會優先挑你穿得出門的組合</p>
       </div>
       <div class="flex flex-col items-end gap-1 flex-none">
-        <button data-edit-wardrobe="home" class="tap-scale bg-accent text-cream rounded-full px-3.5 py-2 text-[14px]">去勾選</button>
+        <button data-edit-wardrobe="home" class="tap-scale bg-accent text-cream rounded-full px-3.5 py-2 text-[13px]">去勾選</button>
         <button id="btn-wardrobe-later" class="text-[12.5px] text-charcoal/60 px-1">之後再說</button>
       </div>
     </div>` : ''}
 
     ${/* 日期列不放說明文字，用樣式區分：過去兩天＝虛線框＋淡化，今天前有分隔線，右側漸層暗示可以往右滑 */''}
     <div class="relative mb-2.5 -mx-5">
-    <div class="flex gap-2 overflow-x-auto pb-1 px-5">
+    <div class="flex gap-1.5 overflow-x-auto pb-1 px-5">
       ${weekStrip.map(w => `
-        ${w.offset === 0 ? '<span class="flex-none w-px self-stretch bg-line my-2" aria-hidden="true"></span>' : ''}
-        <button data-day-offset="${w.offset}" title="${w.offset < 0 ? w.label + '的建議紀錄' : '看' + w.label + '的轉運色'}" class="tap-scale flex-none w-[52px] flex flex-col items-center gap-1 py-2 rounded-2xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper opacity-60' : 'border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}">
-          <span class="text-[12px] ${offset===w.offset ? 'text-accent font-medium' : 'text-charcoal/60'}">${w.label}</span>
-          <span class="w-6 h-6 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
-          <span class="text-[11px] w-full text-center truncate px-0.5 ${offset===w.offset ? 'text-accent' : 'text-charcoal/55'}">${w.main.name}</span>
+        ${w.offset === 0 ? '<span class="flex-none w-px self-stretch bg-line my-1.5" aria-hidden="true"></span>' : ''}
+        <button data-day-offset="${w.offset}" title="${w.offset < 0 ? w.label + '的建議紀錄' : '看' + w.label + '的轉運色'}" class="tap-scale flex-none w-[44px] flex flex-col items-center gap-0.5 py-1.5 rounded-xl border ${offset===w.offset ? 'border-accent bg-accentSoft' : w.offset < 0 ? 'border-dashed border-line bg-paper opacity-60' : 'border-line bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}">
+          <span class="text-[11px] ${offset===w.offset ? 'text-accent font-medium' : 'text-charcoal/60'}">${w.label}</span>
+          <span class="w-4 h-4 rounded-full border border-black/5 flex-none" style="background:${w.main.hex}"></span>
+          <span class="text-[10px] w-full text-center truncate px-0.5 ${offset===w.offset ? 'text-accent' : 'text-charcoal/55'}">${w.main.name}</span>
         </button>
       `).join('')}
       <span class="flex-none w-3" aria-hidden="true"></span>
@@ -2034,12 +2034,12 @@ function renderHome(){
     <div id="hero-card" class="rounded-[18px] px-4 py-3 mb-2.5 shadow-card relative overflow-hidden flex items-center gap-3.5" style="background:${rec.main.hex}">
       <div class="absolute inset-0" style="background:linear-gradient(90deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 100%)"></div>
       <div class="relative z-10 flex-none text-center pr-3.5" style="color:${textOn(rec.main.hex)}; border-right:1px solid currentColor; border-color:color-mix(in srgb, currentColor 35%, transparent)">
-        <p class="font-mast text-[36px] font-semibold leading-none">${viewDate.getDate()}</p>
-        <p class="text-[13px] mt-1 tracking-wide" style="opacity:0.85">${viewDate.getMonth()+1}月 · 週${['日','一','二','三','四','五','六'][viewDate.getDay()]}</p>
+        <p class="font-mast text-[35px] font-semibold leading-none">${viewDate.getDate()}</p>
+        <p class="text-[12px] mt-1 tracking-wide" style="opacity:0.85">${viewDate.getMonth()+1}月 · 週${['日','一','二','三','四','五','六'][viewDate.getDay()]}</p>
       </div>
       <div class="relative z-10 flex-1 min-w-0">
-        <p class="text-[13px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色${rec.mainOwned ? ' · 衣櫃有' : ''}</p>
-        <p class="font-mast text-[28px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
+        <p class="text-[12px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色${rec.mainOwned ? ' · 衣櫃有' : ''}</p>
+        <p class="font-mast text-[27px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
       </div>
       <div class="relative z-10 flex-none flex flex-col items-end gap-1.5">
         ${elementBadgeSolid(rec.main.element)}
@@ -2053,25 +2053,25 @@ function renderHome(){
     <div class="rounded-2xl border border-line bg-paper p-3.5 mb-3">
       <div class="flex items-center gap-1.5 mb-1">
         <i data-lucide="${rec.theme.icon}" style="width:14px;height:14px" class="flex-none"></i>
-        <p class="font-serif text-[15px] font-semibold truncate">${rec.theme.title}</p>
+        <p class="font-serif text-[14px] font-semibold truncate">${rec.theme.title}</p>
       </div>
       <p class="text-[12.5px] text-charcoal/60 mb-1">${rec.dayGZ}${rec.dayAnimal}日 · 沖${rec.chongAnimal}煞${rec.shaDir}</p>
-      <p class="text-[13px] text-charcoal/75 leading-snug mb-2.5">${rec.theme.desc}</p>
+      <p class="text-[12px] text-charcoal/75 leading-snug mb-2.5">${rec.theme.desc}</p>
       <div class="divider-dash w-full mb-2.5"></div>
       <div class="flex items-start gap-2 mb-2">
-        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[14px] font-semibold text-white" style="background:#4C7A5E">宜</span>
+        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold text-white" style="background:#4C7A5E">宜</span>
         <div class="flex flex-wrap gap-1.5 min-w-0">
           ${rec.wearList.map(w => `
           <span class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 ${w.primary ? 'bg-white border-2 border-accent' : 'bg-white border border-line'}">
             <span class="w-4 h-4 rounded-full flex-none" style="background:${w.color.hex}; border:1px solid rgba(0,0,0,0.08)"></span>
             <span class="text-[12.5px] ${w.primary ? 'font-semibold' : ''}">${w.words}</span>
-            <span class="text-[11px] ${w.primary ? 'text-accent' : 'text-charcoal/55'}">${w.tag}</span>
+            <span class="text-[10px] ${w.primary ? 'text-accent' : 'text-charcoal/55'}">${w.tag}</span>
           </span>`).join('')}
         </div>
       </div>
       ${rec.avoidList.length ? `
       <div class="flex items-start gap-2">
-        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[14px] font-semibold text-charcoal/75 border border-charcoal/30">忌</span>
+        <span class="flex-none w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-semibold text-charcoal/75 border border-charcoal/30">忌</span>
         <div class="flex flex-wrap gap-1.5 min-w-0">
           ${rec.avoidList.map(a => `
           <span class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 border border-dashed border-charcoal/25 text-charcoal/60">
@@ -2088,9 +2088,9 @@ function renderHome(){
     ${/* 標題和天氣併成一行：左邊標題、右邊天氣（今天）或「依當天天氣調整」（未來）；
          不再寫「左右滑動看更多」，改用右側漸層暗示可以滑 */''}
     <div class="flex items-center justify-between gap-2 mb-2">
-      <p class="font-serif text-[14px] font-semibold flex-none">${isToday ? '今日' : dayWord}穿搭靈感</p>
+      <p class="font-serif text-[13px] font-semibold flex-none">${isToday ? '今日' : dayWord}穿搭靈感</p>
       <div class="min-w-0 flex justify-end">
-        ${isToday ? renderWeatherChip() : offset > 0 ? `<span class="flex items-center gap-1 text-[12px] text-charcoal/55"><i data-lucide="thermometer" style="width:12px;height:12px" class="flex-none"></i>厚薄依當天天氣調整</span>` : ''}
+        ${isToday ? renderWeatherChip() : offset > 0 ? `<span class="flex items-center gap-1 text-[11px] text-charcoal/55"><i data-lucide="thermometer" style="width:12px;height:12px" class="flex-none"></i>厚薄依當天天氣調整</span>` : ''}
       </div>
     </div>
     ${lookMatches.length ? `
@@ -2104,8 +2104,8 @@ function renderHome(){
           </div>
           <div class="px-2 py-1.5">
             <p class="text-[12.5px] font-serif font-semibold truncate">${m.look.title}</p>
-            <p class="text-[11px] text-charcoal/55 truncate">${lookCaption(m)}</p>
-            ${m.own === 2 ? `<p class="text-[11px] text-accent font-medium flex items-center gap-0.5 mt-0.5"><i data-lucide="check" style="width:10px;height:10px"></i>衣櫃有</p>` : ''}
+            <p class="text-[10px] text-charcoal/55 truncate">${lookCaption(m)}</p>
+            ${m.own === 2 ? `<p class="text-[10px] text-accent font-medium flex items-center gap-0.5 mt-0.5"><i data-lucide="check" style="width:10px;height:10px"></i>衣櫃有</p>` : ''}
           </div>
         </button>
       `).join('')}
@@ -2114,7 +2114,7 @@ function renderHome(){
     ${lookMatches.length > 1 ? `<div class="pointer-events-none absolute right-0 top-0 bottom-1 w-8" style="background:linear-gradient(90deg, rgba(250,248,245,0), #FAF8F5)" aria-hidden="true"></div>` : ''}
     </div>
     ` : `
-    <p class="text-[13px] text-charcoal/60 mb-3">今天圖鑑裡沒有同時避開忌色的穿搭，先照上方「宜」的顏色搭配就好。</p>
+    <p class="text-[12px] text-charcoal/60 mb-3">今天圖鑑裡沒有同時避開忌色的穿搭，先照上方「宜」的顏色搭配就好。</p>
     `}
 
     <p class="font-mast text-[14.5px] text-center italic text-charcoal/65 leading-snug mb-1 px-3 line-clamp-2">"${rec.quote}"</p>
@@ -2154,7 +2154,7 @@ function renderWeatherChip(){
 
 function elementBadgeSolid(elCh){
   const meta = ELEMENT_META[elCh];
-  return `<span class="inline-flex items-center gap-1 text-[13px] px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${meta.color}">
+  return `<span class="inline-flex items-center gap-1 text-[12px] px-2.5 py-1 rounded-full" style="background:rgba(255,255,255,0.35); color:${meta.color}">
     <i data-lucide="${meta.icon}" style="width:12px;height:12px"></i> ${meta.label}行
   </span>`;
 }
@@ -2202,33 +2202,33 @@ function renderPalette(){
   <div class="px-6 pt-12">
     <div class="flex items-start justify-between gap-3 mb-1">
       <div>
-        <p class="tracking-[0.3em] text-[12px] text-charcoal/55 mb-1">COLOR ARCHIVE</p>
-        <h2 class="font-serif text-[23px] font-semibold">色彩圖鑑</h2>
+        <p class="tracking-[0.3em] text-[11px] text-charcoal/55 mb-1">COLOR ARCHIVE</p>
+        <h2 class="font-serif text-[22px] font-semibold">色彩圖鑑</h2>
       </div>
       ${profileSwitcher()}
     </div>
     <p class="text-[13.5px] text-charcoal/65 mb-4">${p.name || '你'}的${seasonsMine.length ? seasonsMine.map(s => SEASON_META[s].label).join('・') : ''}色票 · 點右上角 <span class="inline-flex w-4 h-4 rounded-full bg-charcoal/25 text-white items-center justify-center align-[-3px]"><i data-lucide="plus" style="width:10px;height:10px"></i></span> 勾選衣櫃有的顏色</p>
 
     <div class="rounded-2xl border border-line bg-paper px-3.5 py-3 mb-4">
-      <p class="text-[13px] text-charcoal/60 mb-2">今日 ${rec.dayGZ}日</p>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
+      <p class="text-[12px] text-charcoal/60 mb-2">今日 ${rec.dayGZ}日</p>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px]">
         <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-full border border-black/10" style="background:${rec.main.hex}"></span><span class="font-medium">轉運色 ${rec.main.name}</span></span>
-        <span class="flex items-center gap-1 text-charcoal/70"><span class="w-4 h-4 rounded-full text-[11px] flex items-center justify-center text-white" style="background:#4C7A5E">宜</span>${wearEls.join('、')}</span>
-        ${avoidEls.length ? `<span class="flex items-center gap-1 text-charcoal/65"><span class="w-4 h-4 rounded-full text-[11px] flex items-center justify-center border border-charcoal/30">忌</span><span class="line-through decoration-charcoal/30">${avoidEls.join('、')}</span></span>` : ''}
+        <span class="flex items-center gap-1 text-charcoal/70"><span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center text-white" style="background:#4C7A5E">宜</span>${wearEls.join('、')}</span>
+        ${avoidEls.length ? `<span class="flex items-center gap-1 text-charcoal/65"><span class="w-4 h-4 rounded-full text-[10px] flex items-center justify-center border border-charcoal/30">忌</span><span class="line-through decoration-charcoal/30">${avoidEls.join('、')}</span></span>` : ''}
       </div>
     </div>
 
-    <p class="text-[13px] text-charcoal/55 mb-2">顯示</p>
+    <p class="text-[12px] text-charcoal/55 mb-2">顯示</p>
     <div class="flex gap-2 mb-4 overflow-x-auto pb-1">
       ${views.map(([k,l]) => `<button data-filter="season" data-value="${k}" class="chip ${f.season===k?'active':''} flex-none px-3.5 py-1.5 rounded-full border border-line text-[14.5px] bg-paper">${l}</button>`).join('')}
     </div>
-    <p class="text-[13px] text-charcoal/55 mb-2">五行</p>
+    <p class="text-[12px] text-charcoal/55 mb-2">五行</p>
     <div class="flex gap-2 mb-5 overflow-x-auto pb-1">
       ${elements.map(([k,l]) => `<button data-filter="element" data-value="${k}" class="chip ${f.element===k?'active':''} flex-none px-3.5 py-1.5 rounded-full border border-line text-[14.5px] bg-paper">${l}</button>`).join('')}
     </div>
 
     ${f.season === 'owned' || f.season === 'mine' || f.season === 'all' ? `
-    <p class="text-[13px] text-charcoal/55 mb-2">基本色</p>
+    <p class="text-[12px] text-charcoal/55 mb-2">基本色</p>
     <div class="grid grid-cols-4 gap-3 mb-5">
       ${WARDROBE_BASICS.map(b => `
         <div class="relative flex flex-col items-center gap-1.5">
@@ -2238,7 +2238,7 @@ function renderPalette(){
         </div>`).join('')}
     </div>` : ''}
 
-    <p class="text-[13px] text-charcoal/55 mb-3">共 ${list.length} 色${f.season === 'owned' && !list.length ? '　還沒有勾選，切到「適合我」或「全部」點右上角勾選' : ''}</p>
+    <p class="text-[12px] text-charcoal/55 mb-3">共 ${list.length} 色${f.season === 'owned' && !list.length ? '　還沒有勾選，切到「適合我」或「全部」點右上角勾選' : ''}</p>
     <div class="grid grid-cols-4 gap-3 mb-10">
       ${list.map(c => {
         const isMain = c.id === rec.main.id;
@@ -2250,7 +2250,7 @@ function renderPalette(){
           <button data-color-id="${c.id}" class="swatch w-full flex flex-col items-center gap-1.5 ${faded ? 'opacity-50' : ''}">
             <span class="relative w-full aspect-square rounded-2xl block border ${isMain ? 'border-2 border-accent' : 'border-black/5'}" style="background:${c.hex}">
               ${isMain ? `<span class="absolute bottom-1 left-1 text-[10.5px] leading-none px-1.5 py-1 rounded-full bg-white/90 text-accent font-medium">今日轉運</span>`
-                : isWear ? `<span class="absolute bottom-1 left-1 w-4 h-4 rounded-full text-[11px] flex items-center justify-center text-white" style="background:#4C7A5E">宜</span>` : ''}
+                : isWear ? `<span class="absolute bottom-1 left-1 w-4 h-4 rounded-full text-[10px] flex items-center justify-center text-white" style="background:#4C7A5E">宜</span>` : ''}
             </span>
             <span class="flex flex-col w-full text-center leading-tight">
               <span class="text-[12.5px] text-charcoal/70 truncate ${isAvoid ? 'line-through decoration-charcoal/30' : ''}">${c.name}</span>
@@ -2270,7 +2270,7 @@ function profileSwitcher(){
   return `
   <button data-open-profiles title="切換身分（我與親友的紀錄）" class="tap-scale flex items-center gap-1 max-w-[150px] rounded-full border border-line bg-white pl-2.5 pr-2 py-1.5 flex-none">
     <i data-lucide="user-round" style="width:13px;height:13px" class="text-charcoal/65 flex-none"></i>
-    <span class="text-[14px] font-medium truncate">${p.name || '我'}</span>
+    <span class="text-[13px] font-medium truncate">${p.name || '我'}</span>
     <i data-lucide="chevron-down" style="width:13px;height:13px" class="text-accent flex-none"></i>
   </button>`;
 }
@@ -2348,13 +2348,13 @@ function renderLookbook(){
 
   return `
   <div class="px-6 pt-12">
-    <p class="tracking-[0.3em] text-[12px] text-charcoal/55 mb-1">STYLED LOOKS</p>
-    <h2 class="font-serif text-[23px] font-semibold mb-1">手繪穿搭圖鑑</h2>
+    <p class="tracking-[0.3em] text-[11px] text-charcoal/55 mb-1">STYLED LOOKS</p>
+    <h2 class="font-serif text-[22px] font-semibold mb-1">手繪穿搭圖鑑</h2>
     <p class="text-[14.5px] text-charcoal/60 mb-5">Ivy 手繪穿搭示範，依配色氣場融入每日推薦</p>
 
     <div class="flex items-center justify-between mb-2.5">
-      <p class="text-[13px] tracking-wide text-charcoal/55">${showAll ? `全部穿搭 · ${LOOK_CARDS.length} 套` : '今日精選 · 依轉運色挑選'}</p>
-      <button id="btn-lookbook-toggle" class="tap-scale text-[13px] text-accent font-medium flex items-center gap-0.5">
+      <p class="text-[12px] tracking-wide text-charcoal/55">${showAll ? `全部穿搭 · ${LOOK_CARDS.length} 套` : '今日精選 · 依轉運色挑選'}</p>
+      <button id="btn-lookbook-toggle" class="tap-scale text-[12px] text-accent font-medium flex items-center gap-0.5">
         ${showAll ? '只看今日精選' : `查看完整圖鑑（${LOOK_CARDS.length}）`}
         <i data-lucide="${showAll ? 'chevron-up' : 'chevron-down'}" style="width:13px;height:13px"></i>
       </button>
@@ -2380,8 +2380,8 @@ function lookColorChips(look){
     <div class="flex items-center gap-3 py-2">
       <span class="w-9 h-9 rounded-full flex-none border border-black/5" style="background:${b.hex}"></span>
       <div class="flex-1 min-w-0">
-        <p class="text-[15px] font-medium truncate">${b.en}</p>
-        <p class="text-[13px] text-charcoal/60">${b.zh} · ${b.hex}</p>
+        <p class="text-[14px] font-medium truncate">${b.en}</p>
+        <p class="text-[12px] text-charcoal/60">${b.zh} · ${b.hex}</p>
       </div>
       ${near ? elementBadge(near.element,'sm') : ''}
     </div>`;
@@ -2394,22 +2394,22 @@ function renderSeasonReferenceCard(season){
   const swatches = colors.map(hex => `<span class="rounded-md" style="background:${hex};aspect-ratio:1/1;border:1px solid rgba(0,0,0,.06)"></span>`).join('');
   const subtypes = (SEASON_SUBTYPES[season] || []).map(st => `
     <div class="flex items-center gap-2">
-      <div class="w-[78px] flex-none"><p class="text-[14px] font-medium leading-tight">${meta.label.replace('型','')}${st.zh}</p><p class="text-[12px] text-charcoal/50 leading-tight">${st.en}</p></div>
+      <div class="w-[78px] flex-none"><p class="text-[13px] font-medium leading-tight">${meta.label.replace('型','')}${st.zh}</p><p class="text-[11px] text-charcoal/50 leading-tight">${st.en}</p></div>
       <div class="grid grid-cols-6 gap-1.5 flex-1">${st.colors.map(hex => `<span class="rounded-full" style="background:${hex};aspect-ratio:1/1;border:1px solid rgba(0,0,0,.06)"></span>`).join('')}</div>
     </div>`).join('');
-  const traitChips = (meta.traits||[]).map(t => `<span class="text-[13px] px-2.5 py-1 rounded-full bg-paper border border-line text-charcoal/75">${t}</span>`).join('');
+  const traitChips = (meta.traits||[]).map(t => `<span class="text-[12px] px-2.5 py-1 rounded-full bg-paper border border-line text-charcoal/75">${t}</span>`).join('');
   const effectLines = (meta.effects||[]).map(t => `<p class="text-[14.5px] text-charcoal/75 flex items-start gap-1.5"><i data-lucide="check" style="width:13px;height:13px;margin-top:2px;flex:none" class="text-charcoal/55"></i>${t}</p>`).join('');
   return `
   <div class="rounded-2xl border border-line bg-white p-4 mb-5">
     <div class="flex items-center justify-between mb-3">
-      <p class="font-serif text-[17px] font-semibold">${meta.emoji} ${meta.label} 標準色卡</p>
+      <p class="font-serif text-[16px] font-semibold">${meta.emoji} ${meta.label} 標準色卡</p>
       <span class="text-[12.5px] text-charcoal/50">${meta.sub}</span>
     </div>
     <div class="grid grid-cols-8 gap-1.5 mb-3">${swatches}</div>
-    ${subtypes ? `<p class="text-[13px] tracking-wide text-charcoal/55 mb-2">細分類型</p><div class="space-y-2 mb-3">${subtypes}</div>` : ''}
+    ${subtypes ? `<p class="text-[12px] tracking-wide text-charcoal/55 mb-2">細分類型</p><div class="space-y-2 mb-3">${subtypes}</div>` : ''}
     <div class="flex flex-wrap gap-1.5 mb-3">${traitChips}</div>
     <div class="divider-dash w-full mb-3"></div>
-    <p class="text-[13px] tracking-wide text-charcoal/55 mb-1.5">穿對了會...</p>
+    <p class="text-[12px] tracking-wide text-charcoal/55 mb-1.5">穿對了會...</p>
     <div class="space-y-1">${effectLines}</div>
   </div>`;
 }
@@ -2432,25 +2432,25 @@ function renderProfile(){
   <div class="px-6 pt-12">
     <div class="flex items-start justify-between gap-3 mb-6">
       <div>
-        <p class="tracking-[0.3em] text-[12px] text-charcoal/55 mb-1">MY CHART</p>
-        <h2 class="font-serif text-[23px] font-semibold">命盤</h2>
+        <p class="tracking-[0.3em] text-[11px] text-charcoal/55 mb-1">MY CHART</p>
+        <h2 class="font-serif text-[22px] font-semibold">命盤</h2>
       </div>
       ${profileSwitcher()}
     </div>
 
     <div class="rounded-[24px] border border-line p-6 mb-5 text-center" style="background:linear-gradient(155deg, ${meta.color}12, transparent 60%), #FFFFFF">
-      <p class="text-[15px] text-charcoal/65 mb-1">${p.name || '朋友'}</p>
+      <p class="text-[14px] text-charcoal/65 mb-1">${p.name || '朋友'}</p>
       <div class="flex items-center justify-center gap-2 mb-2">
         ${elementBadge(p.dayMasterElement,'lg')}
         <p class="font-mast text-3xl font-semibold">${p.dayMasterGan}${p.dayMasterElement}　日主</p>
       </div>
-      <p class="text-[14px] text-charcoal/65">${seasonMeta ? `${seasonMeta.emoji} ${seasonLabel(p)} · ${TONE_LABEL[p.tone]}` : '🎨 四季色彩型尚未設定'}</p>
+      <p class="text-[13px] text-charcoal/65">${seasonMeta ? `${seasonMeta.emoji} ${seasonLabel(p)} · ${TONE_LABEL[p.tone]}` : '🎨 四季色彩型尚未設定'}</p>
     </div>
 
     <div class="rounded-2xl border border-line bg-white p-4 mb-5">
       <div class="flex items-center justify-between mb-3">
-        <p class="font-serif text-[16px] font-semibold flex items-center gap-1.5"><i data-lucide="flame" style="width:15px;height:15px" class="text-accent"></i>連續打卡</p>
-        <span class="text-[15px] font-semibold text-accent">${streak} 天</span>
+        <p class="font-serif text-[15px] font-semibold flex items-center gap-1.5"><i data-lucide="flame" style="width:15px;height:15px" class="text-accent"></i>連續打卡</p>
+        <span class="text-[14px] font-semibold text-accent">${streak} 天</span>
       </div>
       ${history.length ? `
       <div class="flex gap-2.5 overflow-x-auto pb-1">
@@ -2461,10 +2461,10 @@ function renderProfile(){
           </div>
         `).join('')}
       </div>
-      ` : `<p class="text-[14px] text-charcoal/55">明天再回來，開始累積連續天數吧</p>`}
+      ` : `<p class="text-[13px] text-charcoal/55">明天再回來，開始累積連續天數吧</p>`}
     </div>
 
-    <p class="text-[14px] tracking-wide text-charcoal/60 mb-2">八字命盤</p>
+    <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">八字命盤</p>
     <div class="grid grid-cols-3 gap-2.5 mb-2">
       ${baziPillar('年柱', bazi.yearGZ)}
       ${baziPillar('月柱', bazi.monthGZ)}
@@ -2475,7 +2475,7 @@ function renderProfile(){
     `}
 
     ${natal ? `
-    <p class="text-[14px] tracking-wide text-charcoal/60 mb-2">八字喜忌（每日轉運色會一併參考）</p>
+    <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">八字喜忌（每日轉運色會一併參考）</p>
     <div class="rounded-2xl border border-line bg-white p-4 mb-5">
       ${/* 一般命盤網站只分「喜用神」與「忌神」：用神＋喜神合為喜用神，忌神＋仇神合為忌神（前者較忌）。 */''}
       ${[['喜用神', [natal.use, natal.like], true], ['忌神', [natal.avoid, natal.enemy], false]].map(([label, els, good]) => `
@@ -2486,7 +2486,7 @@ function renderProfile(){
           <div class="flex items-center gap-1.5 min-w-0">
             ${elementBadge(el)}
             <div class="min-w-0">
-              <p class="text-[13px] ${good ? 'text-charcoal/70' : 'text-charcoal/60'}">${el}</p>
+              <p class="text-[12px] ${good ? 'text-charcoal/70' : 'text-charcoal/60'}">${el}</p>
               <p class="text-[12.5px] text-charcoal/65 truncate ${good ? '' : 'line-through decoration-charcoal/25'}">${ELEMENT_COLOR_WORDS[el]}</p>
             </div>
           </div>`).join('')}
@@ -2494,18 +2494,18 @@ function renderProfile(){
       </div>`).join('')}
       <div class="mb-1"></div>
       <p class="text-[13.5px] text-charcoal/70 leading-relaxed">${natal.reason}${natal.climate ? `（調候喜${natal.climate}：${ELEMENT_COLOR_WORDS[natal.climate]}）` : ''}。</p>
-      ${!natal.hourKnown ? `<p class="text-[13px] text-accent/80 mt-1.5">目前未填時辰，只用三柱估算；補填時辰會更準。</p>` : ''}
-      <p class="text-[12px] text-charcoal/50 mt-1.5">簡化推算（扶抑＋調候，地支取本氣），僅供穿搭參考。</p>
+      ${!natal.hourKnown ? `<p class="text-[12px] text-accent/80 mt-1.5">目前未填時辰，只用三柱估算；補填時辰會更準。</p>` : ''}
+      <p class="text-[11px] text-charcoal/50 mt-1.5">簡化推算（扶抑＋調候，地支取本氣），僅供穿搭參考。</p>
     </div>` : ''}
 
-    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 flex items-center justify-between text-[15px]">
+    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 flex items-center justify-between text-[14px]">
       <span class="text-charcoal/70">農曆生日</span>
       <span class="font-medium">${bazi.lunarStr}　${bazi.zodiac}年</span>
     </div>
 
     <div class="flex items-center justify-between mb-2">
-      <p class="text-[14px] tracking-wide text-charcoal/60">衣櫃顏色 · 每日推薦會優先挑這些</p>
-      <button data-edit-wardrobe="profile" class="tap-scale text-[14px] text-accent flex items-center gap-1"><i data-lucide="pencil" style="width:12px;height:12px"></i>編輯</button>
+      <p class="text-[13px] tracking-wide text-charcoal/60">衣櫃顏色 · 每日推薦會優先挑這些</p>
+      <button data-edit-wardrobe="profile" class="tap-scale text-[13px] text-accent flex items-center gap-1"><i data-lucide="pencil" style="width:12px;height:12px"></i>編輯</button>
     </div>
     <div class="rounded-2xl border border-line bg-white p-3.5 mb-5">
       ${(p.wardrobe || []).length ? `
@@ -2516,22 +2516,22 @@ function renderProfile(){
           <span class="text-[12.5px] text-charcoal/70">${c.name}</span>
         </span>`).join('')}
       </div>` : `
-      <p class="text-[14px] text-charcoal/65 leading-relaxed">還沒勾選。勾選你已經有的衣服顏色，轉運色和每日穿搭會優先推薦你穿得出門的組合。</p>
-      <button data-edit-wardrobe="profile" class="tap-scale mt-2.5 bg-accent text-cream rounded-full px-4 py-2 text-[14px]">現在勾選</button>`}
+      <p class="text-[13px] text-charcoal/65 leading-relaxed">還沒勾選。勾選你已經有的衣服顏色，轉運色和每日穿搭會優先推薦你穿得出門的組合。</p>
+      <button data-edit-wardrobe="profile" class="tap-scale mt-2.5 bg-accent text-cream rounded-full px-4 py-2 text-[13px]">現在勾選</button>`}
     </div>
 
-    <p class="text-[14px] tracking-wide text-charcoal/60 mb-2">四季色彩型 · 點選直接更換</p>
+    <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">四季色彩型 · 點選直接更換</p>
     <div class="rounded-2xl border border-line bg-white p-3 mb-5">
-      <p class="text-[13px] text-charcoal/60 mb-1.5">主要季型</p>
+      <p class="text-[12px] text-charcoal/60 mb-1.5">主要季型</p>
       <div class="grid grid-cols-4 gap-2 mb-3">
         ${['spring','summer','autumn','winter'].map(k => {
           const m = SEASON_META[k]; const on = p.season === k;
           return `<button data-quick-season="${k}" class="tap-scale rounded-xl border py-2 text-center ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-paper'}">
-            <span class="block text-[19px] leading-none mb-1">${m.emoji}</span>
-            <span class="block text-[14px] ${on ? 'font-semibold' : 'text-charcoal/75'}">${m.label}</span>
+            <span class="block text-[18px] leading-none mb-1">${m.emoji}</span>
+            <span class="block text-[13px] ${on ? 'font-semibold' : 'text-charcoal/75'}">${m.label}</span>
           </button>`; }).join('')}
       </div>
-      <p class="text-[13px] text-charcoal/60 mb-1.5">次要季型 <span class="text-charcoal/50">（覺得也像另一季時選，可不選；再點一次取消）</span></p>
+      <p class="text-[12px] text-charcoal/60 mb-1.5">次要季型 <span class="text-charcoal/50">（覺得也像另一季時選，可不選；再點一次取消）</span></p>
       <div class="grid grid-cols-4 gap-2">
         ${['spring','summer','autumn','winter'].map(k => {
           const m = SEASON_META[k]; const on = p.season2 === k; const off = !p.season || p.season === k;
@@ -2541,12 +2541,12 @@ function renderProfile(){
       </div>
     </div>
     ${seasonMeta ? `
-    <p class="text-[14px] tracking-wide text-charcoal/60 mb-2">色彩基調說明</p>
-    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[15px] text-charcoal/75 leading-relaxed">
+    <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">色彩基調說明</p>
+    <div class="rounded-2xl border border-line bg-paper p-4 mb-5 text-[14px] text-charcoal/75 leading-relaxed">
       ${seasonMeta.desc}
     </div>
 
-    <p class="text-[14px] tracking-wide text-charcoal/60 mb-2">四季標準色卡（參考用）</p>
+    <p class="text-[13px] tracking-wide text-charcoal/60 mb-2">四季標準色卡（參考用）</p>
     ${renderSeasonReferenceCard(p.season)}${p.season2 ? renderSeasonReferenceCard(p.season2) : '' }` : renderSeasonReminder()}
 
     <div class="flex gap-3 mb-3">
@@ -2563,7 +2563,7 @@ function renderProfile(){
 function baziPillar(label, gz, highlight){
   return `<div class="rounded-2xl border ${highlight ? 'border-accent' : 'border-line'} ${highlight ? 'bg-accent text-cream' : 'bg-white'} py-3.5 text-center">
     <p class="text-[12.5px] ${highlight ? 'text-cream/60' : 'text-charcoal/55'} mb-1">${label}</p>
-    <p class="font-serif text-[19px] font-semibold">${gz && gz.length ? gz : '—'}</p>
+    <p class="font-serif text-[18px] font-semibold">${gz && gz.length ? gz : '—'}</p>
   </div>`;
 }
 
@@ -2584,7 +2584,7 @@ function renderBottomNav(){
       ${items.map(it => `
         <button ${it.sheet ? 'data-open-profiles' : `data-nav="${it.key}"`} class="nav-item ${state.screen===it.key?'active':''} flex-1 flex flex-col items-center gap-1 py-3">
           <i data-lucide="${it.icon}" style="width:19px;height:19px" class="${state.screen===it.key?'text-accent':'opacity-40'}"></i>
-          <span class="text-[12px] ${state.screen===it.key?'text-accent':'text-charcoal/55'}">${it.label}</span>
+          <span class="text-[11px] ${state.screen===it.key?'text-accent':'text-charcoal/55'}">${it.label}</span>
           <span class="nav-dot w-1 h-1 rounded-full bg-accent"></span>
         </button>
       `).join('')}
@@ -2612,7 +2612,7 @@ function renderModal(){
           </div>
           <div class="px-6 pt-5">
             <h3 class="font-serif text-xl font-semibold mb-1.5">${look.title}</h3>
-            <p class="text-[15px] text-charcoal/70 leading-relaxed mb-4">${look.desc}</p>
+            <p class="text-[14px] text-charcoal/70 leading-relaxed mb-4">${look.desc}</p>
             <div class="divider-dash w-full mb-1"></div>
             ${lookColorChips(look)}
           </div>
@@ -2634,14 +2634,14 @@ function renderModal(){
             <h3 class="font-serif text-2xl font-semibold">${c.name}</h3>
             ${elementBadge(c.element)}
           </div>
-          ${c.en ? `<p class="font-mast italic text-[18px] text-charcoal/70 -mt-0.5 mb-0.5">${c.en}</p>` : ''}
-          <p class="text-[15px] text-charcoal/65 mb-4">${c.pantone} · ${c.hex}</p>
+          ${c.en ? `<p class="font-mast italic text-[17px] text-charcoal/70 -mt-0.5 mb-0.5">${c.en}</p>` : ''}
+          <p class="text-[14px] text-charcoal/65 mb-4">${c.pantone} · ${c.hex}</p>
           <div class="flex flex-wrap gap-2 mb-2">
             ${c.seasons.map(s => `<span class="px-2.5 py-1 rounded-full bg-paper border border-line text-[13.5px]">${SEASON_META[s].emoji} ${SEASON_META[s].label}</span>`).join('')}
             <span class="px-2.5 py-1 rounded-full bg-paper border border-line text-[13.5px]">${TONE_LABEL[c.tone]}</span>
           </div>
           ${state.profile ? (() => { const on = (state.profile.wardrobe || []).includes(c.id); return `
-          <button id="detail-own" class="tap-scale w-full mt-4 rounded-full py-3 text-[16px] flex items-center justify-center gap-1.5 ${on ? 'bg-accentSoft text-accent border border-accent/40' : 'bg-accent text-cream'}">
+          <button id="detail-own" class="tap-scale w-full mt-4 rounded-full py-3 text-[15px] flex items-center justify-center gap-1.5 ${on ? 'bg-accentSoft text-accent border border-accent/40' : 'bg-accent text-cream'}">
             <i data-lucide="${on ? 'check' : 'plus'}" style="width:15px;height:15px"></i>${on ? '已在衣櫃（點一下取消）' : '我有這個顏色'}
           </button>`; })() : ''}
         </div>
@@ -2670,7 +2670,7 @@ function renderModal(){
           <div class="flex flex-col gap-2 mb-4">
             ${store.list.map(r => profileListItem(r, r.id === state.profile?.id)).join('')}
           </div>
-          <button data-profile-new class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5">
+          <button data-profile-new class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5">
             <i data-lucide="user-plus" style="width:15px;height:15px"></i>新增親友
           </button>
         </div>
@@ -2688,17 +2688,17 @@ function renderModal(){
           <div class="w-10 h-1 bg-charcoal/15 rounded-full mx-auto mb-5"></div>
           ${sc.status === 'generating' ? `
           <i data-lucide="loader-2" class="animate-spin mx-auto mb-3" style="width:22px;height:22px"></i>
-          <p class="text-[15px] text-charcoal/70 py-6">正在生成今日穿搭圖卡…</p>
+          <p class="text-[14px] text-charcoal/70 py-6">正在生成今日穿搭圖卡…</p>
           ` : sc.status === 'ready' ? `
           <img src="${sc.dataUrl}" class="w-full rounded-2xl mb-5" style="max-height:52vh;object-fit:contain;" />
           <div class="flex gap-3">
-            <button id="btn-share-native" class="tap-scale flex-1 bg-accent text-cream rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5"><i data-lucide="send" style="width:15px;height:15px"></i>分享給朋友</button>
-            <button id="btn-share-download" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[16px] flex items-center justify-center gap-1.5"><i data-lucide="download" style="width:15px;height:15px"></i>${isIOSDevice() ? '存到照片' : '下載圖片'}</button>
+            <button id="btn-share-native" class="tap-scale flex-1 bg-accent text-cream rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5"><i data-lucide="send" style="width:15px;height:15px"></i>分享給朋友</button>
+            <button id="btn-share-download" class="tap-scale flex-1 border border-line rounded-full py-3.5 text-[15px] flex items-center justify-center gap-1.5"><i data-lucide="download" style="width:15px;height:15px"></i>${isIOSDevice() ? '存到照片' : '下載圖片'}</button>
           </div>
-          ${isIOSDevice() ? '<p class="text-[13px] text-charcoal/60 mt-3">按「存到照片」後選「儲存影像」；也可以長按上方圖片儲存</p>' : ''}
+          ${isIOSDevice() ? '<p class="text-[12px] text-charcoal/60 mt-3">按「存到照片」後選「儲存影像」；也可以長按上方圖片儲存</p>' : ''}
           ` : `
-          <p class="text-[15px] text-charcoal/70 mb-4 py-4">圖卡生成失敗，請稍後再試一次</p>
-          <button id="btn-share-close" class="tap-scale w-full border border-line rounded-full py-3.5 text-[16px]">關閉</button>
+          <p class="text-[14px] text-charcoal/70 mb-4 py-4">圖卡生成失敗，請稍後再試一次</p>
+          <button id="btn-share-close" class="tap-scale w-full border border-line rounded-full py-3.5 text-[15px]">關閉</button>
           `}
         </div>
       </div>`;
@@ -3240,9 +3240,9 @@ function renderSeasonReminder(){
     <span class="text-2xl flex-none">🎨</span>
     <div class="flex-1 min-w-0">
       <p class="text-[14.5px] font-serif font-semibold">還沒選你的四季色彩型</p>
-      <p class="text-[13px] text-charcoal/70 leading-snug">目前用五行通用色推薦，補選後顏色會更貼合膚色</p>
+      <p class="text-[12px] text-charcoal/70 leading-snug">目前用五行通用色推薦，補選後顏色會更貼合膚色</p>
     </div>
-    <button data-pick-season class="tap-scale flex-none bg-accent text-cream rounded-full px-3.5 py-2 text-[14px]">現在選</button>
+    <button data-pick-season class="tap-scale flex-none bg-accent text-cream rounded-full px-3.5 py-2 text-[13px]">現在選</button>
   </div>`;
 }
 
@@ -3303,8 +3303,8 @@ function profileListItem(r, active){
   return `
   <div class="flex items-center gap-2 rounded-2xl border ${active ? 'border-accent bg-accentSoft' : 'border-line bg-white'}">
     <button data-profile-open="${r.id}" class="tap-scale flex-1 min-w-0 text-left px-4 py-3">
-      <p class="text-[16px] font-serif font-semibold truncate">${r.name || '未命名'}${active ? '<span class="text-[12px] font-sans text-accent ml-1.5">目前</span>' : ''}</p>
-      <p class="text-[13px] text-charcoal/65">${r.birthdateStr.replace(/-/g,'/')} · 屬${zodiac} · ${seasonLabel(r)}</p>
+      <p class="text-[15px] font-serif font-semibold truncate">${r.name || '未命名'}${active ? '<span class="text-[11px] font-sans text-accent ml-1.5">目前</span>' : ''}</p>
+      <p class="text-[12px] text-charcoal/65">${r.birthdateStr.replace(/-/g,'/')} · 屬${zodiac} · ${seasonLabel(r)}</p>
     </button>
     <button data-profile-delete="${r.id}" title="刪除這筆紀錄" class="tap-scale w-10 h-10 mr-1 flex items-center justify-center text-charcoal/50 flex-none">
       <i data-lucide="trash-2" style="width:15px;height:15px"></i>
