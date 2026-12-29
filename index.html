@@ -1979,9 +1979,6 @@ function renderHome(){
       </div>
       <div class="flex items-center gap-1.5 flex-none">
         ${streak >= 2 ? `<span class="flex items-center gap-1 text-[11px] font-medium text-accent px-2 py-1.5 rounded-full bg-accentSoft flex-none"><i data-lucide="flame" style="width:12px;height:12px"></i>${streak}</span>` : ''}
-        <button id="btn-share" title="製作今日圖卡，可下載或分享" class="tap-scale h-9 w-9 rounded-full bg-paper border border-line flex items-center justify-center flex-none">
-          <i data-lucide="download" style="width:15px;height:15px"></i>
-        </button>
       </div>
     </div>
 
@@ -2032,8 +2029,12 @@ function renderHome(){
         <p class="text-[11px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色${rec.mainOwned ? ' · 衣櫃有' : ''}</p>
         <p class="font-mast text-[26px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
       </div>
-      <div class="relative z-10 flex-none">
+      <div class="relative z-10 flex-none flex flex-col items-end gap-1.5">
         ${elementBadgeSolid(rec.main.element)}
+        ${/* 圖卡只能做「今天」的，所以下載按鈕只放在今天的轉運色色塊裡，看其他天時不顯示 */''}
+        ${isToday ? `<button id="btn-share" title="下載今日轉運色圖卡" class="tap-scale flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] bg-white/85 text-charcoal shadow-card">
+          <i data-lucide="download" style="width:12px;height:12px"></i>今日圖卡
+        </button>` : ''}
       </div>
     </div>
 
@@ -2181,8 +2182,13 @@ function renderPalette(){
 
   return `
   <div class="px-6 pt-12">
-    <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">COLOR ARCHIVE</p>
-    <h2 class="font-serif text-[21px] font-semibold mb-1">色彩圖鑑</h2>
+    <div class="flex items-start justify-between gap-3 mb-1">
+      <div>
+        <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">COLOR ARCHIVE</p>
+        <h2 class="font-serif text-[21px] font-semibold">色彩圖鑑</h2>
+      </div>
+      ${profileSwitcher()}
+    </div>
     <p class="text-[11.5px] text-charcoal/50 mb-4">${p.name || '你'}的${seasonsMine.length ? seasonsMine.map(s => SEASON_META[s].label).join('・') : ''}色票 · 點右上角 <span class="inline-flex w-4 h-4 rounded-full bg-charcoal/25 text-white items-center justify-center align-[-3px]"><i data-lucide="plus" style="width:10px;height:10px"></i></span> 勾選衣櫃有的顏色</p>
 
     <div class="rounded-2xl border border-line bg-paper px-3.5 py-3 mb-4">
@@ -2238,6 +2244,17 @@ function renderPalette(){
       }).join('')}
     </div>
   </div>`;
+}
+
+// 色票、命盤頁右上角的用戶切換鈕（跟首頁名字旁的切換一樣，打開「我與親友的紀錄」）
+function profileSwitcher(){
+  const p = state.profile;
+  return `
+  <button data-open-profiles title="切換身分（我與親友的紀錄）" class="tap-scale flex items-center gap-1 max-w-[150px] rounded-full border border-line bg-white pl-2.5 pr-2 py-1.5 flex-none">
+    <i data-lucide="user-round" style="width:13px;height:13px" class="text-charcoal/50 flex-none"></i>
+    <span class="text-[12px] font-medium truncate">${p.name || '我'}</span>
+    <i data-lucide="chevron-down" style="width:13px;height:13px" class="text-accent flex-none"></i>
+  </button>`;
 }
 
 // 色票頁／色票詳細頁的「我有」：直接更新目前這個人的衣櫃顏色並存檔
@@ -2395,8 +2412,13 @@ function renderProfile(){
 
   return `
   <div class="px-6 pt-12">
-    <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">MY CHART</p>
-    <h2 class="font-serif text-[21px] font-semibold mb-6">命盤</h2>
+    <div class="flex items-start justify-between gap-3 mb-6">
+      <div>
+        <p class="tracking-[0.3em] text-[10px] text-charcoal/40 mb-1">MY CHART</p>
+        <h2 class="font-serif text-[21px] font-semibold">命盤</h2>
+      </div>
+      ${profileSwitcher()}
+    </div>
 
     <div class="rounded-[24px] border border-line p-6 mb-5 text-center" style="background:linear-gradient(155deg, ${meta.color}12, transparent 60%), #FFFFFF">
       <p class="text-[13px] text-charcoal/50 mb-1">${p.name || '朋友'}</p>
@@ -3221,7 +3243,8 @@ function activateProfile(id){
   s.activeId = id;
   saveProfileStore(s);
   state.profile = buildProfile(r);
-  state.screen = 'home';
+  // 在色票或命盤頁切換身分時留在原頁面，直接看那個人的資料；其他情況回首頁
+  state.screen = ['palette', 'profile'].includes(state.screen) ? state.screen : 'home';
   state.homePreviewOffset = 0;
   state.showProfileSheet = false;
   mount();
