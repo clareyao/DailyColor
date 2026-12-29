@@ -244,4 +244,7 @@ const LOOK_CARDS = [
   { id:'look98', img:'images/look98.jpg', title:'香草卡士達長版風衣 × 暮藍寬褲', desc:'香草卡士達長版風衣內搭格紋襯衫，中國紅針織衫隨性披肩，配暮藍寬褲、石板路褐棒球帽與酒紅樂福鞋，學院風層次感。', colors:['RockyRoad','ChineseRed','VanillaCustard','EveningBlue'], areas:[0.112,0.168,0.524,0.196], warmth:['cool'] },
   { id:'look99', img:'images/look99.jpg', title:'椰奶白麻花毛衣 × 藍莓色百褶長裙', desc:'椰奶白寬版麻花毛衣斜背墨黑泡泡包，配藍莓色百褶長裙、白襪與山楊金球鞋，休閒中帶點亮色。', colors:['CoconutMilk','JetBlack','Blueberry','AspenGold'], areas:[0.185,0.194,0.466,0.155], warmth:['cold','cool'] },
   { id:'look100', img:'images/look100.jpg', title:'椰奶白泡袖針織外套 × 菊苣咖啡寬褲', desc:'椰奶白泡泡袖短版麻花針織外套，配菊苣咖啡高腰直筒褲、豆腐白托特包與白色短靴，溫柔的大地色系。', colors:['CoconutMilk','ChicoryCoffee','Tofu'], areas:[0.168,0.563,0.269], warmth:['cool','mild'] },
+  { id:'look101', img:'images/look101.jpg', title:'莊園藍條紋西裝 × 甜玉米寬褲', desc:'莊園藍細條紋寬版西裝外套，配甜玉米色寬褲與白色平底鞋，櫻桃番茄紅馬鞍小包點亮整體，俐落又有精神。', colors:['EstateBlue','CherryTomato','SweetCorn'], areas:[0.431,0.138,0.431], warmth:['cool','mild'] },
+  { id:'look102', img:'images/look102.jpg', title:'芭蕾舞鞋粉紗質上衣 × 花崗岩褐打褶寬褲', desc:'芭蕾舞鞋粉抓皺紗質上衣疊穿小丑紅高領，花崗岩褐打褶寬褲配椰奶白蝴蝶結托特包，甜美中帶點成熟。', colors:['JesterRed','BalletSlipper','BrownGranite','CoconutMilk'], areas:[0.137,0.316,0.421,0.126], warmth:['cold','cool'] },
+  { id:'look104', img:'images/look104.jpg', title:'採石灰藍毛呢背心 × 石像灰條紋長裙', desc:'椰奶白長袖上衣外搭採石灰藍短版毛呢背心，石像灰細條紋百褶長裙，配鴿子灰手提包與瑪莉珍鞋，低調又知性。', colors:['Quarry','CoconutMilk','Paloma','Gargoyle'], areas:[0.138,0.23,0.172,0.46], warmth:['cool'] },
 ];
