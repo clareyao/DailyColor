@@ -144,6 +144,7 @@ const BRAND_PALETTE = {
   Arcadia: { en:'Arcadia', zh:'阿卡迪亞綠', hex:'#3F9A82', near:'c19' },
   MagentaPurple: { en:'Magenta Purple', zh:'洋紅紫', hex:'#5F1D41', near:'c41' },
   MosaicBlue: { en:'Mosaic Blue', zh:'馬賽克藍', hex:'#00758F', near:'c20' },
+  LettuceGreen: { en:'Lettuce Green', zh:'萵苣綠', hex:'#C6CF93', near:'c43' },
 };
 
 const LOOK_CARDS = [
@@ -264,4 +265,5 @@ const LOOK_CARDS = [
   { id:'look115', img:'images/look115.jpg', title:'帝王紫羅紋高領 × 石像灰寬版牛仔褲', desc:'帝王紫羅紋高領毛衣下擺露出椰奶白荷葉襯裙，配石像灰寬版牛仔褲與黑色毛毛包，甜酷混搭。', colors:['ImperialPurple','CoconutMilk','Gargoyle'], areas:[0.389,0.167,0.444], warmth:['cool','cold'] },
   { id:'look116', img:'images/look116.jpg', title:'玻璃盆栽苔綠飛行外套 × 石像灰長裙', desc:'玻璃盆栽苔綠飛行外套內搭矢車菊藍毛海高領，配石像灰長裙，香草卡士達色肩背包與平底鞋點亮整體。', colors:['TerrariumMoss','BachelorButton','Gargoyle','VanillaCustard'], areas:[0.312,0.156,0.417,0.115], warmth:['cool','cold'] },
   { id:'look118', img:'images/look118.jpg', title:'豆腐白落肩毛衣 × 甜玉米傘擺長裙', desc:'豆腐白落肩毛衣疊穿採石灰藍襯衫，配甜玉米傘擺長裙與日光黃草編包，柔和的週末穿搭。', colors:['Tofu','Quarry','SweetCorn','Sunlight'], areas:[0.337,0.192,0.385,0.086], warmth:['cool','mild'] },
+  { id:'look117', img:'images/look117.jpg', title:'莊園藍針織毛衣 × 暖柔沙色長版風衣', desc:'莊園藍針織毛衣配鯊魚灰打褶寬褲，外罩暖柔沙色長版風衣，萵苣綠高領圍脖與同色系球鞋前後呼應。', colors:['LettuceGreen','WarmSand','EstateBlue','Sharkskin'], areas:[0.112,0.327,0.187,0.374], warmth:['cold'] },
 ];
