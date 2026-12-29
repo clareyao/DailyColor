@@ -271,4 +271,9 @@ const LOOK_CARDS = [
   { id:'look121', img:'images/look121.jpg', title:'石板路褐麻花開襟衫 × 椰奶白寬褲', desc:'石板路褐粗麻花開襟衫內搭椰奶白高領與同色寬褲，奶油蘭姆酒棕小腰包與毛呢托特包，溫暖的秋冬大地色。', colors:['RockyRoad','CoconutMilk','Butterum'], areas:[0.35,0.55,0.1], warmth:['cool','cold'] },
   { id:'look122', img:'images/look122.jpg', title:'小男孩藍羅紋開襟衫 × 暮藍格紋長裙', desc:'小男孩藍羅紋開襟衫配暮藍格紋直筒長裙，阿拉伯香料紅短靴增添復古感。', colors:['LittleBoyBlue','EveningBlue','ArabianSpice'], areas:[0.412,0.471,0.118], warmth:['cool','cold'] },
   { id:'look123', img:'images/look123.jpg', title:'鮮明白翻領衛衣 × 褪色丹寧直筒褲', desc:'鮮明白翻領衛衣配褪色丹寧直筒牛仔褲，陳年波特酒褐托特包與綠色球鞋，悠閒的週末早晨。', colors:['BrilliantWhite','TawnyPort','FadedDenim'], areas:[0.402,0.138,0.46], warmth:['cool','mild'] },
+  { id:'look124', img:'images/look124.jpg', title:'清澈水綠包覆襯衫 × 黑白斜紋長裙', desc:'清澈水綠透膚包覆式襯衫配墨黑與椰奶白斜紋緞面長裙，蕪菁甘藍漆皮肩背包與紅色珠鍊，夏日午後的清爽感。', colors:['ClearlyAqua','JetBlack','CoconutMilk','Rutabaga'], areas:[0.35,0.3,0.25,0.1], warmth:['mild','warm'] },
+  { id:'look125', img:'images/look125.jpg', title:'芭蕾舞鞋粉針織背心 × 墨黑百褶長裙', desc:'芭蕾舞鞋粉針織背心疊白T，配墨黑細條紋百褶長裙與金香料黃肩背包，甜美又帶點個性。', colors:['BalletSlipper','JetBlack','GoldenSpice'], areas:[0.389,0.5,0.111], warmth:['mild','warm'] },
+  { id:'look126', img:'images/look126.jpg', title:'鴿子灰鏤空針織 × 水獺棕長裙', desc:'鴿子灰鏤空露肩針織疊在背心外，配水獺棕垂墜長裙與藻海藍丹寧手提包，白球鞋讓整體更輕鬆。', colors:['Paloma','Otter','SargassoSea'], areas:[0.353,0.529,0.118], warmth:['mild','cool'] },
+  { id:'look127', img:'images/look127.jpg', title:'香草卡士達襯衫 × 鮮明白直筒褲', desc:'香草卡士達寬鬆襯衫紮進鮮明白直筒褲，菸草棕皮帶與奶油蘭姆酒棕水桶包，簡單乾淨的日常穿搭。', colors:['VanillaCustard','TobaccoBrown','BrilliantWhite','Butterum'], areas:[0.316,0.095,0.474,0.116], warmth:['mild','warm'] },
+  { id:'look128', img:'images/look128.jpg', title:'嬰兒藍圍巾 × 水獺棕短大衣', desc:'嬰兒藍圍巾呼應大衣反摺袖口，配水獺棕寬版短大衣、花崗岩褐燈芯絨裙與日光黃手提包，冬天也很溫柔。', colors:['BabyBlue','Otter','BrownGranite','Sunlight','TobaccoBrown'], areas:[0.25,0.35,0.2,0.12,0.08], warmth:['cool','cold'] },
 ];
