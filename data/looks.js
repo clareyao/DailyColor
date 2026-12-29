@@ -281,4 +281,9 @@ const LOOK_CARDS = [
   { id:'look131', img:'images/look131.jpg', title:'阿拉伯香料紅麂皮西裝 × 杏黃色短褲', desc:'阿拉伯香料紅麂皮西裝外套內搭菱格紋背心，配杏黃色短褲、墨黑可頌包與陶土棕樂福鞋，學院風的秋日。', colors:['ArabianSpice','Toast','AlmondBuff','JetBlack','PottersClay'], areas:[0.469,0.104,0.208,0.125,0.094], warmth:['mild','cool'] },
   { id:'look132', img:'images/look132.jpg', title:'暖柔沙色長風衣 × 青石藍直筒牛仔褲', desc:'暖柔沙色寬版長風衣配嬰兒藍襯衫與青石藍直筒牛仔褲，墨黑水桶包加上中國紅襪子，低調中帶亮點。', colors:['WarmSand','BabyBlue','Bluestone','JetBlack','ChineseRed'], areas:[0.396,0.132,0.308,0.088,0.077], warmth:['cool','mild'] },
   { id:'look133', img:'images/look133.jpg', title:'錫蘭黃無袖抽繩洋裝 × 草編紳士帽', desc:'錫蘭黃無袖抽繩長洋裝配香草卡士達草編紳士帽，墨黑小方包與綁帶涼鞋，盛夏的度假感。', colors:['VanillaCustard','CeylonYellow','JetBlack'], areas:[0.123,0.774,0.103], warmth:['warm','hot'] },
+  { id:'look134', img:'images/look134.jpg', title:'嬰兒藍條紋襯衫 × 石像灰牛仔長裙', desc:'嬰兒藍細條紋寬版襯衫配石像灰水洗牛仔開衩長裙，豆腐白棒球帽與德訓鞋，輕鬆的週末街頭風。', colors:['Tofu','BabyBlue','Gargoyle'], areas:[0.121,0.44,0.44], warmth:['mild','cool'] },
+  { id:'look135', img:'images/look135.jpg', title:'駝絨棕短外套 × 橄欖油綠寬褲', desc:'駝絨棕無領短外套內搭蘑菇灰針織，配橄欖油綠抽繩超寬褲與椰奶白貝蕾帽，慵懶的大地色系。', colors:['CoconutMilk','Camel','Mushroom','OliveOil'], areas:[0.086,0.259,0.138,0.517], warmth:['mild','cool'] },
+  { id:'look136', img:'images/look136.jpg', title:'冰川灰碎花襯衫 × 海軍西裝藍寬褲', desc:'採石灰藍碎花泡袖襯衫疊石像灰針織背心，配海軍西裝藍寬褲、冰川灰毛球帽與銀色肩背包，冬日的文青感。', colors:['GlacierGray','Quarry','Gargoyle','NavyBlazer'], areas:[0.175,0.146,0.194,0.485], warmth:['cool','cold'] },
+  { id:'look137', img:'images/look137.jpg', title:'鴿子灰菱格毛衣 × 墨黑寬版牛仔褲', desc:'鴿子灰菱格紋毛衣肩披暮藍針織，配墨黑寬版反摺牛仔褲與白球鞋，經典的學院風。', colors:['Paloma','EveningBlue','JetBlack','CoconutMilk'], areas:[0.316,0.145,0.452,0.087], warmth:['cool','cold'] },
+  { id:'look138', img:'images/look138.jpg', title:'杏黃色鏤空毛衣 × 焦赭紅圓點裙', desc:'杏黃色寬版鏤空毛衣配焦赭紅圓點蕾絲邊長裙，黃豆色毛絨小包與白色帆布鞋，溫暖又可愛。', colors:['AlmondBuff','BurntSienna','Soybean'], areas:[0.633,0.253,0.114], warmth:['cool','mild'] },
 ];
