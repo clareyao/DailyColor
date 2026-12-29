@@ -291,4 +291,8 @@ const LOOK_CARDS = [
   { id:'look141', img:'images/look141.jpg', title:'暖灰褐寬版西裝 × 柔粉豹紋洋裝', desc:'暖灰褐寬版西裝外套罩著柔粉豹紋短洋裝，椰奶白大後背包與瑪薩拉酒紅短靴，甜中帶酷。', colors:['WarmTaupe','MellowRose','CoconutMilk','Marsala'], areas:[0.488,0.244,0.146,0.122], warmth:['cool','mild'] },
   { id:'look142', img:'images/look142.jpg', title:'月光白麻花背心 × 蘑菇灰短褲', desc:'月光白麻花V領背心疊椰奶白荷葉襯衫，配蘑菇灰打褶短褲、墨黑肩背包與甜玉米短靴，溫柔知性。', colors:['Moonbeam','CoconutMilk','JetBlack','Mushroom','SweetCorn'], areas:[0.323,0.215,0.108,0.269,0.086], warmth:['cool','mild'] },
   { id:'look143', img:'images/look143.jpg', title:'鯊魚灰條紋洋裝 × 草編托特包', desc:'鯊魚灰細條紋無袖長洋裝搭配蕪菁甘藍草帽與紅提把草編包，夏日海邊的度假氣氛。', colors:['Rutabaga','Sharkskin'], areas:[0.241,0.759], warmth:['warm','hot'] },
+  { id:'look145', img:'images/look145.jpg', title:'墨黑高領 × 椰奶白吊帶褲', desc:'墨黑高領上衣配椰奶白燈芯絨吊帶寬褲，墨黑貝蕾帽與阿拉伯香料紅圓環手提包，法式復古感。', colors:['JetBlack','CoconutMilk','ArabianSpice'], areas:[0.358,0.543,0.099], warmth:['cool','mild'] },
+  { id:'look146', img:'images/look146.jpg', title:'日光黃麻花毛衣 × 墨黑百褶短裙', desc:'日光黃麻花高領毛衣紮進墨黑百褶短裙，配石像灰及膝襪與厚底樂福鞋，青春學院風。', colors:['Sunlight','JetBlack','Gargoyle'], areas:[0.541,0.338,0.122], warmth:['cool','mild'] },
+  { id:'look147', img:'images/look147.jpg', title:'徽章藍雙排扣西裝套裝 × 嬰兒藍綁帶襯衫', desc:'徽章藍雙排扣西裝外套與同色寬褲，內搭嬰兒藍綁帶襯衫，俐落又帶點柔和。', colors:['BabyBlue','InsigniaBlue'], areas:[0.175,0.825], warmth:['cool','mild'] },
+  { id:'look148', img:'images/look148.jpg', title:'杏黃色風衣 × 小丑紅格紋百褶裙', desc:'杏黃色經典風衣內搭苦甜巧克力高領毛衣，配小丑紅格紋百褶長裙與墨黑長靴，濃郁的冬日色調。', colors:['AlmondBuff','BitterChocolate','JesterRed','JetBlack'], areas:[0.408,0.18,0.327,0.085], warmth:['cold','cool'] },
 ];
