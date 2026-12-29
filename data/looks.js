@@ -239,4 +239,9 @@ const LOOK_CARDS = [
   { id:'look92', img:'images/look92.jpg', title:'豆腐白高領毛衣 × 陳年波特酒褐窄裙', desc:'豆腐白立領泡袖毛衣紮進陳年波特酒褐高腰長窄裙，阿拉伯香料紅毛毛束口包配黑色跟鞋，優雅又有溫度。', colors:['Tofu','TawnyPort','ArabianSpice'], areas:[0.276,0.586,0.138], warmth:['cold','cool'] },
   { id:'look93', img:'images/look93.jpg', title:'鮮明白條紋襯衫 × 青石藍寬版牛仔褲', desc:'鮮明白細條紋落肩襯衫，腰間綁上墨黑針織衫，配青石藍寬版牛仔褲與黑色肩背包，率性的城市通勤感。', colors:['BrilliantWhite','JetBlack','Bluestone'], areas:[0.248,0.309,0.444], warmth:['cool','mild'] },
   { id:'look95', img:'images/look95.jpg', title:'藏青雙排扣西裝 × 薰衣草霧寬褲', desc:'藏青雙排扣西裝外套披肩，內搭莊園藍高領毛衣，薰衣草霧打褶寬褲配安帕羅藍格紋流蘇圍巾與毛毛小包，冷色系也能穿得柔和。', colors:['Blueberry','EstateBlue','LavenderFog','AmparoBlue'], areas:[0.259,0.19,0.207,0.345], warmth:['cold','cool'] },
+  { id:'look96', img:'images/look96.jpg', title:'薰衣草霧泰迪外套 × 灰岩綠側線褲', desc:'薰衣草霧蓬鬆泰迪毛外套內搭杏黃色條紋Polo針織，灰岩綠側線九分褲繫同色腰帶，配酒紅尖頭短靴，甜美又有個性。', colors:['LavenderFog','AlmondBuff','GraniteGreen'], areas:[0.522,0.217,0.261], warmth:['cold','cool'] },
+  { id:'look97', img:'images/look97.jpg', title:'帝王紫麻花毛衣 × 甜玉米緞面裙', desc:'帝王紫翻領麻花針織衫配甜玉米色皺褶緞面長裙，墨黑托特包與白色堆堆襪、丹寧蝴蝶結尖頭鞋，復古又溫柔。', colors:['ImperialPurple','SweetCorn','JetBlack'], areas:[0.354,0.431,0.215], warmth:['cool'] },
+  { id:'look98', img:'images/look98.jpg', title:'香草卡士達長版風衣 × 暮藍寬褲', desc:'香草卡士達長版風衣內搭格紋襯衫，中國紅針織衫隨性披肩，配暮藍寬褲、石板路褐棒球帽與酒紅樂福鞋，學院風層次感。', colors:['RockyRoad','ChineseRed','VanillaCustard','EveningBlue'], areas:[0.112,0.168,0.524,0.196], warmth:['cool'] },
+  { id:'look99', img:'images/look99.jpg', title:'椰奶白麻花毛衣 × 藍莓色百褶長裙', desc:'椰奶白寬版麻花毛衣斜背墨黑泡泡包，配藍莓色百褶長裙、白襪與山楊金球鞋，休閒中帶點亮色。', colors:['CoconutMilk','JetBlack','Blueberry','AspenGold'], areas:[0.185,0.194,0.466,0.155], warmth:['cold','cool'] },
+  { id:'look100', img:'images/look100.jpg', title:'椰奶白泡袖針織外套 × 菊苣咖啡寬褲', desc:'椰奶白泡泡袖短版麻花針織外套，配菊苣咖啡高腰直筒褲、豆腐白托特包與白色短靴，溫柔的大地色系。', colors:['CoconutMilk','ChicoryCoffee','Tofu'], areas:[0.168,0.563,0.269], warmth:['cool','mild'] },
 ];
