@@ -234,4 +234,7 @@ const LOOK_CARDS = [
   { id:'look88', img:'images/look88.jpg', title:'墨黑繞頸背心 × 冰川灰打褶寬褲', desc:'墨黑繞頸西裝背心疊穿椰奶白長袖上衣，冰川灰打褶反摺寬褲配黑色夾腳涼鞋，簡約中性。', colors:['CoconutMilk','JetBlack','GlacierGray'], areas:[0.24,0.28,0.48], warmth:['mild','cool'] },
   { id:'look89', img:'images/look89.jpg', title:'採石灰藍大學T × 墨黑蕾絲層次長裙', desc:'採石灰藍寬版大學T以石板路褐寬皮帶收腰，墨黑蕾絲荷葉層次長裙，甜酷混搭。', colors:['Quarry','RockyRoad','JetBlack'], areas:[0.41,0.099,0.492], warmth:['cool','mild'] },
   { id:'look90', img:'images/look90.jpg', title:'薰衣草霧斜肩毛衣 × 阿拉伯香料紅窄裙', desc:'薰衣草霧斜肩毛海毛衣，阿拉伯香料紅明線開衩窄裙，雲雀色托特包搭粉紫格紋圍巾，配黑色繫踝鞋，柔美知性。', colors:['LavenderFog','ArabianSpice','Lark'], areas:[0.375,0.5,0.125], warmth:['cold','cool'] },
+  { id:'look91', img:'images/look91.jpg', title:'淡淡淺紫短袖針織 × 椰奶白圍裹寬褲', desc:'淡淡淺紫泡泡袖短版針織疊穿煙燻淡紫透膚高領，椰奶白寬褲外搭點點紗質圍裹裙，配深棕平底鞋，溫柔有層次。', colors:['AlmostMauve','BurnishedLilac','CoconutMilk'], areas:[0.295,0.201,0.503], warmth:['cool','mild'] },
+  { id:'look92', img:'images/look92.jpg', title:'豆腐白高領毛衣 × 陳年波特酒褐窄裙', desc:'豆腐白立領泡袖毛衣紮進陳年波特酒褐高腰長窄裙，阿拉伯香料紅毛毛束口包配黑色跟鞋，優雅又有溫度。', colors:['Tofu','TawnyPort','ArabianSpice'], areas:[0.276,0.586,0.138], warmth:['cold','cool'] },
+  { id:'look93', img:'images/look93.jpg', title:'鮮明白條紋襯衫 × 青石藍寬版牛仔褲', desc:'鮮明白細條紋落肩襯衫，腰間綁上墨黑針織衫，配青石藍寬版牛仔褲與黑色肩背包，率性的城市通勤感。', colors:['BrilliantWhite','JetBlack','Bluestone'], areas:[0.248,0.309,0.444], warmth:['cool','mild'] },
 ];
