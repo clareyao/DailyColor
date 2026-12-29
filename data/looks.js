@@ -146,6 +146,7 @@ const BRAND_PALETTE = {
   MosaicBlue: { en:'Mosaic Blue', zh:'馬賽克藍', hex:'#00758F', near:'c20' },
   LettuceGreen: { en:'Lettuce Green', zh:'萵苣綠', hex:'#C6CF93', near:'c43' },
   MauveOrchid: { en:'Mauve Orchid', zh:'蘭花紫', hex:'#B484AA', near:'c12' },
+  SweetLilac: { en:'Sweet Lilac', zh:'甜丁香紫', hex:'#E8B5CE', near:'c11' },
 };
 
 const LOOK_CARDS = [
@@ -297,4 +298,7 @@ const LOOK_CARDS = [
   { id:'look147', img:'images/look147.jpg', title:'徽章藍雙排扣西裝套裝 × 嬰兒藍綁帶襯衫', desc:'徽章藍雙排扣西裝外套與同色寬褲，內搭嬰兒藍綁帶襯衫，俐落又帶點柔和。', colors:['BabyBlue','InsigniaBlue'], areas:[0.175,0.825], warmth:['cool','mild'] },
   { id:'look148', img:'images/look148.jpg', title:'杏黃色風衣 × 小丑紅格紋百褶裙', desc:'杏黃色經典風衣內搭苦甜巧克力高領毛衣，配小丑紅格紋百褶長裙與墨黑長靴，濃郁的冬日色調。', colors:['AlmondBuff','BitterChocolate','JesterRed','JetBlack'], areas:[0.408,0.18,0.327,0.085], warmth:['cold','cool'] },
   { id:'look144', img:'images/look144.jpg', title:'椰奶白麻花針織洋裝 × 蘭花紫肩背包', desc:'椰奶白麻花針織長洋裝配葡萄醬褲襪與黑色瑪莉珍鞋，蘭花紫鍊帶小包點亮整體，溫柔的冬日甜美風。', colors:['CoconutMilk','MauveOrchid','GrapeCompote'], areas:[0.732,0.146,0.122], warmth:['cold','cool'] },
+  { id:'look94', img:'images/look94.jpg', title:'袋鼠棕寬條紋毛衣 × 褪色丹寧直筒褲', desc:'袋鼠棕與暮藍寬條紋V領毛衣疊穿鮮明白襯衫，配褪色丹寧直筒褲與貓鼬褐肩背包，率性的英倫學院風。', colors:['Kangaroo','EveningBlue','BrilliantWhite','Meerkat','FadedDenim'], areas:[0.208,0.208,0.139,0.097,0.347], warmth:['cool','mild'] },
+  { id:'look149', img:'images/look149.jpg', title:'甜丁香紫綁帶洋裝 × 喀什米爾藍針織外套', desc:'甜丁香紫綁帶傘擺長洋裝，外搭喀什米爾藍針織開襟衫，配椰奶白鍊帶相機包與裸色平底鞋，溫柔的春日約會穿搭。', colors:['CashmereBlue','SweetLilac','CoconutMilk'], areas:[0.3,0.6,0.1], warmth:['mild','warm'] },
+  { id:'look150', img:'images/look150.jpg', title:'鮮明白條紋襯衫 × 苔灰綠腰帶寬褲', desc:'淺藍條紋立領襯衫紮進苔灰綠高腰腰帶寬褲，配鹿皮棕草編包與焦糖色平底鞋，清爽的休閒通勤風。', colors:['BrilliantWhite','Buckskin','MossGray'], areas:[0.324,0.12,0.556], warmth:['mild','warm'] },
 ];
