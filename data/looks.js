@@ -140,6 +140,7 @@ const BRAND_PALETTE = {
   GlacierGray: { en:'Glacier Gray', zh:'冰川灰', hex:'#CDCCCC', near:'c45' },
   Quarry: { en:'Quarry', zh:'採石灰藍', hex:'#BBC3C8', near:'c46' },
   LavenderFog: { en:'Lavender Fog', zh:'薰衣草霧', hex:'#D9CBE1', near:'c11' },
+  AmparoBlue: { en:'Amparo Blue', zh:'安帕羅藍', hex:'#5B5FBB', near:'c13' },
 };
 
 const LOOK_CARDS = [
@@ -237,4 +238,5 @@ const LOOK_CARDS = [
   { id:'look91', img:'images/look91.jpg', title:'淡淡淺紫短袖針織 × 椰奶白圍裹寬褲', desc:'淡淡淺紫泡泡袖短版針織疊穿煙燻淡紫透膚高領，椰奶白寬褲外搭點點紗質圍裹裙，配深棕平底鞋，溫柔有層次。', colors:['AlmostMauve','BurnishedLilac','CoconutMilk'], areas:[0.295,0.201,0.503], warmth:['cool','mild'] },
   { id:'look92', img:'images/look92.jpg', title:'豆腐白高領毛衣 × 陳年波特酒褐窄裙', desc:'豆腐白立領泡袖毛衣紮進陳年波特酒褐高腰長窄裙，阿拉伯香料紅毛毛束口包配黑色跟鞋，優雅又有溫度。', colors:['Tofu','TawnyPort','ArabianSpice'], areas:[0.276,0.586,0.138], warmth:['cold','cool'] },
   { id:'look93', img:'images/look93.jpg', title:'鮮明白條紋襯衫 × 青石藍寬版牛仔褲', desc:'鮮明白細條紋落肩襯衫，腰間綁上墨黑針織衫，配青石藍寬版牛仔褲與黑色肩背包，率性的城市通勤感。', colors:['BrilliantWhite','JetBlack','Bluestone'], areas:[0.248,0.309,0.444], warmth:['cool','mild'] },
+  { id:'look95', img:'images/look95.jpg', title:'藏青雙排扣西裝 × 薰衣草霧寬褲', desc:'藏青雙排扣西裝外套披肩，內搭莊園藍高領毛衣，薰衣草霧打褶寬褲配安帕羅藍格紋流蘇圍巾與毛毛小包，冷色系也能穿得柔和。', colors:['Blueberry','EstateBlue','LavenderFog','AmparoBlue'], areas:[0.259,0.19,0.207,0.345], warmth:['cold','cool'] },
 ];
