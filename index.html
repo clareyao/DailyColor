@@ -395,6 +395,35 @@ function isBlackOrWhite(key){
   // 很暗且幾乎無彩度＝黑；很亮且幾乎無彩度＝白。深藏青、淡紫、淡粉等仍算有顏色，不放行。
   return Math.hypot(A, B) < 8 && (L < 22 || L > 90);
 }
+
+// ===== 我的衣櫃顏色 =====
+// 使用者勾選自己已經有的衣服顏色（COLOR_DATABASE 的 id，加上色庫沒有的黑、白）。
+// profile.wardrobe：null＝還沒問過；[]＝略過或沒勾；有內容時，轉運色／宜用色會在同五行、同季型的
+// 候選色裡優先挑衣櫃有的，每日穿搭也會把「大面積顏色都在衣櫃裡」的組合排在前面。
+const WARDROBE_BASICS = [
+  { id:'black', name:'黑', hex:'#1F1F1F' },
+  { id:'white', name:'白', hex:'#FAFAF7' },
+];
+function wardrobeSet(profile){
+  const w = profile && profile.wardrobe;
+  return (Array.isArray(w) && w.length) ? new Set(w) : null;
+}
+function ownsHex(set, hex, nearId){
+  if (!set) return false;
+  if (nearId && set.has(nearId)) return true;
+  const [L, A, B] = hexToLab(hex);
+  const neutral = Math.hypot(A, B) < 8;
+  return (set.has('black') && neutral && L < 22) || (set.has('white') && neutral && L > 90);
+}
+function ownsDbColor(set, c){ return !!c && ownsHex(set, c.hex, c.id); }
+function ownsLookKey(set, k){ const b = BRAND_PALETTE[k]; return !!b && ownsHex(set, b.hex, b.near); }
+// 2＝穿搭的大面積顏色全都在衣櫃裡；1＝部分有；0＝都沒有（或還沒設定衣櫃）
+function lookOwnedLevel(look, set){
+  if (!set) return 0;
+  const ks = lookMajorColors(look);
+  const n = ks.filter(k => ownsLookKey(set, k)).length;
+  return n === ks.length ? 2 : n > 0 ? 1 : 0;
+}
 function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
   const n = limit || HOME_LOOK_LIMIT;
   const wearEls = rec.wearList.map(w => w.el);
@@ -402,8 +431,14 @@ function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
   const elOf = k => (nearestColorInfo(k) || {}).element;
   // 只要穿搭裡有任何一個大面積顏色屬於今日「忌」的五行，就整套不推（含轉運色的也一樣）
   const hasAvoid = look => !fitsWeather(look) || lookMajorColors(look).some(k => avoidEls.includes(elOf(k)) && !(allowBW && isBlackOrWhite(k))); // 不合氣溫的也一併排除
-  const mainMatches = findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
-    .filter(m => !m.fallback && !hasAvoid(m.look))
+  const owned = rec.owned || null;
+  const ownLvl = look => lookOwnedLevel(look, owned);
+  // 有設定衣櫃時，同一層裡「衣櫃都有」的穿搭排前面（原本的順序當作次要排序）
+  const byOwned = list => owned
+    ? list.map((m, i) => ({ m, i, l: ownLvl(m.look) })).sort((a, b) => b.l - a.l || a.i - b.i).map(x => Object.assign(x.m, { own: x.l }))
+    : list;
+  const mainMatches = byOwned(findLookMatches(rec.main, [], LOOK_CARDS.length, rotateKey)
+    .filter(m => !m.fallback && !hasAvoid(m.look)))
     .slice(0, 5);
   const seen = new Set(mainMatches.map(m => m.look.id));
   const wearMatches = LOOK_CARDS
@@ -423,7 +458,8 @@ function findDailyLooksIn(rec, rotateKey, limit, fitsWeather, allowBW){
     })
     .filter(Boolean)
     .sort((a, b) => a.rank - b.rank || b.score - a.score || a.h - b.h);
-  const out = mainMatches.concat(wearMatches).slice(0, n);
+  // 衣櫃都有的穿搭（不論是含轉運色或含宜用色）排最前面，其次部分有，最後才是衣櫃沒有的顏色
+  const out = byOwned(mainMatches.concat(byOwned(wearMatches))).slice(0, n);
   if (out.length) return out;
   // 兩種都沒有時，退回「氣色最接近的一組」，但同樣不選含忌色的穿搭
   let best = null, bestDist = Infinity;
@@ -1010,7 +1046,10 @@ function seasonColorPool(recEl, season, season2){
 }
 
 function colorForElement(el, profile, idx){
-  const pool = seasonColorPool(el, profile.season, profile.season2);
+  const all = seasonColorPool(el, profile.season, profile.season2);
+  const owned = wardrobeSet(profile);
+  const ownedPool = owned ? all.filter(c => ownsDbColor(owned, c)) : [];
+  const pool = ownedPool.length ? ownedPool : all; // 色池裡有衣櫃已有的顏色就優先用
   return (pool.length ? pool[(idx || 0) % pool.length] : null)
     || pickTopColors(el, profile.tone, profile.season, 1, [], null, profile.season2)[0]
     || COLOR_DATABASE.find(c => c.element === el);
@@ -1066,7 +1105,14 @@ function computeDailyRecommendation(profile, dateObj){
   const dmYinYang = GAN_YINYANG[profile.dayMasterGan];
   const todayYinYang = GAN_YINYANG[todayGan];
   const poolIdx = (dmYinYang === undefined || dmYinYang === todayYinYang) ? 0 : 1;
-  const main = (seasonPool.length ? seasonPool[poolIdx % seasonPool.length] : null)
+  // 有設定衣櫃時：先在同一個色池裡找衣櫃有的顏色；色池裡都沒有，再找同五行、符合季型且衣櫃有的顏色。
+  // 五行（命理判斷）不會因為衣櫃而改變，只是在「同樣適合」的顏色裡挑使用者穿得出來的那個。
+  const owned = wardrobeSet(profile);
+  const fitsSeason = c => !profile.season || c.seasons.includes(profile.season) || (profile.season2 && c.seasons.includes(profile.season2));
+  let ownedPick = owned ? seasonPool.filter(c => ownsDbColor(owned, c)) : [];
+  if (owned && !ownedPick.length) ownedPick = COLOR_DATABASE.filter(c => c.element === recEl && fitsSeason(c) && ownsDbColor(owned, c));
+  const main = (ownedPick.length ? ownedPick[poolIdx % ownedPick.length] : null)
+    || (seasonPool.length ? seasonPool[poolIdx % seasonPool.length] : null)
     || pickTopColors(recEl, profile.tone, profile.season, 1, [], seedBase+':main:'+recEl, profile.season2)[0]
     || COLOR_DATABASE.find(c => c.element === recEl);
 
@@ -1131,6 +1177,7 @@ function computeDailyRecommendation(profile, dateObj){
     zodiacZhi: Z, zodiacAnimal: animal, zodiacLabel: zr.label, group,
     dayReason: day.reason, dayMode: day.mode, matrix, avoidTier, wearList, avoidList,
     natal: nat, dailyRecEl: dailyRec, natalSwitched,
+    owned, mainOwned: ownsDbColor(owned, main),
   };
 }
 
@@ -1256,6 +1303,7 @@ function renderOnboarding(){
   if (step === 3) return renderOB_SeasonPick();
   if (step >= 4 && step <= 12) return renderOB_Quiz(step - 4);
   if (step === 13) return renderOB_Result();
+  if (step === 'wardrobe') return renderOB_Wardrobe();
   if (step === 'photo') return renderOB_Photo();
   if (step === 'photo_result') return renderOB_PhotoResult();
   return renderOB_Welcome();
@@ -1790,10 +1838,80 @@ function renderOB_Result(){
 
     <div class="flex-1"></div>
     <button id="btn-enter-app" class="tap-scale w-full bg-accent text-cream rounded-full py-4 text-[15px] shadow-soft">
-      進入 Daily Color
+      ${p.wardrobe === null ? '下一步：勾選你衣櫃裡的顏色' : '進入 Daily Color'}
     </button>
   </div>`;
 }
+
+// 衣櫃顏色勾選頁：算出四季型後先秀出推薦色彩，讓使用者勾選已經有的衣服顏色（之後可在「我的」頁面修改）。
+function wardrobeChip(c, on){
+  return `
+  <button data-wd-color="${c.id}" aria-pressed="${on}" class="wd-chip tap-scale flex flex-col items-center gap-1 pt-2 pb-1.5 rounded-2xl border ${on ? 'border-accent bg-accentSoft/60' : 'border-line bg-white'}">
+    <span class="relative w-9 h-9 rounded-full flex-none flex items-center justify-center" style="background:${c.hex}; border:1px solid rgba(0,0,0,0.08); color:${textOn(c.hex)}">
+      <span class="wd-check ${on ? '' : 'hidden'}"><i data-lucide="check" style="width:17px;height:17px"></i></span>
+    </span>
+    <span class="text-[10.5px] leading-tight text-charcoal/70">${c.name}</span>
+  </button>`;
+}
+function renderOB_Wardrobe(){
+  const p = state.profile;
+  const picked = new Set(state.wardrobeDraft || []);
+  const seasons = [p.season, p.season2].filter(Boolean);
+  const rec = seasons.length ? COLOR_DATABASE.filter(c => c.seasons.some(s => seasons.includes(s))) : [];
+  const others = COLOR_DATABASE.filter(c => !rec.includes(c));
+  const othersPicked = others.filter(c => picked.has(c.id)).length;
+  const grid = list => `<div class="grid grid-cols-4 gap-2">${list.map(c => wardrobeChip(c, picked.has(c.id))).join('')}</div>`;
+  return `
+  <div class="screen-enter min-h-screen px-6 pt-10 pb-36">
+    <button id="wd-back" class="w-8 h-8 flex items-center justify-center -ml-2 text-charcoal/50 mb-2"><i data-lucide="chevron-left" style="width:20px;height:20px"></i></button>
+    <p class="text-[11px] tracking-[0.3em] text-charcoal/40 mb-2">MY WARDROBE</p>
+    <h2 class="font-serif text-[22px] font-semibold mb-2">你的衣櫃裡有哪些顏色？</h2>
+    <p class="text-[12.5px] text-charcoal/55 leading-relaxed mb-5">勾選你已經有的衣服顏色，每日轉運色和穿搭推薦會優先挑你穿得出門的組合。之後隨時可以在「我的」頁面修改。</p>
+
+    ${rec.length ? `
+    <p class="text-[12px] font-medium text-charcoal/70 mb-1">推薦給你的顏色</p>
+    <p class="text-[11px] text-charcoal/45 mb-2.5">${seasons.map(s => SEASON_META[s].emoji + ' ' + SEASON_META[s].label).join('・')}適合的顏色</p>
+    ${grid(rec)}` : ''}
+
+    <p class="text-[12px] font-medium text-charcoal/70 mt-5 mb-2.5">基本色</p>
+    <div class="grid grid-cols-4 gap-2">${WARDROBE_BASICS.map(c => wardrobeChip(c, picked.has(c.id))).join('')}</div>
+
+    ${rec.length ? `
+    <button id="wd-toggle-others" class="tap-scale w-full mt-5 flex items-center justify-between text-[12px] text-charcoal/60 border border-line rounded-2xl px-4 py-3 bg-paper">
+      <span>其他顏色 <span class="text-charcoal/40">（${others.length} 色${othersPicked ? `，已勾 ${othersPicked}` : ''}）</span></span>
+      <i data-lucide="${state.wardrobeShowAll ? 'chevron-up' : 'chevron-down'}" style="width:16px;height:16px"></i>
+    </button>
+    ${state.wardrobeShowAll ? `<div class="mt-2.5">${grid(others)}</div>` : ''}` : `
+    <p class="text-[12px] font-medium text-charcoal/70 mt-5 mb-2.5">所有顏色</p>
+    ${grid(others)}`}
+  </div>
+  <div class="fixed bottom-0 left-0 right-0 z-30 flex justify-center pointer-events-none">
+    <div class="w-full max-w-[430px] px-6 pt-3 pb-6 bg-cream/95 border-t border-line pointer-events-auto">
+      <button id="wd-done" class="tap-scale w-full bg-accent text-cream rounded-full py-3.5 text-[15px] shadow-soft">完成<span id="wd-count">${picked.size ? `（已選 ${picked.size} 色）` : ''}</span></button>
+      <button id="wd-skip" class="tap-scale w-full mt-1.5 py-2 text-[12.5px] text-charcoal/50">${p.wardrobe === null ? '略過，之後再選' : '取消'}</button>
+    </div>
+  </div>`;
+}
+
+function openWardrobeEditor(returnTo, fromResult){
+  state.wardrobeFromResult = !!fromResult;
+  state.wardrobeDraft = Array.isArray(state.profile.wardrobe) ? state.profile.wardrobe.slice() : [];
+  state.wardrobeShowAll = state.wardrobeDraft.some(id => !WARDROBE_BASICS.some(b => b.id === id) && !COLOR_DATABASE.find(c => c.id === id)?.seasons.some(s => s === state.profile.season || s === state.profile.season2));
+  state.wardrobeReturn = returnTo;
+  state.screen = 'onboarding'; state.onboardingStep = 'wardrobe';
+  mount(); window.scrollTo(0, 0);
+}
+function closeWardrobeEditor(save){
+  if (save !== undefined) {
+    state.profile = buildProfile({ ...state.profile, wardrobe: save });
+    upsertProfileRecord(state.profile);
+  }
+  state.screen = state.wardrobeReturn || 'home';
+  mount(); window.scrollTo(0, 0);
+}
+
+// 「我的」頁面與首頁共用：目前衣櫃顏色的小圓點
+function wardrobeColorInfo(id){ return WARDROBE_BASICS.find(b => b.id === id) || COLOR_DATABASE.find(c => c.id === id); }
 
 function obHeader(step, total, label){
   const pct = Math.min(100, Math.round((step/total)*100));
@@ -1868,6 +1986,18 @@ function renderHome(){
     </div>
 
     ${p.seasonPending ? renderSeasonReminder() : ''}
+    ${!p.seasonPending && p.wardrobe === null ? `
+    <div class="rounded-2xl border border-accent/40 bg-accentSoft/50 p-3.5 mb-3 flex items-center gap-3">
+      <span class="text-2xl flex-none">👚</span>
+      <div class="flex-1 min-w-0">
+        <p class="text-[12.5px] font-serif font-semibold">勾選你衣櫃裡的顏色</p>
+        <p class="text-[11px] text-charcoal/55 leading-snug">穿搭推薦會優先挑你穿得出門的組合</p>
+      </div>
+      <div class="flex flex-col items-end gap-1 flex-none">
+        <button data-edit-wardrobe="home" class="tap-scale bg-accent text-cream rounded-full px-3.5 py-2 text-[12px]">去勾選</button>
+        <button id="btn-wardrobe-later" class="text-[10.5px] text-charcoal/45 px-1">之後再說</button>
+      </div>
+    </div>` : ''}
 
     <p class="text-[10px] tracking-wide text-charcoal/35 mb-1.5">前兩天紀錄 · 未來一週轉運色 · 點選切換</p>
     <div class="flex gap-2 overflow-x-auto pb-1 mb-2.5 -mx-5 px-5">
@@ -1895,7 +2025,7 @@ function renderHome(){
         <p class="text-[11px] mt-1 tracking-wide" style="opacity:0.85">${viewDate.getMonth()+1}月 · 週${['日','一','二','三','四','五','六'][viewDate.getDay()]}</p>
       </div>
       <div class="relative z-10 flex-1 min-w-0">
-        <p class="text-[11px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色</p>
+        <p class="text-[11px] tracking-[0.15em]" style="color:${textOn(rec.main.hex)}; opacity:0.85">${isToday ? '今日' : dayWord}轉運色${rec.mainOwned ? ' · 衣櫃有' : ''}</p>
         <p class="font-mast text-[26px] font-semibold leading-tight truncate" style="color:${textOn(rec.main.hex)}">${rec.main.name}</p>
       </div>
       <div class="relative z-10 flex-none">
@@ -1951,6 +2081,7 @@ function renderHome(){
           <div class="look-frame w-full aspect-[640/1244] relative">
             <img src="${m.look.img}" loading="lazy" />
             <span class="absolute top-1.5 left-1.5 w-3.5 h-3.5 rounded-full" style="background:${m.colorRef.hex}; border:1px solid rgba(255,255,255,0.8)"></span>
+            ${m.own === 2 ? `<span class="absolute top-1 right-1 text-[8.5px] leading-none px-1.5 py-1 rounded-full bg-white/90 text-accent font-medium">衣櫃有</span>` : ''}
           </div>
           <div class="px-2 py-1.5">
             <p class="text-[10.5px] font-serif font-semibold truncate">${m.look.title}</p>
@@ -2251,6 +2382,23 @@ function renderProfile(){
     <div class="rounded-2xl border border-line bg-paper p-4 mb-5 flex items-center justify-between text-[13px]">
       <span class="text-charcoal/55">農曆生日</span>
       <span class="font-medium">${bazi.lunarStr}　${bazi.zodiac}年</span>
+    </div>
+
+    <div class="flex items-center justify-between mb-2">
+      <p class="text-[12px] tracking-wide text-charcoal/45">我的衣櫃顏色 · 每日推薦會優先挑這些</p>
+      <button data-edit-wardrobe="profile" class="tap-scale text-[12px] text-accent flex items-center gap-1"><i data-lucide="pencil" style="width:12px;height:12px"></i>編輯</button>
+    </div>
+    <div class="rounded-2xl border border-line bg-white p-3.5 mb-5">
+      ${(p.wardrobe || []).length ? `
+      <div class="flex flex-wrap gap-2">
+        ${p.wardrobe.map(wardrobeColorInfo).filter(Boolean).map(c => `
+        <span class="flex items-center gap-1 rounded-full pl-1 pr-2 py-0.5 border border-line bg-paper">
+          <span class="w-4 h-4 rounded-full flex-none" style="background:${c.hex}; border:1px solid rgba(0,0,0,0.08)"></span>
+          <span class="text-[10.5px] text-charcoal/70">${c.name}</span>
+        </span>`).join('')}
+      </div>` : `
+      <p class="text-[12px] text-charcoal/50 leading-relaxed">還沒勾選。勾選你已經有的衣服顏色，轉運色和每日穿搭會優先推薦你穿得出門的組合。</p>
+      <button data-edit-wardrobe="profile" class="tap-scale mt-2.5 bg-accent text-cream rounded-full px-4 py-2 text-[12px]">現在勾選</button>`}
     </div>
 
     <p class="text-[12px] tracking-wide text-charcoal/45 mb-2">四季色彩型 · 點選直接更換</p>
@@ -2754,7 +2902,40 @@ function bindEvents(){
     }
   });
 
-  app.querySelector('#btn-enter-app')?.addEventListener('click', () => { state.screen = 'home'; mount(); });
+  app.querySelector('#btn-enter-app')?.addEventListener('click', () => {
+    if (state.profile.wardrobe === null) { openWardrobeEditor('home', true); return; }
+    state.screen = 'home'; mount();
+  });
+
+  // 衣櫃顏色勾選
+  app.querySelectorAll('[data-wd-color]').forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-wd-color');
+    const list = state.wardrobeDraft || (state.wardrobeDraft = []);
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    const on = i < 0;
+    b.setAttribute('aria-pressed', on);
+    b.classList.toggle('border-accent', on); b.classList.toggle('bg-accentSoft/60', on);
+    b.classList.toggle('border-line', !on); b.classList.toggle('bg-white', !on);
+    b.querySelector('.wd-check')?.classList.toggle('hidden', !on);
+    const cnt = app.querySelector('#wd-count');
+    if (cnt) cnt.textContent = list.length ? `（已選 ${list.length} 色）` : '';
+  }));
+  app.querySelector('#wd-toggle-others')?.addEventListener('click', () => {
+    const y = window.scrollY;
+    state.wardrobeShowAll = !state.wardrobeShowAll; mount(); window.scrollTo(0, y);
+  });
+  app.querySelector('#wd-done')?.addEventListener('click', () => closeWardrobeEditor((state.wardrobeDraft || []).slice()));
+  app.querySelector('#wd-skip')?.addEventListener('click', () => closeWardrobeEditor(state.profile.wardrobe === null ? [] : undefined));
+  app.querySelector('#wd-back')?.addEventListener('click', () => {
+    if (state.wardrobeFromResult) { state.onboardingStep = 13; mount(); return; }
+    closeWardrobeEditor(undefined);
+  });
+  app.querySelectorAll('[data-edit-wardrobe]').forEach(b => b.addEventListener('click', () => openWardrobeEditor(b.getAttribute('data-edit-wardrobe') || 'profile')));
+  app.querySelector('#btn-wardrobe-later')?.addEventListener('click', () => {
+    state.profile = buildProfile({ ...state.profile, wardrobe: [] });
+    upsertProfileRecord(state.profile); mount();
+  });
 
   // Home
   app.querySelector('#btn-share')?.addEventListener('click', handleShare);
@@ -2857,6 +3038,8 @@ function finalizeProfile(season, tone, season2){
     // 重新測驗時保留原本的次要季型（若和新的主要季型相同，buildProfile 會自動清掉）
     // 測驗或拍照會直接給出次要季型（或明確給 null）；手動選季型時保留原本的次要季型
     season2: season2 !== undefined ? season2 : ((state.editingProfileId && state.profile?.id === state.editingProfileId) ? state.profile.season2 : null),
+    // 修改既有紀錄（重新測驗、補時辰）時保留已勾選的衣櫃顏色
+    wardrobe: (state.editingProfileId && state.profile?.id === state.editingProfileId) ? state.profile.wardrobe : null,
   });
   state.editingProfileId = null;
   upsertProfileRecord(state.profile);
@@ -2901,6 +3084,7 @@ function buildProfile(r){
     season2: (r.season && r.season2 && r.season2 !== r.season) ? r.season2 : null, // 次要季型（介於兩季之間的人）
     tone: r.tone || null,
     seasonPending: !r.season,
+    wardrobe: Array.isArray(r.wardrobe) ? r.wardrobe.slice() : null, // 衣櫃已有的顏色；null＝還沒問過
   };
 }
 
@@ -2926,7 +3110,7 @@ function renderSeasonReminder(){
 
 function upsertProfileRecord(p){
   const s = loadProfileStore();
-  const rec = { id:p.id, name:p.name, birthdateStr:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour, season:p.season, season2:p.season2 || null, tone:p.tone, savedAt:Date.now() };
+  const rec = { id:p.id, name:p.name, birthdateStr:p.birthdateStr, hourKnown:p.hourKnown, hour:p.hour, season:p.season, season2:p.season2 || null, tone:p.tone, wardrobe: Array.isArray(p.wardrobe) ? p.wardrobe : null, savedAt:Date.now() };
   const i = s.list.findIndex(x => x.id === p.id);
   if (i >= 0) s.list[i] = rec; else s.list.push(rec);
   s.activeId = p.id;
